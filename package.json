@@ -37,7 +37,10 @@
 		"@alchemy.run/frontend-frameworks": "2.0.0-beta.88",
 		"effect": "^4.0.0",
 		"cf": "^1.2.0",
-		"puppeteer-core": "^26.3.0"
+		"puppeteer-core": "^26.3.0",
+		"@effect/platform-bun": "~4.2.0",
+		"@effect/platform-node": "~4.2.0",
+		"ws": "^8.21.0"
 	},
 	"name": "mawid-ai",
 	"packageManager": "pnpm@10.34.10",
