@@ -80,5 +80,9 @@ await page.setViewport({ width: 360, height: 800, deviceScaleFactor: 2, isMobile
 await shot('12-booking-360', '/book/noor-clinic');
 await shot('13-dashboard-360', '/dashboard');
 
+await page.setViewport({ width: 320, height: 720, deviceScaleFactor: 2, isMobile: true });
+await shot('14-landing-320', '/');
+await shot('15-dashboard-320', '/dashboard');
+
 await browser.close();
 console.log(`Screenshots written to ${outDir}`);

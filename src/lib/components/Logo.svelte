@@ -6,14 +6,14 @@
 
 <a href="/" class="flex items-center gap-2.5" aria-label="Mawid home">
 	<span
-		class="brand-panel flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-lift ring-1 ring-white/20"
+		class="brand-panel flex h-10 w-10 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-2xl shadow-lift ring-1 ring-white/20"
 	>
 		<CalendarCheck class="h-6 w-6" strokeWidth={2.2} />
 	</span>
 	{#if !compact}
 		<span class="leading-tight">
-			<span class="font-display block text-xl font-bold leading-6">{i18n.t('brand')}</span>
-			<span class="block text-[11px] font-medium tracking-wide text-muted-foreground">Mawid AI</span>
+			<span class="font-display block text-lg font-bold leading-6 sm:text-xl">{i18n.t('brand')}</span>
+			<span class="hidden text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground min-[400px]:block">Mawid AI</span>
 		</span>
 	{/if}
 </a>

@@ -324,7 +324,7 @@
 <div class="min-h-screen bg-background text-foreground">
 	<!-- ══════════ Nav ══════════ -->
 	<header class="glass sticky top-0 z-50 border-b shadow-[0_8px_30px_-18px_oklch(0.3_0.06_185/0.35)]">
-		<div class="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+		<div class="mx-auto flex min-h-[64px] max-w-7xl items-center justify-between gap-2 px-3 sm:min-h-[72px] sm:gap-3 sm:px-6 lg:px-8">
 			<Logo />
 			<nav class="hidden items-center gap-1 lg:flex" aria-label={isAr ? 'التنقل الرئيسي' : 'Main navigation'}>
 				<a href="#features" class="rounded-full px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_features')}</a>
@@ -366,17 +366,17 @@
 		<!-- ══════════ Hero ══════════ -->
 		<section class="mesh-bg relative overflow-hidden" aria-labelledby="hero-heading">
 			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)]" aria-hidden="true"></div>
-			<div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-16 sm:gap-14 lg:pt-20 lg:pb-24 sm:px-6 lg:grid-cols-2 lg:px-8">
-				<div class="animate-fade-up text-center lg:text-start">
+			<div class="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-10 pb-14 sm:gap-14 sm:px-6 sm:pt-12 sm:pb-16 lg:grid-cols-2 lg:px-8 lg:pt-20 lg:pb-24">
+				<div class="animate-fade-up min-w-0 text-center lg:text-start">
 					<Badge variant="gold" class="px-3 py-1 text-[13px]">
 						<Bot class="h-4 w-4" aria-hidden="true" />
 						{c.heroBadge}
 					</Badge>
-					<h1 id="hero-heading" class="mt-6 text-[2.35rem] leading-[1.18] font-bold sm:leading-[1.15] text-balance sm:text-5xl xl:text-6xl">
+					<h1 id="hero-heading" class="mt-6 text-[clamp(1.8rem,8.2vw,2.35rem)] leading-[1.25] font-bold text-balance sm:text-5xl sm:leading-[1.15] xl:text-6xl">
 						{c.heroTitleA}
 						<span class="text-gradient block pb-1">{c.heroTitleB}</span>
 					</h1>
-					<p class="mx-auto mt-5 max-w-xl text-base leading-loose sm:text-lg sm:leading-relaxed text-muted-foreground lg:mx-0">{c.heroSub}</p>
+					<p class="mx-auto mt-5 max-w-xl px-1 text-[15px] leading-loose sm:px-0 sm:text-lg sm:leading-relaxed text-muted-foreground lg:mx-0">{c.heroSub}</p>
 
 					<div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
 						<Button href={ctaHref} size="lg" class="w-full sm:w-auto">
@@ -413,13 +413,13 @@
 					<div class="absolute inset-x-8 top-10 -bottom-2 rounded-[2rem] bg-gradient-to-br from-teal-500/25 via-transparent to-amber-400/25 blur-2xl" aria-hidden="true"></div>
 
 					<Card class="relative overflow-hidden shadow-lift ring-1 ring-primary/10">
-						<div class="flex items-center gap-3 border-b bg-muted/50 px-4 py-3">
+						<div class="flex items-center gap-2 border-b bg-muted/50 px-3 py-3 sm:gap-3 sm:px-4">
 							<span class="flex gap-1.5" aria-hidden="true">
 								<span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
 								<span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
 								<span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
 							</span>
-							<span class="mx-auto flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs text-muted-foreground shadow-sm" dir="ltr">
+							<span class="mx-auto flex min-w-0 items-center gap-1.5 truncate rounded-full bg-card px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm sm:px-3 sm:text-xs" dir="ltr">
 								<Link2 class="h-3 w-3" aria-hidden="true" /> mawid.app/book/noor-clinic
 							</span>
 							<Badge variant="success"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>{isAr ? 'مباشر' : 'Live'}</Badge>
@@ -516,7 +516,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.featuresKicker}</Badge>
-					<h2 id="features-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.featuresTitle}</h2>
+					<h2 id="features-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.featuresTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.featuresSub}</p>
 				</div>
 				<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -539,7 +539,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.howKicker}</Badge>
-					<h2 id="how-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.howTitle}</h2>
+					<h2 id="how-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.howTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.howSub}</p>
 				</div>
 				<ol class="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
@@ -570,7 +570,7 @@
 			<div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
 				<div>
 					<Badge variant="gold"><Bot class="h-3.5 w-3.5" aria-hidden="true" />{c.aiKicker}</Badge>
-					<h2 id="ai-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.aiTitle}</h2>
+					<h2 id="ai-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.aiTitle}</h2>
 					<p class="mt-4 text-lg leading-relaxed text-muted-foreground">{c.aiSub}</p>
 
 					<div class="mt-8 grid gap-4 sm:grid-cols-2">
@@ -634,7 +634,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.pricingKicker}</Badge>
-					<h2 id="pricing-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.pricingTitle}</h2>
+					<h2 id="pricing-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.pricingTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.pricingSub}</p>
 				</div>
 
@@ -675,7 +675,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.testimonialsKicker}</Badge>
-					<h2 id="testimonials-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.testimonialsTitle}</h2>
+					<h2 id="testimonials-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.testimonialsTitle}</h2>
 				</div>
 				<div class="mt-12 grid gap-5 md:grid-cols-3">
 					{#each testimonials as t (t.name.en)}
@@ -704,7 +704,7 @@
 			<div class="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:py-24">
 				<div class="text-center">
 					<Badge variant="secondary">{c.faqKicker}</Badge>
-					<h2 id="faq-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.faqTitle}</h2>
+					<h2 id="faq-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.faqTitle}</h2>
 				</div>
 				<div class="mt-10 space-y-3">
 					{#each faqs as faq, i (faq.en.q)}
@@ -726,7 +726,7 @@
 				<span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/12 text-white ring-1 ring-white/25 backdrop-blur" aria-hidden="true">
 					<CalendarCheck class="h-7 w-7" />
 				</span>
-				<h2 id="cta-heading" class="mx-auto mt-6 max-w-2xl text-3xl font-bold text-balance sm:text-4xl">
+				<h2 id="cta-heading" class="mx-auto mt-6 max-w-2xl text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">
 					{c.finalTitle}
 				</h2>
 				<p class="mx-auto mt-4 max-w-xl text-base leading-loose text-white/85 sm:text-lg">{c.finalSub}</p>

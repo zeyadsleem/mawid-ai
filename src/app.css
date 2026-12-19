@@ -106,6 +106,9 @@
 	::selection { background: oklch(0.72 0.12 172 / 0.35); }
 	:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
 	img, svg, video { max-width: 100%; }
+	/* Grid/flex children must shrink below content size or RTL pages clip at the left edge. */
+	:where(.grid) > * { min-width: 0; }
+	h1, h2, h3, h4, p { overflow-wrap: break-word; }
 }
 
 @utility font-display { font-family: var(--font-display); }

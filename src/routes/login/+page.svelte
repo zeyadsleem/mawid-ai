@@ -85,7 +85,7 @@
 	<meta name="description" content="سجّل دخولك إلى لوحة تحكم موعد لإدارة حجوزاتك وعملائك." />
 </svelte:head>
 
-<div class="mesh-bg grid min-h-dvh lg:grid-cols-2">
+<div class="mesh-bg grid min-h-dvh grid-cols-1 lg:grid-cols-2">
 	<!-- form side -->
 	<div class="flex min-h-dvh flex-col px-4 py-4 sm:px-8 sm:py-5 lg:min-h-0">
 		<header class="flex items-center justify-between gap-2">

@@ -200,10 +200,10 @@
 			</p>
 		</div>
 		<div class="flex w-full gap-2 sm:w-auto">
-			<Button variant="outline" class="flex-1 sm:flex-none" onclick={copyBookingLink}>
+			<Button variant="outline" class="min-w-0 flex-1 px-2 text-[13px] leading-tight max-sm:whitespace-normal sm:flex-none sm:px-4 sm:text-sm" onclick={copyBookingLink}>
 				<Copy /> {L('نسخ رابط الحجز', 'Copy booking link')}
 			</Button>
-			<Button class="flex-1 sm:flex-none" href={bookingPath} target="_blank" rel="noreferrer">
+			<Button class="min-w-0 flex-1 px-2 text-[13px] leading-tight max-sm:whitespace-normal sm:flex-none sm:px-4 sm:text-sm" href={bookingPath} target="_blank" rel="noreferrer">
 				<ExternalLink /> {i18n.t('nav_booking_page')}
 			</Button>
 		</div>
@@ -220,7 +220,7 @@
 							<kpi.icon class="size-5" strokeWidth={2.1} />
 						</span>
 					</div>
-					<p class="font-display mt-2 break-words text-[22px] font-bold leading-tight sm:text-3xl">{kpi.value}</p>
+					<p class="font-display mt-2 text-[19px] font-bold leading-tight whitespace-nowrap min-[400px]:text-[22px] sm:text-3xl">{kpi.value}</p>
 					<p class="mt-1.5 flex items-start gap-1 text-[11px] leading-snug text-muted-foreground sm:text-xs">
 						<TrendingUp class="mt-px size-4 shrink-0 text-primary" strokeWidth={2.2} />
 						<span>{kpi.sub}</span>

@@ -238,7 +238,7 @@
 					onclick={() => (showMore = false)}
 					aria-current={active ? 'page' : undefined}
 					class={cn(
-						'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold leading-none transition',
+						'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1.5 text-[10px] min-[400px]:text-[11px] font-semibold leading-none transition',
 						active ? 'bg-primary/12 text-primary' : 'text-muted-foreground active:bg-accent/70'
 					)}
 				>
@@ -252,7 +252,7 @@
 				onclick={() => (showMore = !showMore)}
 				aria-expanded={showMore}
 				class={cn(
-					'flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold leading-none transition',
+					'flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-0.5 py-1.5 text-[10px] min-[400px]:text-[11px] font-semibold leading-none transition',
 					showMore || moreActive ? 'bg-primary/12 text-primary' : 'text-muted-foreground active:bg-accent/70'
 				)}
 			>
