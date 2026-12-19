@@ -16,9 +16,10 @@ import * as Config from 'effect/Config';
  *   pnpm alchemy deploy --stage prod
  *   pnpm alchemy destroy --stage prod
  */
-export const Database = Cloudflare.D1.Database('Database', {
-	migrations: './migrations'
-});
+// No `migrations` here: Alchemy beta rejects drizzle-kit's pre-v1 layout,
+// and the app bootstrap (src/lib/server/bootstrap.ts) applies migrations and
+// seeds the demo clinic on first request against a fresh D1.
+export const Database = Cloudflare.D1.Database('Database', {});
 
 export const Site = Cloudflare.Website.SvelteKit('Site', {
 	env: {
@@ -38,7 +39,9 @@ export const Site = Cloudflare.Website.SvelteKit('Site', {
 
 export default Alchemy.Stack(
 	'Mawid',
-	{ providers: Cloudflare.providers(), state: Cloudflare.state() },
+	// Local state: Cloudflare.state() needs a Secrets Store permission on the
+	// deploy token; local state keeps deploys working with a Workers+D1 token.
+	{ providers: Cloudflare.providers(), state: Alchemy.localState() },
 	Effect.gen(function* () {
 		const site = yield* Site;
 		const database = yield* Database;

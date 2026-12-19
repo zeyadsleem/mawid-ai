@@ -12,9 +12,18 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
-			adapter: adapter(),
+			// Alchemy replaces the adapter with its own deploy target; declaring
+			// adapter-cloudflare during an Alchemy deploy rewrites the
+			// `cloudflare:workers` import to a virtual file its bundler cannot
+			// load. Set ALCHEMY_DEPLOY=1 for `alchemy deploy`.
+			adapter: process.env.ALCHEMY_DEPLOY ? undefined : adapter(),
 			preprocess: vitePreprocess()
 		})
 	],
-	server: { port: 5173, host: true }
+	server: { port: 5173, host: true },
+	// workerd provides `cloudflare:workers` at runtime; externalize it for
+	// Alchemy deploys (adapter-cloudflare stubs it for dev/manual builds).
+	build: process.env.ALCHEMY_DEPLOY
+		? { rolldownOptions: { external: ['cloudflare:workers'] } }
+		: undefined
 });
