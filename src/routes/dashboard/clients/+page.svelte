@@ -44,6 +44,11 @@
 	import X from '@lucide/svelte/icons/x';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Tag from '@lucide/svelte/icons/tag';
+	import Star from '@lucide/svelte/icons/star';
+	import Phone from '@lucide/svelte/icons/phone';
+	import Mail from '@lucide/svelte/icons/mail';
+	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
+	import ArrowUpLeft from '@lucide/svelte/icons/arrow-up-left';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -205,27 +210,31 @@
 	};
 
 	const selectCls =
-		'h-9 rounded-xl border border-input bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+		'min-h-11 rounded-xl border border-input bg-card px-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
 </script>
 
 {#snippet clientCell({ client }: { client: ClientRow })}
 	<div class="flex items-center gap-3">
-		<Avatar name={client.name} />
+		<Avatar name={client.name} class="h-11 w-11 text-sm ring-2 ring-primary/10" />
 		<div class="min-w-0">
 			<a href="/dashboard/clients/{client.id}" class="block truncate font-bold hover:text-primary">{client.name}</a>
 			{#if client.visits >= 3}
-				<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-300">⭐ {L('عميل مميز', 'VIP client')}</span>
+				<span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-300">
+					<Star class="size-3.5 fill-current" strokeWidth={2.1} />{L('عميل مميز', 'VIP client')}
+				</span>
 			{/if}
 		</div>
 	</div>
 {/snippet}
 
 {#snippet contactCell({ client }: { client: ClientRow })}
-	<div class="text-sm">
-		<a href="tel:{client.phone}" class="block hover:text-primary" dir="ltr">{client.phone}</a>
+	<div class="space-y-0.5 text-sm">
+		<a href="tel:{client.phone}" class="flex items-center gap-1.5 font-medium hover:text-primary" dir="ltr">
+			<Phone class="size-4 shrink-0 text-primary/70" strokeWidth={2.1} />{client.phone}
+		</a>
 		{#if client.email}
-			<a href="mailto:{client.email}" class="block max-w-44 truncate text-xs text-muted-foreground hover:text-primary" dir="ltr">
-				{client.email}
+			<a href="mailto:{client.email}" class="flex max-w-48 items-center gap-1.5 truncate text-xs text-muted-foreground hover:text-primary" dir="ltr">
+				<Mail class="size-4 shrink-0 text-primary/70" strokeWidth={2.1} /><span class="truncate">{client.email}</span>
 			</a>
 		{/if}
 	</div>
@@ -246,45 +255,50 @@
 {/snippet}
 
 {#snippet actionsCell({ client }: { client: ClientRow })}
-	<Button variant="ghost" size="sm" href="/dashboard/clients/{client.id}" aria-label={L('عرض ملف العميل', 'View client')}>
+	<Button variant="outline" size="sm" href="/dashboard/clients/{client.id}" aria-label={L('عرض ملف العميل', 'View client')}>
 		<Eye /> {L('الملف', 'Profile')}
 	</Button>
 {/snippet}
 
-<div class="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
-	<header class="flex flex-wrap items-end justify-between gap-3">
-		<div>
-			<h1 class="text-2xl font-extrabold sm:text-3xl">{i18n.t('nav_clients')}</h1>
-			<p class="mt-1 text-sm text-muted-foreground">
-				{L('قاعدة عملائك: زياراتهم، إنفاقهم، وملاحظاتك عنهم في مكان واحد.', 'Your client base: visits, spend and notes in one place.')}
-			</p>
+<div class="space-y-5 sm:space-y-6">
+	<header class="flex flex-wrap items-end justify-between gap-4">
+		<div class="flex min-w-0 items-start gap-3">
+			<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10">
+				<Users class="size-6" strokeWidth={2} />
+			</span>
+			<div class="min-w-0">
+				<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_clients')}</h1>
+				<p class="mt-0.5 text-sm text-muted-foreground">
+					{L('قاعدة عملائك: زياراتهم، إنفاقهم، وملاحظاتك عنهم في مكان واحد.', 'Your client base: visits, spend and notes in one place.')}
+				</p>
+			</div>
 		</div>
-		<Button onclick={() => (showAdd = !showAdd)}>
+		<Button class="w-full sm:w-auto" onclick={() => (showAdd = !showAdd)}>
 			{#if showAdd}<X />{:else}<UserPlus />{/if}
 			{L('إضافة عميل', 'Add client')}
 		</Button>
 	</header>
 
 	<!-- Stats strip -->
-	<section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-		<Card class="flex items-center gap-3 p-4">
-			<span class="rounded-xl bg-primary/10 p-2.5 text-primary"><Users class="size-5" /></span>
-			<div>
-				<p class="text-xl font-extrabold">{stats.total}</p>
+	<section class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+		<Card class="flex items-center gap-3 p-4 sm:p-5">
+			<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Users class="size-5" strokeWidth={2.1} /></span>
+			<div class="min-w-0">
+				<p class="font-display text-2xl font-bold leading-tight">{stats.total}</p>
 				<p class="text-xs text-muted-foreground">{L('إجمالي العملاء', 'Total clients')}</p>
 			</div>
 		</Card>
-		<Card class="flex items-center gap-3 p-4">
-			<span class="rounded-xl bg-teal-500/10 p-2.5 text-teal-600 dark:text-teal-300"><Repeat class="size-5" /></span>
-			<div>
-				<p class="text-xl font-extrabold">{stats.repeat}</p>
+		<Card class="flex items-center gap-3 p-4 sm:p-5">
+			<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground"><Repeat class="size-5" strokeWidth={2.1} /></span>
+			<div class="min-w-0">
+				<p class="font-display text-2xl font-bold leading-tight">{stats.repeat}</p>
 				<p class="text-xs text-muted-foreground">{L('عميل حجز أكثر من مرة', 'Repeat clients')}</p>
 			</div>
 		</Card>
-		<Card class="flex items-center gap-3 p-4">
-			<span class="rounded-xl bg-gold/20 p-2.5 text-amber-700 dark:text-amber-300"><Wallet class="size-5" /></span>
-			<div>
-				<p class="text-xl font-extrabold">{money(stats.spent, currency, i18n.locale)}</p>
+		<Card class="col-span-2 flex items-center gap-3 p-4 sm:col-span-1 sm:p-5">
+			<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold/25 text-amber-700 dark:text-amber-300"><Wallet class="size-5" strokeWidth={2.1} /></span>
+			<div class="min-w-0">
+				<p class="font-display break-words text-2xl font-bold leading-tight">{money(stats.spent, currency, i18n.locale)}</p>
 				<p class="text-xs text-muted-foreground">{L('إجمالي إنفاق العملاء', 'Total client spend')}</p>
 			</div>
 		</Card>
@@ -292,8 +306,11 @@
 
 	<!-- Add client form -->
 	{#if showAdd}
-		<Card class="p-5">
-			<h2 class="mb-4 font-bold">{L('عميل جديد', 'New client')}</h2>
+		<Card class="glass p-4 sm:p-6">
+			<h2 class="mb-4 flex items-center gap-2.5 text-base font-bold sm:text-lg">
+				<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary"><UserPlus class="size-5" strokeWidth={2.1} /></span>
+				{L('عميل جديد', 'New client')}
+			</h2>
 			<form method="POST" action="?/addClient" use:enhance={addEnhance} class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-1.5">
 					<Label for="client-name">{L('الاسم', 'Name')} *</Label>
@@ -318,7 +335,7 @@
 				{#if form?.error}
 					<p class="text-sm font-medium text-destructive sm:col-span-2">{form.error}</p>
 				{/if}
-				<div class="flex gap-2 sm:col-span-2">
+				<div class="flex flex-wrap gap-2 sm:col-span-2 [&>*]:grow sm:[&>*]:grow-0">
 					<Button type="submit" disabled={adding}>
 						{#if adding}<LoaderCircle class="animate-spin" />{:else}<UserPlus />{/if}
 						{L('حفظ العميل', 'Save client')}
@@ -332,24 +349,24 @@
 	<!-- Search + tag chips -->
 	<div class="flex flex-wrap items-center gap-2">
 		<div class="relative w-full sm:w-80">
-			<Search class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+			<Search class="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" strokeWidth={2.1} />
 			<Input
-				class="ps-9"
+				class="rounded-2xl ps-11 shadow-soft"
 				placeholder={L('ابحث بالاسم أو الهاتف أو البريد أو الوسم…', 'Search name, phone, email or tag…')}
 				value={search}
 				oninput={(e) => onSearch(e.currentTarget.value)}
 			/>
 		</div>
 		{#if allTags.length}
-			<span class="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-				<Tag class="size-3.5" />{L('الوسوم:', 'Tags:')}
+			<span class="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-muted-foreground">
+				<Tag class="size-[18px] text-primary" strokeWidth={2.1} />{L('الوسوم:', 'Tags:')}
 			</span>
 			{#each allTags as [tag, count] (tag)}
 				<button
 					type="button"
 					onclick={() => toggleTag(tag)}
 					aria-pressed={selectedTag === tag}
-					class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors {selectedTag === tag
+					class="inline-flex min-h-11 cursor-pointer items-center rounded-full border px-3.5 py-2 text-[13px] font-semibold shadow-soft transition active:scale-[0.98] {selectedTag === tag
 						? 'border-primary bg-primary text-primary-foreground'
 						: 'bg-card hover:bg-accent'}"
 				>
@@ -357,36 +374,117 @@
 				</button>
 			{/each}
 			{#if selectedTag}
-				<button type="button" class="text-xs font-semibold text-destructive hover:underline" onclick={() => toggleTag(null)}>
+				<button type="button" class="inline-flex min-h-11 cursor-pointer items-center px-2 text-[13px] font-bold text-destructive hover:underline" onclick={() => toggleTag(null)}>
 					{L('مسح الوسم', 'Clear tag')}
 				</button>
 			{/if}
 		{/if}
 	</div>
 
-	<!-- Table -->
+	<!-- Table (desktop) / stacked cards (mobile) -->
 	<Card class="overflow-hidden">
-		<div class="overflow-x-auto">
+		<!-- Mobile sort chips -->
+		<div class="flex items-center gap-2 overflow-x-auto border-b px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden">
+			<span class="shrink-0 text-xs font-bold text-muted-foreground">{L('ترتيب:', 'Sort:')}</span>
+			{#each [{ id: 'spent', label: L('الإنفاق', 'Spend') }, { id: 'visits', label: L('الزيارات', 'Visits') }, { id: 'name', label: L('الاسم', 'Name') }] as opt (opt.id)}
+				{@const col = table.getColumn(opt.id)}
+				<button
+					type="button"
+					onclick={(e) => col?.getToggleSortingHandler()?.(e)}
+					class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3.5 text-[13px] font-semibold transition active:scale-[0.98] {col?.getIsSorted()
+						? 'border-primary bg-primary text-primary-foreground'
+						: 'bg-card hover:bg-accent'}"
+				>
+					{opt.label}
+					{#if col?.getIsSorted() === 'asc'}
+						<ArrowUp class="size-4" strokeWidth={2.2} />
+					{:else if col?.getIsSorted() === 'desc'}
+						<ArrowDown class="size-4" strokeWidth={2.2} />
+					{:else}
+						<ArrowUpDown class="size-4 opacity-50" strokeWidth={2.1} />
+					{/if}
+				</button>
+			{/each}
+		</div>
+
+		<!-- Mobile cards -->
+		<ul class="divide-y lg:hidden">
+			{#each table.getRowModel().rows as row (row.id)}
+				{@const client = row.original}
+				<li>
+					<a href="/dashboard/clients/{client.id}" class="block p-4 transition active:bg-muted/60">
+						<div class="flex items-center gap-3">
+							<Avatar name={client.name} class="h-12 w-12 text-sm ring-2 ring-primary/10" />
+							<div class="min-w-0 flex-1">
+								<p class="truncate font-bold">{client.name}</p>
+								{#if client.visits >= 3}
+									<span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-300">
+										<Star class="size-3.5 fill-current" strokeWidth={2.1} />{L('عميل مميز', 'VIP client')}
+									</span>
+								{/if}
+								<p class="flex items-center gap-1.5 truncate text-xs text-muted-foreground" dir="ltr">
+									<Phone class="size-4 shrink-0 text-primary/70" strokeWidth={2.1} />{client.phone}
+								</p>
+							</div>
+							<div class="shrink-0 text-end">
+								<p class="font-display text-base font-bold">{money(client.spent, currency, i18n.locale)}</p>
+								<p class="text-[11px] text-muted-foreground">{L('إجمالي الإنفاق', 'Total spent')}</p>
+							</div>
+							<ArrowUpLeft class="size-5 shrink-0 text-muted-foreground ltr:-scale-x-100" strokeWidth={2.1} />
+						</div>
+						<div class="mt-3 flex flex-wrap items-center gap-1.5">
+							<Badge variant="secondary">
+								<CalendarCheck />{client.visits} {L('زيارة', 'visits')}
+							</Badge>
+							<Badge variant="outline">{client.totalBookings} {L('حجز', 'bookings')}</Badge>
+							{#each client.tags as tag (tag)}
+								<Badge variant="secondary"><Tag />{tag}</Badge>
+							{/each}
+							<span class="ms-auto text-[11px] text-muted-foreground">
+								{L('عميل منذ', 'Since')} {fmtDate(client.createdAt, i18n.locale, tz)}
+							</span>
+						</div>
+					</a>
+				</li>
+			{:else}
+				<li class="px-4 py-12 text-center">
+					<div class="flex flex-col items-center gap-2">
+						<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Users class="size-7" strokeWidth={2} /></span>
+						<p class="font-bold">{rows.length ? L('لا عملاء مطابقين للبحث', 'No clients match your search') : L('لا عملاء بعد', 'No clients yet')}</p>
+						<p class="max-w-sm text-sm text-muted-foreground">
+							{rows.length
+								? L('جرّب كلمة بحث مختلفة أو امسح الوسم المحدد.', 'Try a different search or clear the selected tag.')
+								: L('سيظهر عملاؤك هنا تلقائيًا عند أول حجز، أو أضف عميلًا يدويًا الآن.', 'Clients appear here automatically after their first booking, or add one manually now.')}
+						</p>
+						{#if !rows.length}
+							<Button class="mt-2" onclick={() => (showAdd = true)}><UserPlus /> {L('إضافة أول عميل', 'Add your first client')}</Button>
+						{/if}
+					</div>
+				</li>
+			{/each}
+		</ul>
+
+		<div class="hidden overflow-x-auto lg:block">
 			<table class="w-full min-w-[820px] text-start text-sm">
 				<thead class="bg-muted/60">
 					{#each table.getHeaderGroups() as group (group.id)}
 						<tr>
 							{#each group.headers as header (header.id)}
-								<th class="px-4 py-3 text-start font-semibold text-muted-foreground">
+								<th class="px-4 py-3.5 text-start text-[13px] font-bold text-muted-foreground">
 									{#if !header.isPlaceholder}
 										{#if header.column.getCanSort()}
 											<button
 												type="button"
-												class="inline-flex items-center gap-1 hover:text-foreground"
+												class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-1 hover:text-foreground"
 												onclick={header.column.getToggleSortingHandler()}
 											>
 												<FlexRender {header} />
 												{#if header.column.getIsSorted() === 'asc'}
-													<ArrowUp class="size-3.5" />
+													<ArrowUp class="size-4" strokeWidth={2.2} />
 												{:else if header.column.getIsSorted() === 'desc'}
-													<ArrowDown class="size-3.5" />
+													<ArrowDown class="size-4" strokeWidth={2.2} />
 												{:else}
-													<ArrowUpDown class="size-3.5 opacity-50" />
+													<ArrowUpDown class="size-4 opacity-50" strokeWidth={2.1} />
 												{/if}
 											</button>
 										{:else}
@@ -408,14 +506,14 @@
 							}}
 						>
 							{#each row.getAllCells() as cell (cell.id)}
-								<td class="px-4 py-3"><FlexRender {cell} /></td>
+								<td class="px-4 py-3.5 align-middle"><FlexRender {cell} /></td>
 							{/each}
 						</tr>
 					{:else}
 						<tr>
 							<td colspan={columns.length} class="px-4 py-14 text-center">
 								<div class="flex flex-col items-center gap-2">
-									<span class="rounded-2xl bg-muted p-3 text-muted-foreground"><Users class="size-7" /></span>
+									<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Users class="size-7" strokeWidth={2} /></span>
 									<p class="font-bold">
 										{rows.length
 											? L('لا عملاء مطابقين للبحث', 'No clients match your search')
@@ -438,7 +536,7 @@
 		</div>
 
 		<!-- Pagination -->
-		<div class="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm">
+		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t bg-muted/30 px-4 py-3 text-sm">
 			<p class="text-muted-foreground">
 				{filteredCount
 					? L(
@@ -447,8 +545,8 @@
 						)
 					: L('لا نتائج', 'No results')}
 			</p>
-			<div class="flex items-center gap-2">
-				<label class="flex items-center gap-1.5 text-xs text-muted-foreground">
+			<div class="flex flex-wrap items-center gap-2">
+				<label class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
 					{L('في الصفحة', 'Per page')}
 					<select
 						class={selectCls}

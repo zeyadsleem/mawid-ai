@@ -12,4 +12,4 @@
 	const item = $derived(map[status] ?? map.pending);
 </script>
 
-<Badge variant={item.variant}>{i18n.t(item.key)}</Badge>
+<Badge variant={item.variant}><span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-80" aria-hidden="true"></span>{i18n.t(item.key)}</Badge>

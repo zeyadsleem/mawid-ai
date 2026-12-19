@@ -24,6 +24,8 @@
 	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Phone from '@lucide/svelte/icons/phone';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import Clock from '@lucide/svelte/icons/clock';
 	import Bot from '@lucide/svelte/icons/bot';
 	import Globe from '@lucide/svelte/icons/globe';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
@@ -256,29 +258,33 @@
 	});
 
 	const selectCls =
-		'flex h-10 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
+		'flex min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
 </script>
 
-<div class="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
-	<header class="flex flex-wrap items-end justify-between gap-3">
-		<div>
-			<h1 class="text-2xl font-extrabold sm:text-3xl">{i18n.t('nav_appointments')}</h1>
-			<p class="mt-1 text-sm text-muted-foreground">
-				{L(
-					`${counts.today} موعد اليوم · ${counts.pending} بانتظار التأكيد`,
-					`${counts.today} today · ${counts.pending} pending`
-				)}
-			</p>
+<div class="space-y-5 sm:space-y-6">
+	<header class="flex flex-wrap items-end justify-between gap-4">
+		<div class="flex min-w-0 items-start gap-3">
+			<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10">
+				<CalendarDays class="size-6" strokeWidth={2} />
+			</span>
+			<div class="min-w-0">
+				<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_appointments')}</h1>
+				<p class="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+					<span class="inline-flex items-center gap-1"><Clock class="size-4 text-primary" strokeWidth={2.1} />{L(`${counts.today} موعد اليوم`, `${counts.today} today`)}</span>
+					<span aria-hidden="true">·</span>
+					<span>{L(`${counts.pending} بانتظار التأكيد`, `${counts.pending} pending`)}</span>
+				</p>
+			</div>
 		</div>
-		<div class="relative w-full sm:w-72">
-			<Search class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-			<Input class="ps-9" placeholder={L('ابحث باسم العميل أو الخدمة أو الكود…', 'Search client, service, code…')} bind:value={search} />
+		<div class="relative w-full sm:w-80">
+			<Search class="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" strokeWidth={2.1} />
+			<Input class="rounded-2xl ps-11 shadow-soft" placeholder={L('ابحث باسم العميل أو الخدمة أو الكود…', 'Search client, service, code…')} bind:value={search} />
 		</div>
 	</header>
 
 	<!-- Week strip: next 7 days -->
-	<Card class="p-3">
-		<div class="grid grid-cols-7 gap-1.5" role="group" aria-label={L('أيام الأسبوع القادمة', 'Next 7 days')}>
+	<Card class="p-2 sm:p-3">
+		<div class="grid grid-cols-7 gap-1 sm:gap-1.5" role="group" aria-label={L('أيام الأسبوع القادمة', 'Next 7 days')}>
 			{#each weekDays as day (day.date)}
 				<button
 					type="button"
@@ -286,17 +292,24 @@
 						selectedDay = selectedDay === day.date ? null : day.date;
 						if (selectedDay) filter = 'all';
 					}}
-					class="rounded-xl px-1 py-2 text-center transition-colors {selectedDay === day.date
-						? 'bg-primary text-primary-foreground'
+					class="flex min-h-[68px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-2 text-center transition active:scale-[0.97] {selectedDay === day.date
+						? 'bg-primary text-primary-foreground shadow-[0_8px_20px_-8px_var(--primary)]'
 						: day.date === todayStr
-							? 'bg-accent text-accent-foreground'
+							? 'bg-accent text-accent-foreground ring-1 ring-primary/25'
 							: 'hover:bg-muted'}"
 					aria-pressed={selectedDay === day.date}
 				>
-					<span class="block text-[11px] opacity-80">{day.date === todayStr ? i18n.t('today') : day.weekday}</span>
-					<span class="block text-base font-extrabold leading-tight">{day.dayNum}</span>
-					<span class="block text-[11px] opacity-80">
-						{day.count ? L(`${day.count} موعد`, `${day.count}`) : L('لا مواعيد', '—')}
+					<span class="block max-w-full truncate text-[11px] font-semibold opacity-80">{day.date === todayStr ? i18n.t('today') : day.weekday}</span>
+					<span class="font-display block text-lg font-bold leading-tight">{day.dayNum}</span>
+					<span
+						class="inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold {selectedDay === day.date
+							? 'bg-white/20'
+							: day.count
+								? 'bg-primary/10 text-primary'
+								: 'opacity-50'}"
+						aria-label={L(`${day.count} موعد`, `${day.count} bookings`)}
+					>
+						{day.count || '—'}
 					</span>
 				</button>
 			{/each}
@@ -304,29 +317,30 @@
 	</Card>
 
 	<!-- Filter tabs -->
-	<div class="flex flex-wrap items-center gap-2" role="tablist" aria-label={L('تصفية المواعيد', 'Filter appointments')}>
+	<div class="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="tablist" aria-label={L('تصفية المواعيد', 'Filter appointments')}>
 		{#each tabs as tab (tab.key)}
 			<button
 				type="button"
 				role="tab"
 				aria-selected={filter === tab.key}
 				onclick={() => (filter = tab.key)}
-				class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors {filter ===
+				class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold shadow-soft transition active:scale-[0.98] {filter ===
 				tab.key
 					? 'border-primary bg-primary text-primary-foreground'
 					: 'bg-card hover:bg-accent'}"
 			>
 				{tab.label}
-				<span class="rounded-full {filter === tab.key ? 'bg-primary-foreground/20' : 'bg-muted'} px-1.5 text-[11px]">
+				<span class="rounded-full {filter === tab.key ? 'bg-primary-foreground/20' : 'bg-muted'} px-1.5 py-0.5 text-[11px] font-bold">
 					{counts[tab.key]}
 				</span>
 			</button>
 		{/each}
 		{#if selectedDay}
-			<Badge variant="gold" class="ms-1">
+			<Badge variant="gold" class="ms-1 min-h-11 shrink-0 px-3 text-[13px]">
+				<CalendarDays class="size-4" strokeWidth={2.1} />
 				{fmtDate(`${selectedDay}T12:00:00Z`, i18n.locale, 'UTC')}
-				<button type="button" class="ms-1" aria-label={L('إلغاء اختيار اليوم', 'Clear day')} onclick={() => (selectedDay = null)}>
-					<X class="size-3.5" />
+				<button type="button" class="-me-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full hover:bg-gold/30" aria-label={L('إلغاء اختيار اليوم', 'Clear day')} onclick={() => (selectedDay = null)}>
+					<X class="size-4" strokeWidth={2.2} />
 				</button>
 			</Badge>
 		{/if}
@@ -336,56 +350,62 @@
 	{#if groups.length}
 		{#each groups as group (group.date)}
 			<section>
-				<h2 class="mb-2 flex items-center gap-2 text-sm font-bold text-muted-foreground">
-					<CalendarDays class="size-4" />
+				<h2 class="mb-2.5 flex flex-wrap items-center gap-2 text-sm font-bold">
+					<span class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary"><CalendarDays class="size-[18px]" strokeWidth={2.1} /></span>
 					{group.date === todayStr
 						? `${i18n.t('today')} · ${fmtDate(group.rows[0].startsAt, i18n.locale, tz)}`
 						: fmtDate(group.rows[0].startsAt, i18n.locale, tz)}
-					<span class="font-normal">({group.rows.length})</span>
+					<span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{group.rows.length}</span>
 				</h2>
 				<Card class="divide-y">
 					{#each group.rows as appt (appt.id)}
 						{@const mutating = isMutating(appt.id)}
 						{@const source = sourceMeta[appt.source] ?? sourceMeta.public}
-						<div class="p-4">
-							<div class="flex flex-wrap items-center gap-3">
-								<div class="w-[4.5rem] shrink-0 text-center">
-									<p class="font-extrabold">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
-									<p class="text-[11px] text-muted-foreground">
+						<div class="p-4 sm:p-5">
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+								<div class="w-[4.5rem] shrink-0 rounded-2xl bg-muted/70 px-1 py-2 text-center">
+									<p class="text-[13px] font-extrabold leading-tight">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
+									<p class="mt-0.5 inline-flex items-center gap-0.5 text-[11px] text-muted-foreground">
+										<Clock class="size-4" strokeWidth={2.1} />
 										{Math.round((+new Date(appt.endsAt) - +new Date(appt.startsAt)) / 60000)}
 										{L('دقيقة', 'min')}
 									</p>
 								</div>
-								<Avatar name={appt.clientName} color={appt.staffColor} />
-								<div class="min-w-40 flex-1">
+								<Avatar name={appt.clientName} color={appt.staffColor} class="h-11 w-11 text-sm ring-2 ring-primary/10" />
+								<div class="min-w-36 flex-1">
 									{#if appt.clientId}
 										<a href="/dashboard/clients/{appt.clientId}" class="font-bold hover:text-primary">{appt.clientName}</a>
 									{:else}
 										<span class="font-bold">{appt.clientName}</span>
 									{/if}
-									<p class="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+									<p class="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
 										<span>{appt.serviceName}</span>
 										<span class="inline-flex items-center gap-1">
 											<Avatar name={appt.staffName} color={appt.staffColor} class="h-5 w-5 text-[9px]" />
 											{appt.staffName}
 										</span>
-										<a href="tel:{appt.clientPhone}" class="inline-flex items-center gap-1 hover:text-primary" dir="ltr">
-											<Phone class="size-3" />{appt.clientPhone}
+										<a href="tel:{appt.clientPhone}" class="inline-flex min-h-7 items-center gap-1 font-semibold hover:text-primary" dir="ltr">
+											<Phone class="size-4" strokeWidth={2.1} />{appt.clientPhone}
 										</a>
 									</p>
-									{#if appt.notes}<p class="mt-0.5 truncate text-xs text-muted-foreground">📝 {appt.notes}</p>{/if}
+									{#if appt.notes}
+										<p class="mt-1 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+											<NotebookPen class="size-4 shrink-0 text-primary/70" strokeWidth={2.1} />
+											<span class="truncate">{appt.notes}</span>
+										</p>
+									{/if}
 								</div>
-								<div class="flex flex-col items-end gap-1">
+								<div class="ms-auto flex flex-col items-end gap-1.5 sm:ms-0">
 									<StatusBadge status={appt.status} />
 									<span class="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-										<source.icon class="size-3" />{source.label} · <span dir="ltr">{appt.referenceCode}</span>
+										<source.icon class="size-4" strokeWidth={2.1} />{source.label} · <span dir="ltr">{appt.referenceCode}</span>
 									</span>
 								</div>
-								<p class="w-24 text-end font-extrabold">{money(appt.price, currency, i18n.locale)}</p>
+								<p class="font-display w-full border-t border-dashed pt-2 text-end text-base font-bold sm:w-24 sm:border-0 sm:pt-0">{money(appt.price, currency, i18n.locale)}</p>
 							</div>
 
 							{#if appt.status === 'pending' || appt.status === 'confirmed'}
-								<div class="mt-3 flex flex-wrap gap-2 ps-[5.25rem]">
+								<div class="mt-3 flex flex-wrap gap-2 sm:ps-[5.25rem] [&>*]:grow sm:[&>*]:grow-0">
 									{#if appt.status === 'pending'}
 										<Button
 											size="sm"
@@ -436,16 +456,16 @@
 										method="POST"
 										action="?/reschedule"
 										use:enhance={rescheduleEnhance}
-										class="mt-3 flex flex-wrap items-end gap-3 rounded-2xl bg-muted/60 p-4 ps-[5.25rem]"
+										class="mt-3 flex flex-wrap items-end gap-3 rounded-3xl bg-muted/60 p-4 sm:ms-[5.25rem]"
 									>
 										<input type="hidden" name="id" value={appt.id} />
-										<div class="space-y-1.5">
+										<div class="min-w-36 flex-1 space-y-1.5 sm:flex-none">
 											<Label for="date-{appt.id}">{L('التاريخ الجديد', 'New date')}</Label>
-											<Input id="date-{appt.id}" type="date" name="date" required value={dayOf(appt)} min={todayStr} class="w-44" />
+											<Input id="date-{appt.id}" type="date" name="date" required value={dayOf(appt)} min={todayStr} class="w-full sm:w-44" />
 										</div>
-										<div class="space-y-1.5">
+										<div class="min-w-32 flex-1 space-y-1.5 sm:flex-none">
 											<Label for="time-{appt.id}">{L('الوقت الجديد', 'New time')}</Label>
-											<select id="time-{appt.id}" name="time" class="{selectCls} w-36" value={localTimeValue(appt.startsAt)}>
+											<select id="time-{appt.id}" name="time" class="{selectCls} w-full sm:w-36" value={localTimeValue(appt.startsAt)}>
 												{#each timeOptions as opt (opt.value)}
 													<option value={opt.value}>{opt.label}</option>
 												{/each}
@@ -476,8 +496,8 @@
 			</section>
 		{/each}
 	{:else}
-		<Card class="flex flex-col items-center gap-2 p-12 text-center">
-			<span class="rounded-2xl bg-muted p-3 text-muted-foreground"><CalendarX class="size-7" /></span>
+		<Card class="flex flex-col items-center gap-2 px-4 py-12 text-center sm:p-12">
+			<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><CalendarX class="size-7" strokeWidth={2} /></span>
 			<p class="text-lg font-bold">{L('لا توجد مواعيد مطابقة', 'No matching appointments')}</p>
 			<p class="max-w-sm text-sm text-muted-foreground">
 				{search || selectedDay

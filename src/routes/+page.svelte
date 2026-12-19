@@ -7,7 +7,7 @@
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
 
-	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import Flower2 from '@lucide/svelte/icons/flower-2';
 	import Bot from '@lucide/svelte/icons/bot';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
@@ -104,7 +104,7 @@
 			chatQ: 'عايزة أحجز تنظيف أسنان بكرة بعد الشغل، فيه مواعيد؟',
 			chatA: 'أهلًا بيكي! متاح بكرة 5:00 أو 6:30 مساءً مع د. سارة. تحبي أي وقت؟',
 			chatQ2: '5 تمام',
-			chatA2: 'تم الحجز ✅ هنبعتلك تذكير واتساب قبل الموعد.',
+			chatA2: 'تم الحجز! هنبعتلك تذكير واتساب قبل الموعد.',
 			aiOnline: 'المساعد الذكي · متصل الآن',
 			reminder: 'تذكير واتساب أُرسل'
 		},
@@ -168,7 +168,7 @@
 			chatQ: 'I’d like a dental cleaning tomorrow after work — any slots?',
 			chatA: 'Welcome! Tomorrow at 5:00 or 6:30 PM with Dr. Sara is available. Which suits you?',
 			chatQ2: '5 is perfect',
-			chatA2: 'Booked ✅ We’ll send a WhatsApp reminder before your visit.',
+			chatA2: 'Booked! We’ll send a WhatsApp reminder before your visit.',
 			aiOnline: 'AI assistant · online now',
 			reminder: 'WhatsApp reminder sent'
 		}
@@ -182,7 +182,7 @@
 		{ icon: Briefcase, ar: 'استشاريون ومحامون', en: 'Consultants & lawyers' },
 		{ icon: HeartPulse, ar: 'علاج طبيعي ولياقة', en: 'Physio & fitness' },
 		{ icon: Building2, ar: 'مراكز ومساحات عمل', en: 'Centers & studios' },
-		{ icon: Sparkles, ar: 'سبا وعناية شخصية', en: 'Spa & wellness' }
+		{ icon: Flower2, ar: 'سبا وعناية شخصية', en: 'Spa & wellness' }
 	];
 
 	const features = [
@@ -323,15 +323,15 @@
 
 <div class="min-h-screen bg-background text-foreground">
 	<!-- ══════════ Nav ══════════ -->
-	<header class="glass sticky top-0 z-50 border-b">
-		<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+	<header class="glass sticky top-0 z-50 border-b shadow-[0_8px_30px_-18px_oklch(0.3_0.06_185/0.35)]">
+		<div class="mx-auto flex min-h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
 			<Logo />
 			<nav class="hidden items-center gap-1 lg:flex" aria-label={isAr ? 'التنقل الرئيسي' : 'Main navigation'}>
-				<a href="#features" class="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_features')}</a>
-				<a href="#how" class="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground">{isAr ? 'كيف يعمل؟' : 'How it works'}</a>
-				<a href="#pricing" class="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_pricing')}</a>
-				<a href="#faq" class="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_faq')}</a>
-				<a href="/book/noor-clinic" class="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_demo')}</a>
+				<a href="#features" class="rounded-full px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_features')}</a>
+				<a href="#how" class="rounded-full px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">{isAr ? 'كيف يعمل؟' : 'How it works'}</a>
+				<a href="#pricing" class="rounded-full px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_pricing')}</a>
+				<a href="#faq" class="rounded-full px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_faq')}</a>
+				<a href="/book/noor-clinic" class="rounded-full px-4 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-accent hover:text-foreground">{i18n.t('nav_demo')}</a>
 			</nav>
 			<div class="flex items-center gap-1 sm:gap-2">
 				<LocaleToggle />
@@ -348,11 +348,11 @@
 		{#if menuOpen}
 			<nav class="border-t px-4 py-3 lg:hidden" aria-label={isAr ? 'قائمة الجوال' : 'Mobile navigation'}>
 				<div class="flex flex-col gap-1">
-					<a href="#features" onclick={() => (menuOpen = false)} class="rounded-lg px-3 py-2.5 font-medium hover:bg-accent">{i18n.t('nav_features')}</a>
-					<a href="#how" onclick={() => (menuOpen = false)} class="rounded-lg px-3 py-2.5 font-medium hover:bg-accent">{isAr ? 'كيف يعمل؟' : 'How it works'}</a>
-					<a href="#pricing" onclick={() => (menuOpen = false)} class="rounded-lg px-3 py-2.5 font-medium hover:bg-accent">{i18n.t('nav_pricing')}</a>
-					<a href="#faq" onclick={() => (menuOpen = false)} class="rounded-lg px-3 py-2.5 font-medium hover:bg-accent">{i18n.t('nav_faq')}</a>
-					<a href="/book/noor-clinic" class="rounded-lg px-3 py-2.5 font-medium hover:bg-accent">{i18n.t('nav_demo')}</a>
+					<a href="#features" onclick={() => (menuOpen = false)} class="flex min-h-11 items-center rounded-xl px-4 py-2.5 font-semibold hover:bg-accent">{i18n.t('nav_features')}</a>
+					<a href="#how" onclick={() => (menuOpen = false)} class="flex min-h-11 items-center rounded-xl px-4 py-2.5 font-semibold hover:bg-accent">{isAr ? 'كيف يعمل؟' : 'How it works'}</a>
+					<a href="#pricing" onclick={() => (menuOpen = false)} class="flex min-h-11 items-center rounded-xl px-4 py-2.5 font-semibold hover:bg-accent">{i18n.t('nav_pricing')}</a>
+					<a href="#faq" onclick={() => (menuOpen = false)} class="flex min-h-11 items-center rounded-xl px-4 py-2.5 font-semibold hover:bg-accent">{i18n.t('nav_faq')}</a>
+					<a href="/book/noor-clinic" class="flex min-h-11 items-center rounded-xl px-4 py-2.5 font-semibold hover:bg-accent">{i18n.t('nav_demo')}</a>
 					<div class="mt-2 flex gap-2">
 						{#if !data.user}<Button href="/login" variant="outline" class="flex-1">{i18n.t('nav_login')}</Button>{/if}
 						<Button href={ctaHref} class="flex-1">{ctaLabel}</Button>
@@ -364,21 +364,22 @@
 
 	<main>
 		<!-- ══════════ Hero ══════════ -->
-		<section class="mesh-bg overflow-hidden" aria-labelledby="hero-heading">
-			<div class="mx-auto grid max-w-7xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:pt-20 lg:pb-28">
+		<section class="mesh-bg relative overflow-hidden" aria-labelledby="hero-heading">
+			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)]" aria-hidden="true"></div>
+			<div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-16 sm:gap-14 lg:pt-20 lg:pb-24 sm:px-6 lg:grid-cols-2 lg:px-8">
 				<div class="animate-fade-up text-center lg:text-start">
 					<Badge variant="gold" class="px-3 py-1 text-[13px]">
-						<Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
+						<Bot class="h-4 w-4" aria-hidden="true" />
 						{c.heroBadge}
 					</Badge>
-					<h1 id="hero-heading" class="mt-6 text-4xl leading-[1.15] font-extrabold tracking-tight text-balance sm:text-5xl xl:text-6xl">
+					<h1 id="hero-heading" class="mt-6 text-[2.35rem] leading-[1.18] font-bold sm:leading-[1.15] tracking-tight text-balance sm:text-5xl xl:text-6xl">
 						{c.heroTitleA}
-						<span class="text-gradient block">{c.heroTitleB}</span>
+						<span class="text-gradient block pb-1">{c.heroTitleB}</span>
 					</h1>
-					<p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground lg:mx-0">{c.heroSub}</p>
+					<p class="mx-auto mt-5 max-w-xl text-base leading-loose sm:text-lg sm:leading-relaxed text-muted-foreground lg:mx-0">{c.heroSub}</p>
 
 					<div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-						<Button href={ctaHref} size="lg" class="w-full shadow-lg shadow-teal-600/20 sm:w-auto">
+						<Button href={ctaHref} size="lg" class="w-full sm:w-auto">
 							{ctaLabel}
 							{#if isAr}<ArrowLeft class="h-5 w-5" aria-hidden="true" />{:else}<ArrowRight class="h-5 w-5" aria-hidden="true" />{/if}
 						</Button>
@@ -401,7 +402,7 @@
 						{#each c.stats as s (s.label)}
 							<div class="flex flex-col">
 								<dt class="order-2 mt-1 text-[13px] leading-snug text-muted-foreground">{s.label}</dt>
-								<dd class="order-1 text-2xl font-extrabold" dir="ltr">{s.value}</dd>
+								<dd class="font-display order-1 text-2xl font-bold text-ink" dir="ltr">{s.value}</dd>
 							</div>
 						{/each}
 					</dl>
@@ -411,7 +412,7 @@
 				<div class="animate-fade-up relative mx-auto w-full max-w-xl px-1 pt-6 pb-10 lg:max-w-none" style="animation-delay:120ms" role="img" aria-label={isAr ? 'معاينة للوحة تحكم موعد مع مساعد ذكي وتأكيد حجز' : 'Preview of the Mawid dashboard with AI assistant and booking confirmation'}>
 					<div class="absolute inset-x-8 top-10 -bottom-2 rounded-[2rem] bg-gradient-to-br from-teal-500/25 via-transparent to-amber-400/25 blur-2xl" aria-hidden="true"></div>
 
-					<Card class="relative overflow-hidden shadow-2xl shadow-teal-900/10">
+					<Card class="relative overflow-hidden shadow-lift ring-1 ring-primary/10">
 						<div class="flex items-center gap-3 border-b bg-muted/50 px-4 py-3">
 							<span class="flex gap-1.5" aria-hidden="true">
 								<span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
@@ -474,7 +475,7 @@
 					</Card>
 
 					<!-- Floating booking confirmation -->
-					<div class="glass animate-floaty absolute -top-1 end-1 flex items-center gap-3 rounded-2xl p-3 shadow-xl sm:end-4" aria-hidden="true">
+					<div class="glass animate-floaty absolute -top-1 end-1 flex max-w-[calc(100%-0.5rem)] items-center gap-3 rounded-2xl p-3 shadow-lift sm:end-4" aria-hidden="true">
 						<span class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"><BadgeCheck class="h-5 w-5" /></span>
 						<span>
 							<span class="block text-sm font-bold">{c.confirmed}</span>
@@ -483,9 +484,9 @@
 					</div>
 
 					<!-- Floating AI chat -->
-					<div class="glass absolute -bottom-1 start-1 w-64 rounded-2xl p-3.5 shadow-xl sm:start-4 sm:w-72" aria-hidden="true">
+					<div class="glass absolute -bottom-1 start-1 w-[min(16rem,calc(100%-0.5rem))] rounded-2xl p-3.5 shadow-lift sm:start-4 sm:w-72" aria-hidden="true">
 						<div class="flex items-center gap-2">
-							<span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-white"><Bot class="h-4 w-4" /></span>
+							<span class="brand-panel flex h-9 w-9 items-center justify-center rounded-full"><Bot class="h-[18px] w-[18px]" /></span>
 							<p class="text-xs font-bold">{c.aiOnline}</p>
 						</div>
 						<p class="mt-3 ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-sm bg-primary px-3 py-2 text-[13px] leading-relaxed text-primary-foreground">{c.chatQ}</p>
@@ -496,13 +497,13 @@
 		</section>
 
 		<!-- ══════════ Business types strip ══════════ -->
-		<section class="border-y bg-card/60" aria-label={c.stripTitle}>
+		<section class="border-y bg-card/70" aria-label={c.stripTitle}>
 			<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 				<p class="text-center text-sm font-semibold tracking-wide text-muted-foreground">{c.stripTitle}</p>
 				<ul class="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
 					{#each businessTypes as b (b.en)}
 						{@const Icon = b.icon}
-						<li class="flex items-center gap-2 font-semibold text-foreground/70">
+						<li class="flex min-h-11 items-center gap-2.5 rounded-full border bg-card px-4 py-2 text-sm font-semibold text-foreground/80 shadow-soft">
 							<Icon class="h-5 w-5 text-primary" aria-hidden="true" />{isAr ? b.ar : b.en}
 						</li>
 					{/each}
@@ -512,17 +513,17 @@
 
 		<!-- ══════════ Features ══════════ -->
 		<section id="features" class="scroll-mt-20" aria-labelledby="features-heading">
-			<div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.featuresKicker}</Badge>
-					<h2 id="features-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{c.featuresTitle}</h2>
+					<h2 id="features-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.featuresTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.featuresSub}</p>
 				</div>
 				<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{#each features as f (f.en.t)}
 						{@const Icon = f.icon}
-						<Card class="group p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-teal-900/5">
-							<span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500/15 to-amber-400/15 text-primary transition group-hover:scale-105">
+						<Card class="group p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift sm:p-7">
+							<span class="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-accent text-accent-foreground ring-1 ring-primary/15 transition group-hover:bg-primary group-hover:text-primary-foreground">
 								<Icon class="h-6 w-6" aria-hidden="true" />
 							</span>
 							<h3 class="mt-5 text-lg font-bold">{f[i18n.locale].t}</h3>
@@ -535,10 +536,10 @@
 
 		<!-- ══════════ How it works ══════════ -->
 		<section id="how" class="scroll-mt-20 border-y bg-muted/40" aria-labelledby="how-heading">
-			<div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.howKicker}</Badge>
-					<h2 id="how-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{c.howTitle}</h2>
+					<h2 id="how-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.howTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.howSub}</p>
 				</div>
 				<ol class="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
@@ -546,7 +547,7 @@
 					{#each steps as s, i (s.en.t)}
 						{@const Icon = s.icon}
 						<li class="relative text-center">
-							<div class="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-card text-primary shadow-md ring-1 ring-border">
+							<div class="relative mx-auto flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-card text-primary shadow-lift ring-1 ring-primary/15">
 								<Icon class="h-6 w-6" aria-hidden="true" />
 								<span class="absolute -top-2 -end-2 flex h-6 w-6 items-center justify-center rounded-full bg-gold text-xs font-extrabold text-amber-950" dir="ltr">{i + 1}</span>
 							</div>
@@ -569,7 +570,7 @@
 			<div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
 				<div>
 					<Badge variant="gold"><Bot class="h-3.5 w-3.5" aria-hidden="true" />{c.aiKicker}</Badge>
-					<h2 id="ai-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{c.aiTitle}</h2>
+					<h2 id="ai-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.aiTitle}</h2>
 					<p class="mt-4 text-lg leading-relaxed text-muted-foreground">{c.aiSub}</p>
 
 					<div class="mt-8 grid gap-4 sm:grid-cols-2">
@@ -581,8 +582,8 @@
 								{/each}
 							</ul>
 						</Card>
-						<Card class="border-primary/30 p-5 shadow-lg shadow-teal-900/5 ring-1 ring-primary/20">
-							<h3 class="flex items-center gap-2 font-bold"><Sparkles class="h-4 w-4 text-primary" aria-hidden="true" />{c.mawidTitle}</h3>
+						<Card class="border-primary/30 bg-accent/30 p-5 shadow-lift ring-1 ring-primary/20">
+							<h3 class="flex items-center gap-2 font-bold"><CalendarCheck class="h-[18px] w-[18px] text-primary" aria-hidden="true" />{c.mawidTitle}</h3>
 							<ul class="mt-4 space-y-3 text-sm">
 								{#each c.mawid as item (item)}
 									<li class="flex gap-2"><Check class="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{item}</li>
@@ -601,9 +602,9 @@
 				<!-- Chat mock -->
 				<div class="relative mx-auto w-full max-w-md" role="img" aria-label={isAr ? 'محادثة مع المساعد الذكي تنتهي بحجز مؤكد وتذكير واتساب' : 'Chat with the AI assistant ending in a confirmed booking and WhatsApp reminder'}>
 					<div class="absolute inset-6 rounded-[2rem] bg-gradient-to-br from-teal-500/25 to-amber-400/25 blur-2xl" aria-hidden="true"></div>
-					<Card class="relative overflow-hidden shadow-2xl shadow-teal-900/10">
+					<Card class="relative overflow-hidden shadow-lift ring-1 ring-primary/10">
 						<div class="flex items-center gap-3 border-b bg-muted/50 px-5 py-4">
-							<span class="relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-white">
+							<span class="brand-panel relative flex h-11 w-11 items-center justify-center rounded-full">
 								<Bot class="h-5 w-5" aria-hidden="true" />
 								<span class="absolute end-0 bottom-0 h-3 w-3 rounded-full border-2 border-card bg-emerald-500" aria-hidden="true"></span>
 							</span>
@@ -630,16 +631,16 @@
 
 		<!-- ══════════ Pricing ══════════ -->
 		<section id="pricing" class="scroll-mt-20" aria-labelledby="pricing-heading">
-			<div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.pricingKicker}</Badge>
-					<h2 id="pricing-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{c.pricingTitle}</h2>
+					<h2 id="pricing-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.pricingTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.pricingSub}</p>
 				</div>
 
 				<div class="mx-auto mt-14 grid max-w-5xl items-stretch gap-6 lg:grid-cols-3">
 					{#each plans as plan (plan.name.en)}
-						<Card class="relative flex flex-col p-7 {plan.highlight ? 'border-primary/40 shadow-2xl shadow-teal-900/10 ring-2 ring-primary/30 lg:-my-3 lg:py-10' : ''}">
+						<Card class="relative flex flex-col p-7 {plan.highlight ? 'border-primary/40 shadow-lift ring-2 ring-primary/40 lg:-my-3 lg:py-10' : 'hover:border-primary/25'}">
 							{#if plan.highlight}
 								<Badge variant="gold" class="absolute -top-3 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 px-3 py-1 whitespace-nowrap">
 									<Star class="h-3.5 w-3.5" aria-hidden="true" />{c.popular}
@@ -649,9 +650,9 @@
 							<p class="mt-1.5 text-sm text-muted-foreground">{plan[i18n.locale].d}</p>
 							<p class="mt-6 flex items-baseline gap-2">
 								{#if plan.price === '0'}
-									<span class="text-4xl font-extrabold">{c.free}</span>
+									<span class="font-display text-4xl font-bold">{c.free}</span>
 								{:else}
-									<span class="text-4xl font-extrabold" dir="ltr">{plan.price}</span>
+									<span class="font-display text-4xl font-bold" dir="ltr">{plan.price}</span>
 									<span class="text-sm text-muted-foreground">{c.perMonth}</span>
 								{/if}
 							</p>
@@ -671,14 +672,14 @@
 
 		<!-- ══════════ Testimonials ══════════ -->
 		<section class="border-y bg-muted/40" aria-labelledby="testimonials-heading">
-			<div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.testimonialsKicker}</Badge>
-					<h2 id="testimonials-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{c.testimonialsTitle}</h2>
+					<h2 id="testimonials-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.testimonialsTitle}</h2>
 				</div>
 				<div class="mt-12 grid gap-5 md:grid-cols-3">
 					{#each testimonials as t (t.name.en)}
-						<Card class="flex flex-col p-6">
+						<Card class="flex flex-col p-6 transition hover:-translate-y-1 hover:shadow-lift">
 							<div class="flex gap-0.5 text-amber-500" role="img" aria-label={isAr ? 'تقييم 5 من 5' : 'Rated 5 out of 5'}>
 								{#each [1, 2, 3, 4, 5] as star (star)}
 									<Star class="h-4.5 w-4.5 fill-current" aria-hidden="true" />
@@ -686,7 +687,7 @@
 							</div>
 							<blockquote class="mt-4 flex-1 leading-relaxed text-foreground/90">“{t[i18n.locale]}”</blockquote>
 							<div class="mt-6 flex items-center gap-3 border-t pt-5">
-								<span class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-teal-500/20 to-amber-400/20 font-bold text-primary" aria-hidden="true">{t.initials}</span>
+								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-accent-foreground ring-1 ring-primary/15" aria-hidden="true">{t.initials}</span>
 								<span>
 									<span class="block font-bold">{t.name[i18n.locale]}</span>
 									<span class="block text-sm text-muted-foreground">{t.role[i18n.locale]}</span>
@@ -703,16 +704,16 @@
 			<div class="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:py-24">
 				<div class="text-center">
 					<Badge variant="secondary">{c.faqKicker}</Badge>
-					<h2 id="faq-heading" class="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{c.faqTitle}</h2>
+					<h2 id="faq-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.faqTitle}</h2>
 				</div>
 				<div class="mt-10 space-y-3">
 					{#each faqs as faq, i (faq.en.q)}
-						<details class="group rounded-2xl border bg-card shadow-[0_1px_3px_oklch(0.2_0.03_200/0.06)]" open={i === 0}>
-							<summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-bold marker:hidden [&::-webkit-details-marker]:hidden">
+						<details class="group rounded-3xl border bg-card shadow-soft transition open:border-primary/30" open={i === 0}>
+							<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 font-bold sm:px-6 marker:hidden [&::-webkit-details-marker]:hidden">
 								{faq[i18n.locale].q}
 								<ChevronDown class="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
 							</summary>
-							<p class="px-6 pb-6 leading-relaxed text-muted-foreground">{faq[i18n.locale].a}</p>
+							<p class="px-5 pb-6 leading-loose sm:px-6 text-muted-foreground">{faq[i18n.locale].a}</p>
 						</details>
 					{/each}
 				</div>
@@ -721,22 +722,22 @@
 
 		<!-- ══════════ Final CTA ══════════ -->
 		<section class="px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24" aria-labelledby="cta-heading">
-			<div class="mesh-bg relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border px-6 py-16 text-center shadow-xl shadow-teal-900/5 sm:px-12">
-				<span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-lg shadow-teal-600/25" aria-hidden="true">
+			<div class="brand-panel relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] px-5 py-14 text-center shadow-lift sm:px-12 sm:py-16">
+				<span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/12 text-white ring-1 ring-white/25 backdrop-blur" aria-hidden="true">
 					<CalendarCheck class="h-7 w-7" />
 				</span>
-				<h2 id="cta-heading" class="mx-auto mt-6 max-w-2xl text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
-					<span class="text-gradient">{c.finalTitle}</span>
+				<h2 id="cta-heading" class="mx-auto mt-6 max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+					{c.finalTitle}
 				</h2>
-				<p class="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">{c.finalSub}</p>
+				<p class="mx-auto mt-4 max-w-xl text-base leading-loose text-white/85 sm:text-lg">{c.finalSub}</p>
 				<div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-					<Button href={ctaHref} size="lg" class="w-full shadow-lg shadow-teal-600/20 sm:w-auto">
+					<Button href={ctaHref} size="lg" variant="gold" class="w-full sm:w-auto">
 						{ctaLabel}
 						{#if isAr}<ArrowLeft class="h-5 w-5" aria-hidden="true" />{:else}<ArrowRight class="h-5 w-5" aria-hidden="true" />{/if}
 					</Button>
-					<Button href="/book/noor-clinic" size="lg" variant="outline" class="w-full sm:w-auto">{i18n.t('nav_demo')}</Button>
+					<Button href="/book/noor-clinic" size="lg" variant="outline" class="w-full border-white/35 bg-white/10 text-white hover:bg-white/20 hover:text-white sm:w-auto">{i18n.t('nav_demo')}</Button>
 				</div>
-				<ul class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+				<ul class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/85">
 					{#each c.trust as item (item)}
 						<li class="flex items-center gap-1.5"><Check class="h-4 w-4 text-primary" aria-hidden="true" />{item}</li>
 					{/each}
@@ -759,20 +760,20 @@
 			<nav aria-label={c.footerProduct}>
 				<h3 class="font-bold">{c.footerProduct}</h3>
 				<ul class="mt-4 space-y-2.5 text-muted-foreground">
-					<li><a href="#features" class="transition hover:text-foreground">{i18n.t('nav_features')}</a></li>
-					<li><a href="#how" class="transition hover:text-foreground">{isAr ? 'كيف يعمل؟' : 'How it works'}</a></li>
-					<li><a href="#pricing" class="transition hover:text-foreground">{i18n.t('nav_pricing')}</a></li>
-					<li><a href="#faq" class="transition hover:text-foreground">{i18n.t('nav_faq')}</a></li>
+					<li><a href="#features" class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{i18n.t('nav_features')}</a></li>
+					<li><a href="#how" class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{isAr ? 'كيف يعمل؟' : 'How it works'}</a></li>
+					<li><a href="#pricing" class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{i18n.t('nav_pricing')}</a></li>
+					<li><a href="#faq" class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{i18n.t('nav_faq')}</a></li>
 				</ul>
 			</nav>
 			<nav aria-label={c.footerStart}>
 				<h3 class="font-bold">{c.footerStart}</h3>
 				<ul class="mt-4 space-y-2.5 text-muted-foreground">
-					<li><a href={ctaHref} class="transition hover:text-foreground">{ctaLabel}</a></li>
-					<li><a href="/book/noor-clinic" class="transition hover:text-foreground">{i18n.t('nav_demo')} · {isAr ? 'عيادة نور' : 'Noor Clinic'}</a></li>
-					<li><a href="/login?demo=1" class="transition hover:text-foreground">{isAr ? 'لوحة تحكم تجريبية' : 'Demo dashboard'}</a></li>
+					<li><a href={ctaHref} class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{ctaLabel}</a></li>
+					<li><a href="/book/noor-clinic" class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{i18n.t('nav_demo')} · {isAr ? 'عيادة نور' : 'Noor Clinic'}</a></li>
+					<li><a href="/login?demo=1" class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{isAr ? 'لوحة تحكم تجريبية' : 'Demo dashboard'}</a></li>
 					{#if !data.user}
-						<li><a href="/login" class="transition hover:text-foreground">{i18n.t('nav_login')}</a></li>
+						<li><a href="/login" class="inline-flex min-h-11 items-center transition hover:text-foreground sm:min-h-0">{i18n.t('nav_login')}</a></li>
 					{/if}
 				</ul>
 			</nav>

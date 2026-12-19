@@ -23,6 +23,13 @@
 	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import X from '@lucide/svelte/icons/x';
+	import Scissors from '@lucide/svelte/icons/scissors';
+	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import UserPlus from '@lucide/svelte/icons/user-plus';
+	import Power from '@lucide/svelte/icons/power';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -152,26 +159,37 @@
 	let savingHours = $state(false);
 </script>
 
-<div class="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
-	<header class="flex flex-wrap items-end justify-between gap-3">
-		<div>
-			<h1 class="text-2xl font-bold">{i18n.t('nav_services')}</h1>
-			<p class="text-sm text-muted-foreground">الخدمات التي يحجزها عملاؤك، فريق العمل، وساعات الدوام.</p>
+<div class="space-y-6 sm:space-y-8">
+	<header class="flex flex-wrap items-end justify-between gap-4">
+		<div class="flex min-w-0 items-start gap-3">
+			<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10">
+				<Scissors class="size-6" strokeWidth={2} />
+			</span>
+			<div class="min-w-0">
+				<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_services')}</h1>
+				<p class="mt-0.5 text-sm text-muted-foreground">الخدمات التي يحجزها عملاؤك، فريق العمل، وساعات الدوام.</p>
+			</div>
 		</div>
-		<Button onclick={openAddService}><Plus /> إضافة خدمة</Button>
+		<Button class="w-full sm:w-auto" onclick={openAddService}><Plus /> إضافة خدمة</Button>
 	</header>
 
 	{#if form?.error}
-		<p class="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+		<p class="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive" role="alert">
+			<TriangleAlert class="mt-0.5 size-5 shrink-0" strokeWidth={2.1} />
 			{form.error}
 		</p>
 	{/if}
 
 	<!-- Service form panel -->
 	{#if panelOpen}
-		<Card class="p-5">
-			<div class="mb-4 flex items-center justify-between">
-				<h2 class="font-bold">{editingId ? 'تعديل الخدمة' : 'خدمة جديدة'}</h2>
+		<Card class="glass p-4 sm:p-6">
+			<div class="mb-4 flex items-center justify-between gap-3">
+				<h2 class="flex items-center gap-2.5 text-base font-bold sm:text-lg">
+					<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+						{#if editingId}<Pencil class="size-5" strokeWidth={2.1} />{:else}<Sparkles class="size-5" strokeWidth={2.1} />{/if}
+					</span>
+					{editingId ? 'تعديل الخدمة' : 'خدمة جديدة'}
+				</h2>
 				<Button variant="ghost" size="icon" aria-label="إغلاق" onclick={() => (panelOpen = false)}>
 					<X />
 				</Button>
@@ -263,7 +281,7 @@
 								<input
 									id="svc-color"
 									type="color"
-									class="h-10 w-14 cursor-pointer rounded-xl border border-input bg-card p-1"
+									class="h-11 w-16 shrink-0 cursor-pointer rounded-xl border border-input bg-card p-1"
 									value={field.state.value}
 									oninput={(e) => field.handleChange(e.currentTarget.value)}
 									onblur={field.handleBlur}
@@ -287,7 +305,7 @@
 						</div>
 					{/snippet}
 				</serviceForm.Field>
-				<div class="flex gap-2 sm:col-span-2">
+				<div class="flex flex-wrap gap-2 sm:col-span-2 [&>*]:grow sm:[&>*]:grow-0">
 					<Button type="submit" disabled={serviceState.current.isSubmitting}>
 						{#if serviceState.current.isSubmitting}<LoaderCircle class="animate-spin" />{/if}
 						{editingId ? 'حفظ التعديلات' : 'إضافة الخدمة'}
@@ -300,41 +318,49 @@
 
 	<!-- Services grid -->
 	<section class="space-y-3">
-		<h2 class="flex items-center gap-2 font-bold"><CalendarClock class="size-5" /> الخدمات ({data.services.length})</h2>
+		<h2 class="flex flex-wrap items-center gap-2.5 text-base font-bold sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"><Sparkles class="size-5" strokeWidth={2.1} /></span>
+			الخدمات <Badge variant="secondary">{data.services.length}</Badge>
+		</h2>
 		{#if data.services.length === 0}
-			<Card class="p-10 text-center">
-				<p class="font-semibold">لا توجد خدمات بعد</p>
+			<Card class="px-4 py-10 text-center sm:p-10">
+				<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Scissors class="size-7" strokeWidth={2} /></span>
+				<p class="mt-3 font-bold">لا توجد خدمات بعد</p>
 				<p class="mt-1 text-sm text-muted-foreground">أضف أول خدمة ليتمكن عملاؤك من الحجز من صفحتك العامة.</p>
-				<Button class="mt-4" onclick={openAddService}><Plus /> إضافة خدمة</Button>
+				<Button class="mt-4 w-full sm:w-auto" onclick={openAddService}><Plus /> إضافة خدمة</Button>
 			</Card>
 		{:else}
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each data.services as svc (svc.id)}
-					<Card class="flex flex-col gap-3 p-5 {svc.active ? '' : 'opacity-60'}">
+					<Card class="flex min-w-0 flex-col gap-3 p-4 transition hover:shadow-lift sm:p-5 {svc.active ? '' : 'opacity-60'}">
 						<div class="flex items-start justify-between gap-2">
-							<div class="flex items-center gap-2">
-								<span class="size-3 shrink-0 rounded-full" style="background: {svc.color}"></span>
-								<div>
-									<p class="font-bold leading-tight">{svc.name}</p>
+							<div class="flex min-w-0 items-center gap-2.5">
+								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-soft" style="background: {svc.color}">
+									<Scissors class="size-5" strokeWidth={2.1} />
+								</span>
+								<div class="min-w-0">
+									<p class="truncate font-bold leading-tight">{svc.name}</p>
 									{#if svc.nameEn}<p class="text-xs text-muted-foreground" dir="ltr">{svc.nameEn}</p>{/if}
 								</div>
 							</div>
 							<Badge variant={svc.active ? 'success' : 'outline'}>{svc.active ? 'مفعّلة' : 'موقوفة'}</Badge>
 						</div>
 						{#if svc.description}<p class="line-clamp-2 text-sm text-muted-foreground">{svc.description}</p>{/if}
-						<div class="mt-auto flex items-center gap-4 text-sm">
-							<span class="inline-flex items-center gap-1 text-muted-foreground">
-								<Clock class="size-4" /> {svc.durationMin} دقيقة
+						<div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
+							<span class="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+								<Clock class="size-4 text-primary" strokeWidth={2.1} /> {svc.durationMin} دقيقة
 							</span>
-							<span class="font-bold">{money(svc.price, currency, i18n.locale)}</span>
+							<span class="font-display inline-flex items-center gap-1.5 font-bold">
+								<Wallet class="size-[18px] text-primary" strokeWidth={2.1} />{money(svc.price, currency, i18n.locale)}
+							</span>
 						</div>
-						<div class="flex flex-wrap gap-2 border-t pt-3">
-							<Button variant="outline" size="sm" onclick={() => openEditService(svc)}>
+						<div class="flex flex-wrap gap-2 border-t pt-3 [&>*]:grow">
+							<Button variant="outline" onclick={() => openEditService(svc)}>
 								<Pencil /> {i18n.t('edit')}
 							</Button>
 							<form method="POST" action="?/toggleService" use:enhance={toastEnhance()}>
 								<input type="hidden" name="id" value={svc.id} />
-								<Button variant="secondary" size="sm" type="submit">{svc.active ? 'إيقاف' : 'تفعيل'}</Button>
+								<Button variant="secondary" class="w-full" type="submit"><Power /> {svc.active ? 'إيقاف' : 'تفعيل'}</Button>
 							</form>
 							<form
 								method="POST"
@@ -342,7 +368,7 @@
 								use:enhance={toastEnhance('حذف هذه الخدمة؟ سيتم حذف مواعيدها المرتبطة أيضًا.')}
 							>
 								<input type="hidden" name="id" value={svc.id} />
-								<Button variant="ghost" size="sm" type="submit" class="text-destructive">
+								<Button variant="ghost" type="submit" class="w-full text-destructive hover:bg-destructive/10">
 									<Trash2 /> {i18n.t('delete')}
 								</Button>
 							</form>
@@ -355,19 +381,23 @@
 
 	<!-- Staff -->
 	<section class="space-y-3">
-		<h2 class="flex items-center gap-2 font-bold"><Users class="size-5" /> فريق العمل ({data.staff.length})</h2>
+		<h2 class="flex flex-wrap items-center gap-2.5 text-base font-bold sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-sand text-amber-800 dark:text-amber-200"><Users class="size-5" strokeWidth={2.1} /></span>
+			فريق العمل <Badge variant="secondary">{data.staff.length}</Badge>
+		</h2>
 		<div class="grid gap-4 lg:grid-cols-3">
 			<div class="grid gap-4 sm:grid-cols-2 lg:col-span-2">
 				{#if data.staff.length === 0}
-					<Card class="p-10 text-center sm:col-span-2">
-						<p class="font-semibold">لا يوجد أعضاء فريق بعد</p>
+					<Card class="px-4 py-10 text-center sm:col-span-2 sm:p-10">
+						<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Users class="size-7" strokeWidth={2} /></span>
+						<p class="mt-3 font-bold">لا يوجد أعضاء فريق بعد</p>
 						<p class="mt-1 text-sm text-muted-foreground">أضف الأطباء أو المختصين الذين يستقبلون الحجوزات.</p>
 					</Card>
 				{:else}
 					{#each data.staff as member (member.id)}
-						<Card class="flex flex-col gap-3 p-5 {member.active ? '' : 'opacity-60'}">
-							<div class="flex items-center gap-3">
-								<Avatar name={member.name} color={member.color} class="h-11 w-11 text-sm" />
+						<Card class="flex min-w-0 flex-col gap-3 p-4 transition hover:shadow-lift sm:p-5 {member.active ? '' : 'opacity-60'}">
+							<div class="flex flex-wrap items-center gap-3">
+								<Avatar name={member.name} color={member.color} class="h-12 w-12 text-sm ring-2 ring-primary/10" />
 								<div class="min-w-0">
 									<p class="truncate font-bold">{member.name}</p>
 									{#if member.title}<p class="truncate text-xs text-muted-foreground">{member.title}</p>{/if}
@@ -377,10 +407,10 @@
 								</Badge>
 							</div>
 							{#if member.bio}<p class="line-clamp-2 text-sm text-muted-foreground">{member.bio}</p>{/if}
-							<div class="mt-auto flex gap-2 border-t pt-3">
+							<div class="mt-auto flex flex-wrap gap-2 border-t pt-3 [&>*]:grow">
 								<form method="POST" action="?/toggleStaff" use:enhance={toastEnhance()}>
 									<input type="hidden" name="id" value={member.id} />
-									<Button variant="secondary" size="sm" type="submit">{member.active ? 'إيقاف' : 'تفعيل'}</Button>
+									<Button variant="secondary" class="w-full" type="submit"><Power /> {member.active ? 'إيقاف' : 'تفعيل'}</Button>
 								</form>
 								<form
 									method="POST"
@@ -388,7 +418,7 @@
 									use:enhance={toastEnhance('حذف هذا العضو؟ سيتم حذف مواعيده المرتبطة أيضًا.')}
 								>
 									<input type="hidden" name="id" value={member.id} />
-									<Button variant="ghost" size="sm" type="submit" class="text-destructive">
+									<Button variant="ghost" type="submit" class="w-full text-destructive hover:bg-destructive/10">
 										<Trash2 /> {i18n.t('delete')}
 									</Button>
 								</form>
@@ -398,8 +428,11 @@
 				{/if}
 			</div>
 
-			<Card class="h-fit p-5">
-				<h3 class="mb-4 font-bold">إضافة عضو فريق</h3>
+			<Card class="glass h-fit min-w-0 p-4 sm:p-5">
+				<h3 class="mb-4 flex items-center gap-2.5 font-bold">
+					<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary"><UserPlus class="size-5" strokeWidth={2.1} /></span>
+					إضافة عضو فريق
+				</h3>
 				<form method="POST" action="?/createStaff" use:enhance={toastEnhance()} class="space-y-3">
 					<div class="space-y-1.5">
 						<Label for="staff-name">الاسم *</Label>
@@ -420,10 +453,10 @@
 							name="color"
 							type="color"
 							value="#0f766e"
-							class="h-10 w-14 cursor-pointer rounded-xl border border-input bg-card p-1"
+							class="h-11 w-16 shrink-0 cursor-pointer rounded-xl border border-input bg-card p-1"
 						/>
 					</div>
-					<Button type="submit" class="w-full"><Plus /> إضافة العضو</Button>
+					<Button type="submit" class="w-full"><UserPlus /> إضافة العضو</Button>
 				</form>
 			</Card>
 		</div>
@@ -431,8 +464,11 @@
 
 	<!-- Working hours -->
 	<section class="space-y-3">
-		<h2 class="flex items-center gap-2 font-bold"><Clock class="size-5" /> ساعات العمل</h2>
-		<Card class="p-5">
+		<h2 class="flex items-center gap-2.5 text-base font-bold sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary"><CalendarClock class="size-5" strokeWidth={2.1} /></span>
+			ساعات العمل
+		</h2>
+		<Card class="min-w-0 p-4 sm:p-5">
 			<p class="mb-4 text-sm text-muted-foreground">
 				ساعات العمل العامة للمنشأة. تُبنى عليها المواعيد المتاحة في صفحة الحجز والمساعد الذكي.
 			</p>
@@ -460,43 +496,46 @@
 			>
 				{#each dayOrder as day (day)}
 					{@const row = hours[day]}
-					<div class="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 px-4 py-3">
-						<label class="flex w-32 cursor-pointer items-center gap-2 font-semibold">
+					<div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-muted/40 px-3.5 py-2.5 sm:px-4">
+						<label class="flex min-h-11 w-full cursor-pointer items-center gap-2.5 font-bold min-[480px]:w-32">
 							<input
 								type="checkbox"
 								name="open_{day}"
 								bind:checked={row.isOpen}
-								class="size-4 accent-[var(--primary)]"
+								class="size-5 shrink-0 accent-[var(--primary)]"
 							/>
 							{dayNames[day]}
+							<span class="ms-auto min-[480px]:hidden">
+								{#if row.isOpen}<Badge variant="success"><CircleCheck /> مفتوح</Badge>{:else}<Badge variant="outline">إجازة</Badge>{/if}
+							</span>
 						</label>
 						{#if row.isOpen}
-							<div class="flex items-center gap-2" dir="ltr">
+							<div class="flex min-w-0 flex-1 items-center gap-2" dir="ltr">
 								<input
 									type="time"
 									name="start_{day}"
 									bind:value={row.start}
 									required
-									class="h-10 rounded-xl border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									class="min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-36 sm:text-sm"
 								/>
-								<span class="text-muted-foreground">–</span>
+								<span class="shrink-0 text-muted-foreground">–</span>
 								<input
 									type="time"
 									name="end_{day}"
 									bind:value={row.end}
 									required
-									class="h-10 rounded-xl border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									class="min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-card px-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:max-w-36 sm:text-sm"
 								/>
 							</div>
-							<Badge variant="success">مفتوح</Badge>
+							<Badge variant="success" class="hidden min-[480px]:inline-flex"><CircleCheck /> مفتوح</Badge>
 						{:else}
 							<input type="hidden" name="start_{day}" value={row.start} />
 							<input type="hidden" name="end_{day}" value={row.end} />
-							<Badge variant="outline">إجازة</Badge>
+							<Badge variant="outline" class="hidden min-[480px]:inline-flex">إجازة</Badge>
 						{/if}
 					</div>
 				{/each}
-				<Button type="submit" disabled={savingHours} class="mt-2">
+				<Button type="submit" disabled={savingHours} class="mt-2 w-full sm:w-auto">
 					{#if savingHours}<LoaderCircle class="animate-spin" />{/if}
 					{i18n.t('save')} ساعات العمل
 				</Button>

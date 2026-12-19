@@ -10,6 +10,8 @@
 	import Settings from '@lucide/svelte/icons/settings';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import X from '@lucide/svelte/icons/x';
 	import Logo from '#lib/components/Logo.svelte';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
@@ -20,108 +22,244 @@
 
 	let { data, children } = $props();
 
-	const nav: { href: string; key: DictKey; icon: typeof LayoutDashboard }[] = [
-		{ href: '/dashboard', key: 'nav_dashboard', icon: LayoutDashboard },
-		{ href: '/dashboard/appointments', key: 'nav_appointments', icon: CalendarDays },
-		{ href: '/dashboard/clients', key: 'nav_clients', icon: Users },
-		{ href: '/dashboard/services', key: 'nav_services', icon: Scissors },
-		{ href: '/dashboard/inbox', key: 'nav_inbox', icon: Bot },
-		{ href: '/dashboard/automations', key: 'nav_automations', icon: BellRing },
-		{ href: '/dashboard/settings', key: 'nav_settings', icon: Settings }
+	const L = (ar: string, en: string) => (i18n.locale === 'ar' ? ar : en);
+
+	type NavItem = { href: string; key: DictKey; short: [string, string]; icon: typeof LayoutDashboard };
+	const nav: NavItem[] = [
+		{ href: '/dashboard', key: 'nav_dashboard', short: ['الرئيسية', 'Home'], icon: LayoutDashboard },
+		{ href: '/dashboard/appointments', key: 'nav_appointments', short: ['المواعيد', 'Bookings'], icon: CalendarDays },
+		{ href: '/dashboard/clients', key: 'nav_clients', short: ['العملاء', 'Clients'], icon: Users },
+		{ href: '/dashboard/services', key: 'nav_services', short: ['الخدمات', 'Services'], icon: Scissors },
+		{ href: '/dashboard/inbox', key: 'nav_inbox', short: ['المساعد', 'AI inbox'], icon: Bot },
+		{ href: '/dashboard/automations', key: 'nav_automations', short: ['الأتمتة', 'Reminders'], icon: BellRing },
+		{ href: '/dashboard/settings', key: 'nav_settings', short: ['الإعدادات', 'Settings'], icon: Settings }
 	];
+	/* Mobile bottom bar: 5 destinations + a "More" sheet for the rest. */
+	const mobileNav = $derived(nav.slice(0, 5));
+	const moreNav = $derived(nav.slice(5));
+
+	let showMore = $state(false);
 
 	function isActive(href: string) {
 		return href === '/dashboard' ? page.url.pathname === href : page.url.pathname.startsWith(href);
 	}
+	const moreActive = $derived(moreNav.some((item) => isActive(item.href)));
+	const current = $derived(nav.find((item) => isActive(item.href)));
 
 	async function logout() {
+		showMore = false;
 		await signOut();
 		await goto('/');
 	}
 </script>
 
-<div class="flex min-h-screen bg-background">
+<div class="mesh-bg flex min-h-dvh">
 	<!-- Sidebar (desktop) -->
-	<aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e bg-card/60 p-4 backdrop-blur lg:flex">
-		<Logo />
-		<div class="mt-6 rounded-2xl bg-secondary/70 p-3">
-			<p class="truncate text-sm font-bold">{data.businessFull.name}</p>
-			<p class="truncate text-xs text-muted-foreground" dir="ltr">/book/{data.businessFull.slug}</p>
-			<a
-				href="/book/{data.businessFull.slug}"
-				target="_blank"
-				rel="noreferrer"
-				class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-			>
-				{i18n.t('nav_booking_page')}
-				<ExternalLink class="h-3.5 w-3.5" />
-			</a>
+	<aside
+		class="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-5 overflow-y-auto border-e bg-card/70 p-5 backdrop-blur-xl lg:flex"
+	>
+		<div class="px-1"><Logo /></div>
+
+		<!-- Workspace card -->
+		<div class="brand-panel relative overflow-hidden rounded-3xl p-4 shadow-lift">
+			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true"></div>
+			<div class="relative">
+				<p class="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+					{L('مساحة العمل', 'Workspace')}
+				</p>
+				<p class="font-display mt-1 truncate text-lg font-bold leading-snug">{data.businessFull.name}</p>
+				<p class="truncate text-xs text-white/75" dir="ltr">/book/{data.businessFull.slug}</p>
+				<a
+					href="/book/{data.businessFull.slug}"
+					target="_blank"
+					rel="noreferrer"
+					class="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/15 px-3.5 text-[13px] font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white/25 active:scale-[0.98]"
+				>
+					<ExternalLink class="size-[18px]" strokeWidth={2.1} />
+					{i18n.t('nav_booking_page')}
+				</a>
+			</div>
 		</div>
-		<nav class="mt-6 flex flex-1 flex-col gap-1" aria-label="Dashboard">
+
+		<nav class="flex flex-1 flex-col gap-1.5" aria-label="Dashboard">
 			{#each nav as item (item.href)}
+				{@const active = isActive(item.href)}
 				<a
 					href={item.href}
+					aria-current={active ? 'page' : undefined}
 					class={cn(
-						'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-						isActive(item.href)
-							? 'bg-primary text-primary-foreground shadow-sm'
-							: 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+						'group flex min-h-12 items-center gap-3 rounded-2xl px-3 py-2 text-sm font-semibold transition-all',
+						active
+							? 'bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--primary)]'
+							: 'text-muted-foreground hover:bg-accent/70 hover:text-accent-foreground'
 					)}
 				>
-					<item.icon class="h-5 w-5" />
-					{i18n.t(item.key)}
+					<span
+						class={cn(
+							'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+							active ? 'bg-white/18 text-primary-foreground' : 'bg-secondary text-primary group-hover:bg-card'
+						)}
+					>
+						<item.icon class="size-5" strokeWidth={active ? 2.3 : 2} />
+					</span>
+					<span class="min-w-0 flex-1 truncate">{i18n.t(item.key)}</span>
+					{#if active}<span class="h-2 w-2 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>{/if}
 				</a>
 			{/each}
 		</nav>
-		<div class="flex items-center gap-3 border-t pt-4">
-			<Avatar name={data.user?.name ?? 'M'} />
+
+		<!-- User footer -->
+		<div class="flex items-center gap-3 rounded-3xl border bg-card p-3 shadow-soft">
+			<Avatar name={data.user?.name ?? 'M'} class="h-11 w-11 text-sm ring-2 ring-primary/15" />
 			<div class="min-w-0 flex-1 leading-tight">
-				<p class="truncate text-sm font-semibold">{data.user?.name}</p>
-				<p class="truncate text-xs text-muted-foreground">{data.user?.email}</p>
+				<p class="truncate text-sm font-bold">{data.user?.name}</p>
+				<p class="truncate text-xs text-muted-foreground" dir="ltr">{data.user?.email}</p>
 			</div>
-			<button onclick={logout} aria-label={i18n.t('nav_logout')} class="rounded-lg p-2 text-muted-foreground hover:bg-accent">
-				<LogOut class="h-5 w-5" />
+			<button
+				onclick={logout}
+				aria-label={i18n.t('nav_logout')}
+				title={i18n.t('nav_logout')}
+				class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive active:scale-95"
+			>
+				<LogOut class="size-5 rtl:-scale-x-100" strokeWidth={2.1} />
 			</button>
 		</div>
 	</aside>
 
 	<div class="flex min-w-0 flex-1 flex-col">
-		<header class="glass sticky top-0 z-40 flex items-center gap-2 px-4 py-3 sm:px-6">
-			<div class="lg:hidden"><Logo compact /></div>
-			<p class="min-w-0 flex-1 truncate font-bold lg:hidden">{data.businessFull.name}</p>
-			<div class="ms-auto flex items-center gap-1">
+		<!-- Top bar -->
+		<header class="glass sticky top-0 z-40 flex min-h-16 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
+			<div class="shrink-0 lg:hidden"><Logo compact /></div>
+			<div class="min-w-0 flex-1 leading-tight">
+				<p class="truncate font-bold lg:hidden">{data.businessFull.name}</p>
+				<p class="hidden truncate text-sm font-bold lg:block">
+					{current ? i18n.t(current.key) : data.businessFull.name}
+				</p>
+				<p class="hidden truncate text-xs text-muted-foreground lg:block">{data.businessFull.name}</p>
+			</div>
+			<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
 				<LocaleToggle />
 				<ThemeToggle />
 				<a
 					href="/book/{data.businessFull.slug}"
 					target="_blank"
 					rel="noreferrer"
-					class="hidden items-center gap-1 rounded-xl bg-secondary px-3 py-2 text-xs font-semibold hover:bg-accent sm:inline-flex"
+					class="hidden min-h-11 items-center gap-2 rounded-full border border-input bg-card px-4 text-[13px] font-semibold shadow-soft transition hover:border-primary/40 hover:bg-accent/60 md:inline-flex"
 				>
+					<ExternalLink class="size-[18px] text-primary" strokeWidth={2.1} />
 					{i18n.t('nav_booking_page')}
-					<ExternalLink class="h-3.5 w-3.5" />
 				</a>
 			</div>
 		</header>
 
-		<main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-8">
+		<main class="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-5 sm:px-6 sm:pt-7 lg:pb-12">
 			{@render children()}
 		</main>
 	</div>
 
-	<!-- Bottom nav (mobile) -->
-	<nav class="glass fixed inset-x-0 bottom-0 z-40 flex justify-around px-1 py-2 lg:hidden" aria-label="Dashboard mobile">
-		{#each nav as item (item.href)}
-			<a
-				href={item.href}
+	<!-- "More" sheet (mobile) -->
+	{#if showMore}
+		<button
+			type="button"
+			aria-label={L('إغلاق', 'Close')}
+			class="fixed inset-0 z-40 cursor-default bg-ink/45 backdrop-blur-[2px] lg:hidden"
+			onclick={() => (showMore = false)}
+		></button>
+		<div
+			class="glass fixed inset-x-3 z-50 rounded-3xl p-3 shadow-lift lg:hidden"
+			style="bottom: calc(5.75rem + env(safe-area-inset-bottom))"
+			role="dialog"
+			aria-label={L('المزيد', 'More')}
+		>
+			<div class="mb-2 flex items-center gap-3 px-2 pt-1">
+				<Avatar name={data.user?.name ?? 'M'} class="h-10 w-10 text-sm ring-2 ring-primary/15" />
+				<div class="min-w-0 flex-1 leading-tight">
+					<p class="truncate text-sm font-bold">{data.user?.name}</p>
+					<p class="truncate text-xs text-muted-foreground">{data.businessFull.name}</p>
+				</div>
+				<button
+					type="button"
+					aria-label={L('إغلاق', 'Close')}
+					onclick={() => (showMore = false)}
+					class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition hover:bg-accent active:scale-95"
+				>
+					<X class="size-5" strokeWidth={2.1} />
+				</button>
+			</div>
+			<div class="grid grid-cols-2 gap-2">
+				{#each moreNav as item (item.href)}
+					{@const active = isActive(item.href)}
+					<a
+						href={item.href}
+						onclick={() => (showMore = false)}
+						aria-current={active ? 'page' : undefined}
+						class={cn(
+							'flex min-h-14 items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-semibold transition',
+							active ? 'bg-primary text-primary-foreground' : 'bg-secondary/80 hover:bg-accent'
+						)}
+					>
+						<item.icon class="size-5 shrink-0" strokeWidth={2.1} />
+						<span class="min-w-0 truncate">{L(item.short[0], item.short[1])}</span>
+					</a>
+				{/each}
+				<a
+					href="/book/{data.businessFull.slug}"
+					target="_blank"
+					rel="noreferrer"
+					onclick={() => (showMore = false)}
+					class="flex min-h-14 items-center gap-2.5 rounded-2xl bg-secondary/80 px-3 py-2.5 text-sm font-semibold transition hover:bg-accent"
+				>
+					<ExternalLink class="size-5 shrink-0 text-primary" strokeWidth={2.1} />
+					<span class="min-w-0 truncate">{L('صفحة الحجز', 'Booking page')}</span>
+				</a>
+				<button
+					type="button"
+					onclick={logout}
+					class="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl bg-destructive/10 px-3 py-2.5 text-start text-sm font-semibold text-destructive transition hover:bg-destructive/15"
+				>
+					<LogOut class="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={2.1} />
+					<span class="min-w-0 truncate">{i18n.t('nav_logout')}</span>
+				</button>
+			</div>
+		</div>
+	{/if}
+
+	<!-- Bottom navigation (mobile) -->
+	<nav
+		class="glass fixed inset-x-0 bottom-0 z-40 lg:hidden"
+		style="padding-bottom: env(safe-area-inset-bottom)"
+		aria-label="Dashboard mobile"
+	>
+		<div class="mx-auto flex max-w-lg items-stretch gap-1 px-2 py-2">
+			{#each mobileNav as item (item.href)}
+				{@const active = isActive(item.href)}
+				<a
+					href={item.href}
+					onclick={() => (showMore = false)}
+					aria-current={active ? 'page' : undefined}
+					class={cn(
+						'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold leading-none transition',
+						active ? 'bg-primary/12 text-primary' : 'text-muted-foreground active:bg-accent/70'
+					)}
+				>
+					<item.icon class="size-5 shrink-0" strokeWidth={active ? 2.4 : 2} />
+					<span class="max-w-full truncate">{L(item.short[0], item.short[1])}</span>
+					<span class={cn('h-1 w-1 rounded-full', active ? 'bg-gold' : 'bg-transparent')} aria-hidden="true"></span>
+				</a>
+			{/each}
+			<button
+				type="button"
+				onclick={() => (showMore = !showMore)}
+				aria-expanded={showMore}
 				class={cn(
-					'flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-medium',
-					isActive(item.href) ? 'text-primary' : 'text-muted-foreground'
+					'flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold leading-none transition',
+					showMore || moreActive ? 'bg-primary/12 text-primary' : 'text-muted-foreground active:bg-accent/70'
 				)}
 			>
-				<item.icon class="h-5 w-5" />
-				<span class="max-w-14 truncate">{i18n.t(item.key)}</span>
-			</a>
-		{/each}
+				<Ellipsis class="size-5 shrink-0" strokeWidth={showMore || moreActive ? 2.4 : 2} />
+				<span class="max-w-full truncate">{L('المزيد', 'More')}</span>
+				<span class={cn('h-1 w-1 rounded-full', moreActive ? 'bg-gold' : 'bg-transparent')} aria-hidden="true"></span>
+			</button>
+		</div>
 	</nav>
 </div>

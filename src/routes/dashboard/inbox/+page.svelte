@@ -18,6 +18,11 @@
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import MessageCircle from '@lucide/svelte/icons/message-circle';
 	import Globe from '@lucide/svelte/icons/globe';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import Archive from '@lucide/svelte/icons/archive';
+	import UserRound from '@lucide/svelte/icons/user-round';
+	import Users from '@lucide/svelte/icons/users';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -52,49 +57,65 @@
 		role === 'user' ? 'العميل' : role === 'staff' ? 'فريقك' : role === 'system' ? 'النظام' : 'المساعد الذكي';
 </script>
 
-<div class="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-	<header class="flex flex-wrap items-end justify-between gap-3">
-		<div>
-			<h1 class="flex items-center gap-2 text-2xl font-bold"><Bot class="size-6" /> {i18n.t('nav_inbox')}</h1>
-			<p class="text-sm text-muted-foreground">محادثات عملائك مع المساعد الذكي — تابع، صعّد، أو تدخّل بالرد بنفسك.</p>
+<div class="space-y-5 sm:space-y-6">
+	<header class="flex flex-wrap items-end justify-between gap-4">
+		<div class="flex min-w-0 items-start gap-3">
+			<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10">
+				<Bot class="size-6" strokeWidth={2} />
+			</span>
+			<div class="min-w-0">
+				<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_inbox')}</h1>
+				<p class="mt-0.5 text-sm text-muted-foreground">محادثات عملائك مع المساعد الذكي — تابع، صعّد، أو تدخّل بالرد بنفسك.</p>
+			</div>
 		</div>
-		<Button variant="outline" href="/book/{data.slug}" target="_blank" rel="noreferrer">
+		<Button variant="outline" class="w-full sm:w-auto" href="/book/{data.slug}" target="_blank" rel="noreferrer">
 			<ExternalLink /> جرّب محادثة صفحة الحجز
 		</Button>
 	</header>
 
 	{#if form?.error}
-		<p class="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+		<p class="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive" role="alert">
+			<TriangleAlert class="mt-0.5 size-5 shrink-0" strokeWidth={2.1} />
 			{form.error}
 		</p>
 	{/if}
 
 	<!-- Stats -->
-	<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-		<Card class="p-4">
-			<p class="text-xs text-muted-foreground">إجمالي المحادثات</p>
-			<p class="mt-1 text-2xl font-bold">{data.stats.total}</p>
+	<div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+		<Card class="min-w-0 p-4 sm:p-5">
+			<div class="flex items-start justify-between gap-2">
+				<p class="text-xs font-semibold text-muted-foreground">إجمالي المحادثات</p>
+				<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><MessagesSquare class="size-5" strokeWidth={2.1} /></span>
+			</div>
+			<p class="font-display mt-1 text-[28px] font-bold leading-tight">{data.stats.total}</p>
 		</Card>
-		<Card class="p-4">
-			<p class="text-xs text-muted-foreground">مفتوحة</p>
-			<p class="mt-1 text-2xl font-bold">{data.stats.open}</p>
+		<Card class="min-w-0 p-4 sm:p-5">
+			<div class="flex items-start justify-between gap-2">
+				<p class="text-xs font-semibold text-muted-foreground">مفتوحة</p>
+				<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground"><CircleCheck class="size-5" strokeWidth={2.1} /></span>
+			</div>
+			<p class="font-display mt-1 text-[28px] font-bold leading-tight">{data.stats.open}</p>
 		</Card>
-		<Card class="p-4 {data.stats.escalated > 0 ? 'border-destructive/40' : ''}">
-			<p class="flex items-center gap-1 text-xs text-muted-foreground">
-				{#if data.stats.escalated > 0}<TriangleAlert class="size-3.5 text-destructive" />{/if} مصعّدة
-			</p>
-			<p class="mt-1 text-2xl font-bold {data.stats.escalated > 0 ? 'text-destructive' : ''}">{data.stats.escalated}</p>
+		<Card class="min-w-0 p-4 sm:p-5 {data.stats.escalated > 0 ? 'border-destructive/40 bg-destructive/5' : ''}">
+			<div class="flex items-start justify-between gap-2">
+				<p class="text-xs font-semibold text-muted-foreground">مصعّدة</p>
+				<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl {data.stats.escalated > 0 ? 'bg-destructive/10 text-destructive' : 'bg-gold/25 text-amber-700 dark:text-amber-300'}"><TriangleAlert class="size-5" strokeWidth={2.1} /></span>
+			</div>
+			<p class="font-display mt-1 text-[28px] font-bold leading-tight {data.stats.escalated > 0 ? 'text-destructive' : ''}">{data.stats.escalated}</p>
 		</Card>
-		<Card class="p-4">
-			<p class="text-xs text-muted-foreground">مغلقة</p>
-			<p class="mt-1 text-2xl font-bold">{data.stats.closed}</p>
+		<Card class="min-w-0 p-4 sm:p-5">
+			<div class="flex items-start justify-between gap-2">
+				<p class="text-xs font-semibold text-muted-foreground">مغلقة</p>
+				<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sand text-amber-800 dark:text-amber-200"><Archive class="size-5" strokeWidth={2.1} /></span>
+			</div>
+			<p class="font-display mt-1 text-[28px] font-bold leading-tight">{data.stats.closed}</p>
 		</Card>
 	</div>
 
 	<!-- AI mode note -->
-	<Card class="flex gap-3 border-primary/25 bg-primary/5 p-4">
-		<Sparkles class="mt-0.5 size-5 shrink-0 text-primary" />
-		<div class="text-sm">
+	<Card class="glass flex gap-3 p-4 sm:p-5">
+		<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold/25 text-amber-700 dark:text-amber-300"><Sparkles class="size-5" strokeWidth={2.1} /></span>
+		<div class="min-w-0 text-sm">
 			<p class="font-bold">كيف يعمل المساعد الذكي؟</p>
 			<p class="mt-1 text-muted-foreground">
 				في <strong>الوضع التجريبي</strong> يرد المساعد بمحرك حتمي يقرأ خدماتك وأسعارك وساعات عملك من قاعدة البيانات
@@ -108,49 +129,49 @@
 	</Card>
 
 	{#if data.conversations.length === 0}
-		<Card class="p-12 text-center">
-			<Inbox class="mx-auto size-10 text-muted-foreground" />
-			<p class="mt-3 font-semibold">لا توجد محادثات بعد</p>
+		<Card class="px-4 py-12 text-center sm:p-12">
+			<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Inbox class="size-7" strokeWidth={2} /></span>
+			<p class="mt-3 text-lg font-bold">لا توجد محادثات بعد</p>
 			<p class="mt-1 text-sm text-muted-foreground">
 				عندما يراسل عميل المساعد الذكي من صفحة الحجز العامة، ستظهر محادثته هنا.
 			</p>
-			<Button class="mt-4" href="/book/{data.slug}" target="_blank" rel="noreferrer">
+			<Button class="mt-4 w-full sm:w-auto" href="/book/{data.slug}" target="_blank" rel="noreferrer">
 				<ExternalLink /> فتح صفحة الحجز
 			</Button>
 		</Card>
 	{:else}
-		<div class="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
+		<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
 			<!-- Conversation list -->
-			<Card class="h-fit overflow-hidden">
+			<Card class="h-fit min-w-0 overflow-hidden">
 				<ul class="divide-y">
 					{#each data.conversations as conv (conv.id)}
 						<li>
 							<a
 								href="?c={conv.id}"
-								class="block px-4 py-3 transition-colors hover:bg-muted/60 {conv.id === data.selectedId
-									? 'bg-primary/5'
+								class="block min-h-11 px-4 py-3.5 transition hover:bg-muted/60 active:bg-muted {conv.id === data.selectedId
+									? 'bg-primary/8'
 									: ''} {conv.status === 'escalated' ? 'border-s-4 border-s-destructive' : 'border-s-4 border-s-transparent'}"
 								aria-current={conv.id === data.selectedId ? 'true' : undefined}
 							>
 								<div class="flex items-center gap-2">
-									<Avatar name={conv.clientName} class="h-8 w-8 text-[0.65rem]" />
+									<Avatar name={conv.clientName} class="h-10 w-10 text-xs ring-2 ring-primary/10" />
 									<p class="min-w-0 flex-1 truncate font-semibold">{conv.clientName}</p>
 									<span class="shrink-0 text-xs text-muted-foreground">
 										{fmtTime(conv.lastAt, i18n.locale, timezone)}
 									</span>
 								</div>
-								<p class="mt-1 line-clamp-1 ps-10 text-sm text-muted-foreground">
+								<p class="mt-1 line-clamp-1 ps-[3.25rem] text-sm text-muted-foreground">
 									{conv.lastMessage || '—'}
 								</p>
-								<div class="mt-2 flex flex-wrap items-center gap-1.5 ps-10">
+								<div class="mt-2 flex flex-wrap items-center gap-1.5 ps-[3.25rem]">
 									<Badge variant={statusMeta[conv.status]?.variant ?? 'outline'}>
 										{statusMeta[conv.status]?.label ?? conv.status}
 									</Badge>
 									<Badge variant="outline">
-										{#if conv.channel === 'whatsapp'}<MessageCircle class="size-3" />{:else}<Globe class="size-3" />{/if}
+										{#if conv.channel === 'whatsapp'}<MessageCircle />{:else}<Globe />{/if}
 										{channelLabel(conv.channel)}
 									</Badge>
-									<span class="text-xs text-muted-foreground">{conv.messageCount} رسالة</span>
+									<span class="inline-flex items-center gap-1 text-xs text-muted-foreground"><MessagesSquare class="size-4" strokeWidth={2.1} />{conv.messageCount} رسالة</span>
 								</div>
 							</a>
 						</li>
@@ -160,9 +181,9 @@
 
 			<!-- Thread -->
 			{#if selected}
-				<Card class="flex min-h-[28rem] flex-col overflow-hidden">
-					<div class="flex flex-wrap items-center gap-3 border-b px-5 py-4">
-						<Avatar name={selected.clientName} />
+				<Card class="flex min-h-[28rem] min-w-0 flex-col overflow-hidden">
+					<div class="flex flex-wrap items-center gap-3 border-b bg-muted/30 px-4 py-3.5 sm:px-5 sm:py-4">
+						<Avatar name={selected.clientName} class="h-11 w-11 text-sm ring-2 ring-primary/10" />
 						<div class="min-w-0 flex-1">
 							<p class="truncate font-bold">{selected.clientName}</p>
 							<p class="text-xs text-muted-foreground">
@@ -172,52 +193,55 @@
 						<Badge variant={statusMeta[selected.status]?.variant ?? 'outline'}>
 							{statusMeta[selected.status]?.label ?? selected.status}
 						</Badge>
-						<div class="flex gap-2">
+						<div class="flex flex-wrap gap-2 [&>*]:grow sm:[&>*]:grow-0">
 							{#if selected.status !== 'escalated'}
 								<form method="POST" action="?/setStatus" use:enhance={toastEnhance()}>
 									<input type="hidden" name="conversationId" value={selected.id} />
 									<input type="hidden" name="status" value="escalated" />
-									<Button variant="outline" size="sm" type="submit">تصعيد</Button>
+									<Button variant="outline" class="w-full" type="submit"><TriangleAlert /> تصعيد</Button>
 								</form>
 							{/if}
 							{#if selected.status !== 'closed'}
 								<form method="POST" action="?/setStatus" use:enhance={toastEnhance()}>
 									<input type="hidden" name="conversationId" value={selected.id} />
 									<input type="hidden" name="status" value="closed" />
-									<Button variant="secondary" size="sm" type="submit">إغلاق</Button>
+									<Button variant="secondary" class="w-full" type="submit"><Archive /> إغلاق</Button>
 								</form>
 							{:else}
 								<form method="POST" action="?/setStatus" use:enhance={toastEnhance()}>
 									<input type="hidden" name="conversationId" value={selected.id} />
 									<input type="hidden" name="status" value="open" />
-									<Button variant="secondary" size="sm" type="submit">إعادة فتح</Button>
+									<Button variant="secondary" class="w-full" type="submit"><CircleCheck /> إعادة فتح</Button>
 								</form>
 							{/if}
 						</div>
 					</div>
 
 					{#if selected.status === 'escalated'}
-						<p class="flex items-center gap-2 border-b border-destructive/25 bg-destructive/10 px-5 py-2.5 text-sm font-medium text-destructive">
-							<TriangleAlert class="size-4 shrink-0" />
+						<p class="flex items-start gap-2.5 border-b border-destructive/25 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive sm:px-5">
+							<TriangleAlert class="mt-0.5 size-5 shrink-0" strokeWidth={2.1} />
 							هذه المحادثة مصعّدة وتحتاج تدخّلًا بشريًا — ردّك أدناه سيتولى المحادثة من المساعد الذكي.
 						</p>
 					{/if}
 
-					<div class="flex-1 space-y-3 overflow-y-auto bg-muted/30 px-5 py-4">
+					<div class="flex-1 space-y-3 overflow-y-auto bg-muted/30 px-3 py-4 sm:px-5">
 						{#if data.thread.length === 0}
-							<p class="py-8 text-center text-sm text-muted-foreground">لا توجد رسائل في هذه المحادثة بعد.</p>
+							<div class="flex flex-col items-center gap-2 py-10 text-center">
+								<span class="flex h-14 w-14 items-center justify-center rounded-3xl bg-accent/70 text-primary"><MessagesSquare class="size-6" strokeWidth={2} /></span>
+								<p class="text-sm text-muted-foreground">لا توجد رسائل في هذه المحادثة بعد.</p>
+							</div>
 						{:else}
 							{#each data.thread as msg (msg.id)}
 								<div class="flex {msg.role === 'user' ? 'justify-start' : 'justify-end'}">
 									<div
-										class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-sm {msg.role === 'user'
+										class="max-w-[88%] rounded-3xl px-4 py-3 text-sm shadow-soft sm:max-w-[78%] {msg.role === 'user'
 											? 'rounded-ss-md bg-card'
 											: msg.role === 'staff'
 												? 'rounded-se-md bg-gold/25'
 												: 'rounded-se-md bg-primary text-primary-foreground'}"
 									>
-										<p class="mb-1 flex items-center gap-1 text-[0.65rem] font-bold opacity-70">
-											{#if msg.role === 'assistant'}<Bot class="size-3" />{/if}
+										<p class="mb-1 flex items-center gap-1.5 text-[11px] font-bold opacity-75">
+											{#if msg.role === 'assistant'}<Bot class="size-4" strokeWidth={2.1} />{:else if msg.role === 'staff'}<Users class="size-4" strokeWidth={2.1} />{:else}<UserRound class="size-4" strokeWidth={2.1} />{/if}
 											{roleLabel(msg.role)}
 										</p>
 										<p class="whitespace-pre-wrap break-words">{msg.content}</p>
@@ -231,7 +255,7 @@
 					<form
 						method="POST"
 						action="?/reply"
-						class="flex items-end gap-2 border-t px-5 py-4"
+						class="flex items-end gap-2 border-t bg-card px-3 py-3 sm:px-5 sm:py-4"
 						use:enhance={() => {
 							replying = true;
 							return async ({ result, update }) => {
@@ -254,13 +278,13 @@
 							name="content"
 							required
 							rows={2}
-							class="min-h-11 flex-1"
+							class="min-h-11 min-w-0 flex-1 rounded-2xl"
 							placeholder="رد بصفتك فريق العمل… (سيظهر للعميل كرسالة من فريقك)"
 							aria-label="نص الرد"
 						/>
-						<Button type="submit" disabled={replying}>
-							{#if replying}<LoaderCircle class="animate-spin" />{:else}<Send />{/if}
-							{i18n.t('send')}
+						<Button type="submit" class="shrink-0" disabled={replying}>
+							{#if replying}<LoaderCircle class="animate-spin" />{:else}<Send class="rtl:-scale-x-100" />{/if}
+							<span class="hidden min-[420px]:inline">{i18n.t('send')}</span>
 						</Button>
 					</form>
 				</Card>

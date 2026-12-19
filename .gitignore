@@ -13,3 +13,5 @@ local.db-journal
 .cloudflare
 .dev.vars
 .dev.vars.*
+
+dist

@@ -28,6 +28,10 @@
 	import History from '@lucide/svelte/icons/history';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Link from '@lucide/svelte/icons/link';
+	import Building from '@lucide/svelte/icons/building';
+	import ShieldAlert from '@lucide/svelte/icons/shield-alert';
+	import UserRound from '@lucide/svelte/icons/user-round';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -35,7 +39,7 @@
 	const timezone = $derived(data.profile.timezone);
 	const bookingPath = $derived(`/book/${data.profile.slug}`);
 	const selectCls =
-		'flex h-10 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
+		'flex min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
 
 	const timezones = [
 		{ value: 'Africa/Cairo', label: 'القاهرة (Africa/Cairo)' },
@@ -203,44 +207,65 @@
 	{/if}
 {/snippet}
 
-<div class="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
-	<header>
-		<h1 class="flex items-center gap-2 text-2xl font-bold"><Settings class="size-6" /> {i18n.t('nav_settings')}</h1>
-		<p class="text-sm text-muted-foreground">بيانات المنشأة، رابط الحجز، الفريق، ومفاتيح API.</p>
+<div class="space-y-6 sm:space-y-8">
+	<header class="flex items-start gap-3">
+		<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/10">
+			<Settings class="size-6" strokeWidth={2} />
+		</span>
+		<div class="min-w-0">
+			<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_settings')}</h1>
+			<p class="mt-0.5 text-sm text-muted-foreground">بيانات المنشأة، رابط الحجز، الفريق، ومفاتيح API.</p>
+		</div>
 	</header>
 
 	{#if form?.error}
-		<p class="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
+		<p class="flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive" role="alert">
+			<TriangleAlert class="mt-0.5 size-5 shrink-0" strokeWidth={2.1} />
 			{form.error}
 		</p>
 	{/if}
 
 	<!-- Public booking link -->
-	<Card class="flex flex-wrap items-center gap-3 p-5">
-		<Link class="size-5 shrink-0 text-primary" />
-		<div class="min-w-0 flex-1">
-			<p class="font-bold">رابط صفحة الحجز العامة</p>
-			<p class="truncate text-sm text-muted-foreground" dir="ltr">{bookingPath}</p>
+	<div class="brand-panel relative overflow-hidden rounded-3xl p-4 shadow-lift sm:p-6">
+		<div class="pattern-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true"></div>
+		<div class="relative flex flex-wrap items-center gap-3">
+			<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
+				<Link class="size-6" strokeWidth={2} />
+			</span>
+			<div class="min-w-0 flex-1">
+				<p class="font-display text-lg font-bold leading-snug">رابط صفحة الحجز العامة</p>
+				<p class="truncate text-sm text-white/80" dir="ltr">{bookingPath}</p>
+			</div>
+			<div class="flex w-full flex-wrap gap-2 sm:w-auto [&>*]:grow sm:[&>*]:grow-0">
+				<Button
+					variant="gold"
+					onclick={async () => {
+						await copyText(`${location.origin}${bookingPath}`, 'رابط الحجز');
+						copiedLink = true;
+						setTimeout(() => (copiedLink = false), 2000);
+					}}
+				>
+					{#if copiedLink}<Check />{:else}<Copy />{/if} نسخ الرابط
+				</Button>
+				<a
+					href={bookingPath}
+					target="_blank"
+					rel="noreferrer"
+					class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white/15 px-5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white/25 active:scale-[0.98] [&_svg]:size-[18px]"
+				>
+					<ExternalLink /> معاينة
+				</a>
+			</div>
 		</div>
-		<Button
-			variant="outline"
-			onclick={async () => {
-				await copyText(`${location.origin}${bookingPath}`, 'رابط الحجز');
-				copiedLink = true;
-				setTimeout(() => (copiedLink = false), 2000);
-			}}
-		>
-			{#if copiedLink}<Check />{:else}<Copy />{/if} نسخ الرابط
-		</Button>
-		<Button variant="secondary" href={bookingPath} target="_blank" rel="noreferrer">
-			<ExternalLink /> معاينة
-		</Button>
-	</Card>
+	</div>
 
 	<!-- Profile -->
 	<section class="space-y-3">
-		<h2 class="font-bold">بيانات المنشأة</h2>
-		<Card class="p-5">
+		<h2 class="flex items-center gap-2.5 text-base font-bold sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"><Building class="size-5" strokeWidth={2.1} /></span>
+			بيانات المنشأة
+		</h2>
+		<Card class="min-w-0 p-4 sm:p-6">
 			<form
 				class="grid gap-4 sm:grid-cols-2"
 				onsubmit={(e) => {
@@ -329,7 +354,7 @@
 								<input
 									id="biz-color"
 									type="color"
-									class="h-10 w-14 cursor-pointer rounded-xl border border-input bg-card p-1"
+									class="h-11 w-16 shrink-0 cursor-pointer rounded-xl border border-input bg-card p-1"
 									value={field.state.value}
 									oninput={(e) => field.handleChange(e.currentTarget.value)}
 									onblur={field.handleBlur}
@@ -395,7 +420,7 @@
 					{/snippet}
 				</profileForm.Field>
 				<div class="sm:col-span-2">
-					<Button type="submit" disabled={profileState.current.isSubmitting}>
+					<Button type="submit" class="w-full sm:w-auto" disabled={profileState.current.isSubmitting}>
 						{#if profileState.current.isSubmitting}<LoaderCircle class="animate-spin" />{/if}
 						{i18n.t('save')} بيانات المنشأة
 					</Button>
@@ -406,24 +431,30 @@
 
 	<!-- Members -->
 	<section class="space-y-3">
-		<h2 class="flex items-center gap-2 font-bold"><Users class="size-5" /> أعضاء الحساب ({data.members.length})</h2>
-		<Card class="overflow-hidden">
+		<h2 class="flex flex-wrap items-center gap-2.5 text-base font-bold sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-sand text-amber-800 dark:text-amber-200"><Users class="size-5" strokeWidth={2.1} /></span>
+			أعضاء الحساب <Badge variant="secondary">{data.members.length}</Badge>
+		</h2>
+		<Card class="min-w-0 overflow-hidden">
 			{#if data.members.length === 0}
-				<p class="p-8 text-center text-sm text-muted-foreground">لا يوجد أعضاء بعد.</p>
+				<div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+					<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Users class="size-7" strokeWidth={2} /></span>
+					<p class="font-bold">لا يوجد أعضاء بعد</p>
+				</div>
 			{:else}
 				<ul class="divide-y">
 					{#each data.members as member (member.id)}
-						<li class="flex flex-wrap items-center gap-3 px-5 py-3.5">
-							<Avatar name={member.name} />
-							<div class="min-w-0 flex-1">
-								<p class="truncate font-semibold">{member.name}</p>
+						<li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-5">
+							<Avatar name={member.name} class="h-11 w-11 text-sm ring-2 ring-primary/10" />
+							<div class="min-w-36 flex-1">
+								<p class="truncate font-bold">{member.name}</p>
 								<p class="truncate text-xs text-muted-foreground" dir="ltr">{member.email}</p>
 							</div>
-							<span class="text-xs text-muted-foreground">
-								انضم {fmtDateTime(member.joinedAt, i18n.locale, timezone)}
+							<span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+								<History class="size-4" strokeWidth={2.1} />انضم {fmtDateTime(member.joinedAt, i18n.locale, timezone)}
 							</span>
 							<Badge variant={member.role === 'owner' ? 'default' : 'secondary'}>
-								{roleLabel[member.role] ?? member.role}
+								<UserRound />{roleLabel[member.role] ?? member.role}
 							</Badge>
 						</li>
 					{/each}
@@ -434,40 +465,47 @@
 
 	<!-- API keys -->
 	<section class="space-y-3">
-		<h2 class="flex items-center gap-2 font-bold"><KeyRound class="size-5" /> مفاتيح API ({data.apiKeys.length})</h2>
+		<h2 class="flex flex-wrap items-center gap-2.5 text-base font-bold sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary"><KeyRound class="size-5" strokeWidth={2.1} /></span>
+			مفاتيح API <Badge variant="secondary">{data.apiKeys.length}</Badge>
+		</h2>
 
 		{#if shownKey}
-			<Card class="space-y-3 border-gold/50 bg-gold/10 p-5">
-				<p class="flex items-center gap-2 font-bold">
-					<TriangleAlert class="size-5 text-amber-600 dark:text-amber-300" />
+			<Card class="min-w-0 space-y-3 border-gold/50 bg-gold/10 p-4 sm:p-5">
+				<p class="flex items-center gap-2.5 font-bold">
+					<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold/25 text-amber-700 dark:text-amber-300"><TriangleAlert class="size-5" strokeWidth={2.1} /></span>
 					انسخ مفتاحك الآن — لن يظهر مرة أخرى
 				</p>
 				<p class="text-sm text-muted-foreground">
 					نخزّن بصمة SHA-256 للمفتاح فقط، ولا يمكننا استرجاعه لاحقًا. احفظه في مكان آمن ولا تشاركه.
 				</p>
 				<div class="flex flex-wrap items-center gap-2">
-					<code dir="ltr" class="min-w-0 flex-1 truncate rounded-xl bg-card px-3 py-2.5 font-mono text-sm">{shownKey}</code>
-					<Button variant="outline" onclick={() => shownKey && copyText(shownKey, 'مفتاح API')}>
-						<Copy /> نسخ المفتاح
-					</Button>
-					<Button variant="ghost" onclick={() => { newKey = null; keyDismissed = true; }}>إخفاء</Button>
+					<code dir="ltr" class="min-w-0 flex-1 break-all rounded-xl bg-card px-3 py-2.5 font-mono text-[13px] leading-relaxed">{shownKey}</code>
+					<div class="flex w-full flex-wrap gap-2 sm:w-auto [&>*]:grow sm:[&>*]:grow-0">
+						<Button variant="outline" onclick={() => shownKey && copyText(shownKey, 'مفتاح API')}>
+							<Copy /> نسخ المفتاح
+						</Button>
+						<Button variant="ghost" onclick={() => { newKey = null; keyDismissed = true; }}><EyeOff /> إخفاء</Button>
+					</div>
 				</div>
 			</Card>
 		{/if}
 
 		<div class="grid gap-4 lg:grid-cols-3">
-			<Card class="overflow-hidden lg:col-span-2">
+			<Card class="min-w-0 overflow-hidden lg:col-span-2">
 				{#if data.apiKeys.length === 0}
-					<p class="p-10 text-center text-sm text-muted-foreground">
-						لا توجد مفاتيح API بعد — أنشئ مفتاحًا لربط أنظمتك بموعد برمجيًا.
-					</p>
+					<div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+						<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><KeyRound class="size-7" strokeWidth={2} /></span>
+						<p class="font-bold">لا توجد مفاتيح API بعد</p>
+						<p class="max-w-sm text-sm text-muted-foreground">أنشئ مفتاحًا لربط أنظمتك بموعد برمجيًا.</p>
+					</div>
 				{:else}
 					<ul class="divide-y">
 						{#each data.apiKeys as key (key.id)}
-							<li class="flex flex-wrap items-center gap-3 px-5 py-3.5">
-								<KeyRound class="size-4 shrink-0 text-muted-foreground" />
-								<div class="min-w-0 flex-1">
-									<p class="truncate font-semibold">{key.name}</p>
+							<li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-5">
+								<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted text-primary"><KeyRound class="size-5" strokeWidth={2.1} /></span>
+								<div class="min-w-40 flex-1">
+									<p class="truncate font-bold">{key.name}</p>
 									<p class="text-xs text-muted-foreground">
 										<code dir="ltr" class="font-mono">{key.prefix}…</code>
 										· أُنشئ {fmtDateTime(key.createdAt, i18n.locale, timezone)}
@@ -480,7 +518,7 @@
 									use:enhance={toastEnhance('حذف مفتاح API هذا؟ ستتوقف أي أنظمة تستخدمه فورًا.')}
 								>
 									<input type="hidden" name="id" value={key.id} />
-									<Button variant="ghost" size="sm" type="submit" class="text-destructive">
+									<Button variant="ghost" type="submit" class="text-destructive hover:bg-destructive/10">
 										<Trash2 /> {i18n.t('delete')}
 									</Button>
 								</form>
@@ -490,8 +528,11 @@
 				{/if}
 			</Card>
 
-			<Card class="h-fit p-5">
-				<h3 class="mb-4 font-bold">مفتاح جديد</h3>
+			<Card class="glass h-fit min-w-0 p-4 sm:p-5">
+				<h3 class="mb-4 flex items-center gap-2.5 font-bold">
+					<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold/25 text-amber-700 dark:text-amber-300"><Plus class="size-5" strokeWidth={2.2} /></span>
+					مفتاح جديد
+				</h3>
 				<form
 					method="POST"
 					action="?/createKey"
@@ -515,7 +556,7 @@
 						<Label for="key-name">اسم المفتاح *</Label>
 						<Input id="key-name" name="name" required placeholder="مثال: موقع المنشأة" />
 					</div>
-					<Button type="submit" class="w-full"><Plus /> إنشاء المفتاح</Button>
+					<Button type="submit" class="w-full"><KeyRound /> إنشاء المفتاح</Button>
 				</form>
 			</Card>
 		</div>
@@ -523,16 +564,22 @@
 
 	<!-- Audit log -->
 	<section class="space-y-3">
-		<h2 class="flex items-center gap-2 font-bold"><History class="size-5" /> سجل النشاط الأخير</h2>
-		<Card class="overflow-hidden">
+		<h2 class="flex items-center gap-2.5 text-base font-bold sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"><History class="size-5" strokeWidth={2.1} /></span>
+			سجل النشاط الأخير
+		</h2>
+		<Card class="min-w-0 overflow-hidden">
 			{#if data.audit.length === 0}
-				<p class="p-8 text-center text-sm text-muted-foreground">لا يوجد نشاط مسجل بعد.</p>
+				<div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
+					<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><History class="size-7" strokeWidth={2} /></span>
+					<p class="font-bold">لا يوجد نشاط مسجل بعد</p>
+				</div>
 			{:else}
 				<ul class="divide-y">
 					{#each data.audit as entry (entry.id)}
-						<li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm">
-							<code dir="ltr" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{entry.action}</code>
-							<span class="min-w-0 flex-1 truncate text-muted-foreground">
+						<li class="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-3 text-sm sm:px-5">
+							<code dir="ltr" class="max-w-full break-all rounded-lg bg-muted px-2 py-1 font-mono text-xs font-semibold">{entry.action}</code>
+							<span class="min-w-40 flex-1 break-words text-muted-foreground">
 								{entry.details || entry.entity}
 								{#if entry.actor}· <span dir="ltr">{entry.actor}</span>{/if}
 							</span>
@@ -546,17 +593,18 @@
 
 	<!-- Danger zone -->
 	<section class="space-y-3">
-		<h2 class="flex items-center gap-2 font-bold text-destructive">
-			<TriangleAlert class="size-5" /> منطقة الخطر
+		<h2 class="flex items-center gap-2.5 text-base font-bold text-destructive sm:text-lg">
+			<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-destructive/10 text-destructive"><ShieldAlert class="size-5" strokeWidth={2.1} /></span>
+			منطقة الخطر
 		</h2>
-		<Card class="flex flex-wrap items-center gap-4 border-destructive/40 p-5">
-			<div class="min-w-0 flex-1">
+		<Card class="flex flex-wrap items-center gap-4 border-destructive/40 bg-destructive/5 p-4 sm:p-5">
+			<div class="min-w-52 flex-1">
 				<p class="font-bold">إعادة تعيين بيانات الديمو</p>
 				<p class="text-sm text-muted-foreground">
 					يستبدل بيانات المنشأة الحالية (خدمات، فريق، مواعيد، محادثات) ببيانات تجريبية جديدة. لا يمكن التراجع.
 				</p>
 			</div>
-			<Button variant="destructive" disabled={resetting} onclick={resetDemo}>
+			<Button variant="destructive" class="w-full sm:w-auto" disabled={resetting} onclick={resetDemo}>
 				{#if resetting}<LoaderCircle class="animate-spin" />{:else}<RotateCcw />{/if}
 				إعادة تعيين الديمو
 			</Button>

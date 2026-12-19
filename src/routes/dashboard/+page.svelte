@@ -52,6 +52,7 @@
 					? L(`${stats.pending} بانتظار التأكيد`, `${stats.pending} awaiting confirmation`)
 					: L('لا حجوزات معلّقة', 'Nothing pending'),
 			icon: CalendarCheck,
+			tone: 'bg-primary/10 text-primary',
 			href: '/dashboard/appointments?filter=today'
 		},
 		{
@@ -62,6 +63,7 @@
 				`${(stats.weekBookings / 7).toFixed(1)} bookings / day`
 			),
 			icon: CalendarRange,
+			tone: 'bg-accent text-accent-foreground',
 			href: '/dashboard/appointments'
 		},
 		{
@@ -69,6 +71,7 @@
 			value: money(stats.monthRevenue, currency, i18n.locale),
 			sub: L('من الحجوزات غير الملغية', 'From non-cancelled bookings'),
 			icon: Wallet,
+			tone: 'bg-gold/25 text-amber-700 dark:text-amber-300',
 			href: '/dashboard/appointments?filter=completed'
 		},
 		{
@@ -79,6 +82,7 @@
 				`${stats.repeatClients} repeat · ${stats.noShowRate}% no-show`
 			),
 			icon: Users,
+			tone: 'bg-sand text-amber-800 dark:text-amber-200',
 			href: '/dashboard/clients'
 		}
 	]);
@@ -178,13 +182,16 @@
 	}
 </script>
 
-<div class="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
+<div class="space-y-5 sm:space-y-6">
 	<!-- Greeting header -->
 	<header class="flex flex-wrap items-end justify-between gap-4">
-		<div>
-			<p class="text-sm text-muted-foreground">{fmtDate(new Date(), i18n.locale, tz)}</p>
-			<h1 class="mt-1 text-2xl font-extrabold sm:text-3xl">
-				{greeting}{data.userName ? `، ${data.userName.split(' ')[0]}` : ''} 👋
+		<div class="min-w-0">
+			<p class="inline-flex items-center gap-1.5 rounded-full bg-accent/70 px-3 py-1 text-xs font-semibold text-accent-foreground">
+				<CalendarDays class="size-4" strokeWidth={2.1} />
+				{fmtDate(new Date(), i18n.locale, tz)}
+			</p>
+			<h1 class="mt-2.5 text-[26px] font-extrabold leading-tight sm:text-[34px]">
+				{greeting}{data.userName ? `، ${data.userName.split(' ')[0]}` : ''}
 			</h1>
 			<p class="mt-1 text-sm text-muted-foreground">
 				{L('نظرة سريعة على نشاط', 'A quick look at')}
@@ -192,27 +199,32 @@
 				{L('اليوم', 'today')}
 			</p>
 		</div>
-		<div class="flex flex-wrap gap-2">
-			<Button variant="outline" onclick={copyBookingLink}>
+		<div class="flex w-full gap-2 sm:w-auto">
+			<Button variant="outline" class="flex-1 sm:flex-none" onclick={copyBookingLink}>
 				<Copy /> {L('نسخ رابط الحجز', 'Copy booking link')}
 			</Button>
-			<Button href={bookingPath} target="_blank" rel="noreferrer">
+			<Button class="flex-1 sm:flex-none" href={bookingPath} target="_blank" rel="noreferrer">
 				<ExternalLink /> {i18n.t('nav_booking_page')}
 			</Button>
 		</div>
 	</header>
 
 	<!-- KPI cards -->
-	<section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={i18n.t('nav_dashboard')}>
+	<section class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label={i18n.t('nav_dashboard')}>
 		{#each kpis as kpi (kpi.label)}
-			<a href={kpi.href} class="group block">
-				<Card class="h-full p-5 transition-shadow group-hover:shadow-md">
-					<div class="flex items-start justify-between gap-3">
-						<p class="text-sm font-medium text-muted-foreground">{kpi.label}</p>
-						<span class="rounded-xl bg-primary/10 p-2 text-primary"><kpi.icon class="size-5" /></span>
+			<a href={kpi.href} class="group block min-w-0">
+				<Card class="h-full p-4 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lift sm:p-5">
+					<div class="flex items-start justify-between gap-2">
+						<p class="min-w-0 text-xs font-semibold leading-snug text-muted-foreground sm:text-sm">{kpi.label}</p>
+						<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl {kpi.tone}">
+							<kpi.icon class="size-5" strokeWidth={2.1} />
+						</span>
 					</div>
-					<p class="mt-2 text-3xl font-extrabold tracking-tight">{kpi.value}</p>
-					<p class="mt-1 text-xs text-muted-foreground">{kpi.sub}</p>
+					<p class="font-display mt-2 break-words text-[22px] font-bold leading-tight tracking-tight sm:text-3xl">{kpi.value}</p>
+					<p class="mt-1.5 flex items-start gap-1 text-[11px] leading-snug text-muted-foreground sm:text-xs">
+						<TrendingUp class="mt-px size-4 shrink-0 text-primary" strokeWidth={2.2} />
+						<span>{kpi.sub}</span>
+					</p>
 				</Card>
 			</a>
 		{/each}
@@ -220,29 +232,29 @@
 
 	<div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
 		<!-- Last 7 days chart -->
-		<Card class="p-5 lg:col-span-3">
-			<div class="mb-4 flex items-center justify-between gap-3">
-				<h2 class="font-bold">{L('الحجوزات — آخر ٧ أيام', 'Bookings — last 7 days')}</h2>
+		<Card class="min-w-0 p-4 sm:p-5 lg:col-span-3">
+			<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+				<h2 class="flex items-center gap-2.5 text-base font-bold sm:text-lg"><span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary"><CalendarRange class="size-5" strokeWidth={2.1} /></span>{L('الحجوزات — آخر ٧ أيام', 'Bookings — last 7 days')}</h2>
 				<Badge variant="secondary">{stats.weekBookings} {L('حجز', 'bookings')}</Badge>
 			</div>
 			<BarChart data={chartData} height={190} label={L('رسم بياني لحجوزات آخر سبعة أيام', 'Bookings in the last seven days')} />
 		</Card>
 
 		<!-- AI insights -->
-		<Card class="glass p-5 lg:col-span-2">
-			<div class="mb-4 flex items-center gap-2">
-				<span class="rounded-xl bg-primary/10 p-2 text-primary"><Sparkles class="size-5" /></span>
-				<h2 class="font-bold">{L('رؤى المساعد الذكي', 'AI insights')}</h2>
+		<Card class="glass min-w-0 p-4 sm:p-5 lg:col-span-2">
+			<div class="mb-4 flex items-center gap-2.5">
+				<span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold/25 text-amber-700 dark:text-amber-300"><Sparkles class="size-5" strokeWidth={2.1} /></span>
+				<h2 class="text-base font-bold sm:text-lg">{L('رؤى المساعد الذكي', 'AI insights')}</h2>
 			</div>
 			<ul class="space-y-3">
 				{#each insights as insight (insight.text)}
 					<li class="flex gap-3 text-sm leading-relaxed">
-						<span class="mt-0.5 h-fit rounded-lg p-1.5 {insight.tone}"><insight.icon class="size-4" /></span>
+						<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {insight.tone}"><insight.icon class="size-[18px]" strokeWidth={2.1} /></span>
 						<span>
 							{insight.text}
 							{#if insight.href}
-								<a href={insight.href} class="ms-1 inline-flex items-center gap-0.5 font-semibold text-primary hover:underline">
-									{L('عرض', 'View')} <ArrowUpRight class="size-3.5 rtl:-scale-x-100" />
+								<a href={insight.href} class="ms-1 inline-flex min-h-11 items-center align-middle gap-1 font-bold text-primary hover:underline">
+									{L('عرض', 'View')} <ArrowUpRight class="size-4 rtl:-scale-x-100" strokeWidth={2.2} />
 								</a>
 							{/if}
 						</span>
@@ -254,9 +266,9 @@
 
 	<div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
 		<!-- Upcoming appointments -->
-		<Card class="p-5 lg:col-span-3">
-			<div class="mb-4 flex items-center justify-between gap-3">
-				<h2 class="font-bold">{L('المواعيد القادمة', 'Upcoming appointments')}</h2>
+		<Card class="min-w-0 p-4 sm:p-5 lg:col-span-3">
+			<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+				<h2 class="flex items-center gap-2.5 text-base font-bold sm:text-lg"><span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent text-accent-foreground"><CalendarCheck class="size-5" strokeWidth={2.1} /></span>{L('المواعيد القادمة', 'Upcoming appointments')}</h2>
 				<Button variant="ghost" size="sm" href="/dashboard/appointments">
 					{i18n.t('nav_appointments')} <ArrowUpRight class="rtl:-scale-x-100" />
 				</Button>
@@ -264,23 +276,23 @@
 			{#if data.upcoming.length}
 				<ul class="divide-y">
 					{#each data.upcoming as appt (appt.id)}
-						<li class="flex items-center gap-3 py-3">
-							<div class="w-20 shrink-0 text-center">
-								<p class="text-sm font-bold">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
+						<li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3.5">
+							<div class="w-[4.25rem] shrink-0 rounded-2xl bg-muted/70 px-1 py-2 text-center">
+								<p class="text-[13px] font-extrabold leading-tight">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
 								<p class="text-[11px] text-muted-foreground">
 									{localDateStr(new Date(appt.startsAt), tz) === todayStr
 										? i18n.t('today')
 										: fmtDate(appt.startsAt, i18n.locale, tz)}
 								</p>
 							</div>
-							<Avatar name={appt.clientName} color={appt.staffColor} />
+							<Avatar name={appt.clientName} color={appt.staffColor} class="h-11 w-11 text-sm ring-2 ring-primary/10" />
 							<div class="min-w-0 flex-1">
-								<a href="/dashboard/clients/{appt.clientId}" class="block truncate font-semibold hover:text-primary">
+								<a href="/dashboard/clients/{appt.clientId}" class="block truncate font-bold hover:text-primary">
 									{appt.clientName}
 								</a>
 								<p class="truncate text-xs text-muted-foreground">{appt.serviceName} · {appt.staffName}</p>
 							</div>
-							<div class="hidden text-end sm:block">
+							<div class="ms-auto text-end sm:ms-0">
 								<p class="text-sm font-bold">{money(appt.price, currency, i18n.locale)}</p>
 								<p class="text-[11px] text-muted-foreground" dir="ltr">{appt.referenceCode}</p>
 							</div>
@@ -289,8 +301,8 @@
 					{/each}
 				</ul>
 			{:else}
-				<div class="flex flex-col items-center gap-2 py-10 text-center">
-					<span class="rounded-2xl bg-muted p-3 text-muted-foreground"><CalendarX class="size-6" /></span>
+				<div class="flex flex-col items-center gap-2 px-2 py-10 text-center">
+					<span class="flex h-14 w-14 items-center justify-center rounded-3xl bg-accent/70 text-primary"><CalendarX class="size-6" strokeWidth={2} /></span>
 					<p class="font-semibold">{L('لا مواعيد قادمة بعد', 'No upcoming appointments yet')}</p>
 					<p class="max-w-sm text-sm text-muted-foreground">
 						{L('شارك رابط صفحة الحجز مع عملائك وستظهر حجوزاتهم هنا فورًا.', 'Share your booking page link and new bookings will appear here instantly.')}
@@ -301,38 +313,38 @@
 		</Card>
 
 		<!-- Quick actions -->
-		<Card class="p-5 lg:col-span-2">
-			<h2 class="mb-4 font-bold">{L('إجراءات سريعة', 'Quick actions')}</h2>
+		<Card class="min-w-0 p-4 sm:p-5 lg:col-span-2">
+			<h2 class="mb-4 flex items-center gap-2.5 text-base font-bold sm:text-lg"><span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-sand text-amber-800 dark:text-amber-200"><Sparkles class="size-5" strokeWidth={2.1} /></span>{L('إجراءات سريعة', 'Quick actions')}</h2>
 			<div class="grid grid-cols-1 gap-2">
-				<Button variant="outline" class="justify-start" href="/dashboard/appointments?filter=pending">
+				<Button variant="outline" class="min-h-12 justify-start rounded-2xl" href="/dashboard/appointments?filter=pending">
 					<Clock /> {L('تأكيد الحجوزات المعلّقة', 'Confirm pending bookings')}
 					{#if stats.pending > 0}<Badge variant="gold" class="ms-auto">{stats.pending}</Badge>{/if}
 				</Button>
-				<Button variant="outline" class="justify-start" href="/dashboard/clients?add=1">
+				<Button variant="outline" class="min-h-12 justify-start rounded-2xl" href="/dashboard/clients?add=1">
 					<UserPlus /> {L('إضافة عميل جديد', 'Add a new client')}
 				</Button>
-				<Button variant="outline" class="justify-start" href="/dashboard/appointments">
+				<Button variant="outline" class="min-h-12 justify-start rounded-2xl" href="/dashboard/appointments">
 					<CalendarDays /> {L('إدارة المواعيد', 'Manage appointments')}
 				</Button>
-				<Button variant="outline" class="justify-start" href="/dashboard/inbox">
+				<Button variant="outline" class="min-h-12 justify-start rounded-2xl" href="/dashboard/inbox">
 					<Bot /> {i18n.t('nav_inbox')}
 				</Button>
-				<Button variant="outline" class="justify-start" href={bookingPath} target="_blank" rel="noreferrer">
+				<Button variant="outline" class="min-h-12 justify-start rounded-2xl" href={bookingPath} target="_blank" rel="noreferrer">
 					<ExternalLink /> {i18n.t('nav_booking_page')}
-					<span class="ms-auto text-xs text-muted-foreground" dir="ltr">{bookingPath}</span>
+					<span class="ms-auto hidden max-w-28 truncate text-xs text-muted-foreground min-[420px]:block" dir="ltr">{bookingPath}</span>
 				</Button>
 			</div>
 			<div class="mt-4 grid grid-cols-3 gap-2 text-center">
-				<div class="rounded-xl bg-muted p-3">
-					<p class="text-lg font-extrabold">{stats.pending}</p>
+				<div class="min-w-0 rounded-2xl bg-muted/70 p-3">
+					<p class="font-display text-lg font-bold">{stats.pending}</p>
 					<p class="text-[11px] text-muted-foreground">{i18n.t('status_pending')}</p>
 				</div>
-				<div class="rounded-xl bg-muted p-3">
-					<p class="text-lg font-extrabold">{stats.noShowRate}٪</p>
+				<div class="min-w-0 rounded-2xl bg-muted/70 p-3">
+					<p class="font-display text-lg font-bold">{stats.noShowRate}٪</p>
 					<p class="text-[11px] text-muted-foreground">{i18n.t('status_no_show')}</p>
 				</div>
-				<div class="rounded-xl bg-muted p-3">
-					<p class="text-lg font-extrabold">{stats.repeatClients}</p>
+				<div class="min-w-0 rounded-2xl bg-muted/70 p-3">
+					<p class="font-display text-lg font-bold">{stats.repeatClients}</p>
 					<p class="text-[11px] text-muted-foreground">{L('عميل متكرر', 'Repeat clients')}</p>
 				</div>
 			</div>

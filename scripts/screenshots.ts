@@ -71,9 +71,14 @@ await shot('06-clients-crm', '/dashboard/clients');
 await shot('07-inbox', '/dashboard/inbox');
 await shot('08-automations', '/dashboard/automations');
 
-// Mobile booking view.
+// Mobile views (390) + narrow Android check (360).
 await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
 await shot('09-booking-mobile', '/book/noor-clinic');
+await shot('10-landing-mobile', '/');
+await shot('11-dashboard-mobile', '/dashboard');
+await page.setViewport({ width: 360, height: 800, deviceScaleFactor: 2, isMobile: true });
+await shot('12-booking-360', '/book/noor-clinic');
+await shot('13-dashboard-360', '/dashboard');
 
 await browser.close();
 console.log(`Screenshots written to ${outDir}`);
