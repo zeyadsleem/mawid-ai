@@ -64,7 +64,7 @@
 		<div class="brand-panel relative overflow-hidden rounded-3xl p-4 shadow-lift">
 			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true"></div>
 			<div class="relative">
-				<p class="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+				<p class="text-[11px] font-semibold text-white/70">
 					{L('مساحة العمل', 'Workspace')}
 				</p>
 				<p class="font-display mt-1 truncate text-lg font-bold leading-snug">{data.businessFull.name}</p>

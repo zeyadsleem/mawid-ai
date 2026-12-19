@@ -29,8 +29,8 @@
 	--radius-lg: var(--radius);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-sm: calc(var(--radius) - 4px);
-	--font-sans: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
-	--font-display: 'Readex Pro', 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+	--font-sans: 'Tajawal', 'Inter', system-ui, sans-serif;
+	--font-display: 'Cairo', 'Tajawal', 'Inter', system-ui, sans-serif;
 }
 
 :root {
@@ -97,11 +97,12 @@
 		background: var(--color-background);
 		color: var(--color-foreground);
 		font-family: var(--font-sans);
-		line-height: 1.65;
+		line-height: 1.7;
 		-webkit-font-smoothing: antialiased;
 		overflow-x: clip;
 	}
-	h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; }
+	/* Arabic script must never be letter-spaced: tracking breaks letter joining. */
+	h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: normal; }
 	::selection { background: oklch(0.72 0.12 172 / 0.35); }
 	:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
 	img, svg, video { max-width: 100%; }

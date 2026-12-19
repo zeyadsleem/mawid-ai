@@ -220,7 +220,7 @@
 							<kpi.icon class="size-5" strokeWidth={2.1} />
 						</span>
 					</div>
-					<p class="font-display mt-2 break-words text-[22px] font-bold leading-tight tracking-tight sm:text-3xl">{kpi.value}</p>
+					<p class="font-display mt-2 break-words text-[22px] font-bold leading-tight sm:text-3xl">{kpi.value}</p>
 					<p class="mt-1.5 flex items-start gap-1 text-[11px] leading-snug text-muted-foreground sm:text-xs">
 						<TrendingUp class="mt-px size-4 shrink-0 text-primary" strokeWidth={2.2} />
 						<span>{kpi.sub}</span>

@@ -372,7 +372,7 @@
 						<Bot class="h-4 w-4" aria-hidden="true" />
 						{c.heroBadge}
 					</Badge>
-					<h1 id="hero-heading" class="mt-6 text-[2.35rem] leading-[1.18] font-bold sm:leading-[1.15] tracking-tight text-balance sm:text-5xl xl:text-6xl">
+					<h1 id="hero-heading" class="mt-6 text-[2.35rem] leading-[1.18] font-bold sm:leading-[1.15] text-balance sm:text-5xl xl:text-6xl">
 						{c.heroTitleA}
 						<span class="text-gradient block pb-1">{c.heroTitleB}</span>
 					</h1>
@@ -499,7 +499,7 @@
 		<!-- ══════════ Business types strip ══════════ -->
 		<section class="border-y bg-card/70" aria-label={c.stripTitle}>
 			<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-				<p class="text-center text-sm font-semibold tracking-wide text-muted-foreground">{c.stripTitle}</p>
+				<p class="text-center text-sm font-semibold text-muted-foreground">{c.stripTitle}</p>
 				<ul class="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
 					{#each businessTypes as b (b.en)}
 						{@const Icon = b.icon}
@@ -516,7 +516,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.featuresKicker}</Badge>
-					<h2 id="features-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.featuresTitle}</h2>
+					<h2 id="features-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.featuresTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.featuresSub}</p>
 				</div>
 				<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -539,7 +539,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.howKicker}</Badge>
-					<h2 id="how-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.howTitle}</h2>
+					<h2 id="how-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.howTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.howSub}</p>
 				</div>
 				<ol class="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
@@ -570,7 +570,7 @@
 			<div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
 				<div>
 					<Badge variant="gold"><Bot class="h-3.5 w-3.5" aria-hidden="true" />{c.aiKicker}</Badge>
-					<h2 id="ai-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.aiTitle}</h2>
+					<h2 id="ai-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.aiTitle}</h2>
 					<p class="mt-4 text-lg leading-relaxed text-muted-foreground">{c.aiSub}</p>
 
 					<div class="mt-8 grid gap-4 sm:grid-cols-2">
@@ -634,7 +634,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.pricingKicker}</Badge>
-					<h2 id="pricing-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.pricingTitle}</h2>
+					<h2 id="pricing-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.pricingTitle}</h2>
 					<p class="mt-4 text-lg text-muted-foreground">{c.pricingSub}</p>
 				</div>
 
@@ -675,7 +675,7 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<Badge variant="secondary">{c.testimonialsKicker}</Badge>
-					<h2 id="testimonials-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.testimonialsTitle}</h2>
+					<h2 id="testimonials-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.testimonialsTitle}</h2>
 				</div>
 				<div class="mt-12 grid gap-5 md:grid-cols-3">
 					{#each testimonials as t (t.name.en)}
@@ -704,7 +704,7 @@
 			<div class="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:py-24">
 				<div class="text-center">
 					<Badge variant="secondary">{c.faqKicker}</Badge>
-					<h2 id="faq-heading" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{c.faqTitle}</h2>
+					<h2 id="faq-heading" class="mt-4 text-3xl font-bold text-balance sm:text-4xl">{c.faqTitle}</h2>
 				</div>
 				<div class="mt-10 space-y-3">
 					{#each faqs as faq, i (faq.en.q)}
@@ -726,7 +726,7 @@
 				<span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/12 text-white ring-1 ring-white/25 backdrop-blur" aria-hidden="true">
 					<CalendarCheck class="h-7 w-7" />
 				</span>
-				<h2 id="cta-heading" class="mx-auto mt-6 max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+				<h2 id="cta-heading" class="mx-auto mt-6 max-w-2xl text-3xl font-bold text-balance sm:text-4xl">
 					{c.finalTitle}
 				</h2>
 				<p class="mx-auto mt-4 max-w-xl text-base leading-loose text-white/85 sm:text-lg">{c.finalSub}</p>
