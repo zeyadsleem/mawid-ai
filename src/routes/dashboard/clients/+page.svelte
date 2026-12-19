@@ -1,0 +1,487 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
+	import type { SubmitFunction } from '$app/forms';
+	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
+	import {
+		createTable,
+		FlexRender,
+		renderSnippet,
+		tableFeatures,
+		columnFilteringFeature,
+		globalFilteringFeature,
+		rowSortingFeature,
+		rowPaginationFeature,
+		createFilteredRowModel,
+		createSortedRowModel,
+		createPaginatedRowModel,
+		filterFns,
+		sortFns,
+		type ColumnDef
+	} from '@tanstack/svelte-table';
+	import { toast } from 'svelte-sonner';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Card } from '#lib/components/ui/card/index.ts';
+	import { Badge } from '#lib/components/ui/badge/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { Avatar } from '#lib/components/ui/avatar/index.ts';
+	import { i18n } from '#lib/i18n.svelte.ts';
+	import { money, fmtDate } from '#lib/shared/format.ts';
+	import Search from '@lucide/svelte/icons/search';
+	import UserPlus from '@lucide/svelte/icons/user-plus';
+	import Users from '@lucide/svelte/icons/users';
+	import Repeat from '@lucide/svelte/icons/repeat';
+	import Wallet from '@lucide/svelte/icons/wallet';
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Eye from '@lucide/svelte/icons/eye';
+	import X from '@lucide/svelte/icons/x';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Tag from '@lucide/svelte/icons/tag';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+
+	type ClientRow = (typeof data.clients)[number];
+
+	const L = (ar: string, en: string) => (i18n.locale === 'ar' ? ar : en);
+	const currency = $derived(data.business.currency);
+	const tz = $derived(data.business.timezone);
+
+	/* ---------- TanStack Query: SSR initial data + API refetch ---------- */
+	const queryClient = useQueryClient();
+	const clientsQuery = createQuery(() => ({
+		queryKey: ['dashboard', 'clients'],
+		initialData: data.clients,
+		queryFn: async (): Promise<ClientRow[]> => {
+			const res = await fetch('/api/dashboard/clients');
+			if (!res.ok) throw new Error('failed to load clients');
+			const json = (await res.json()) as { clients: ClientRow[] };
+			return json.clients;
+		}
+	}));
+	const rows = $derived(clientsQuery.data ?? data.clients);
+
+	// Sync cache when the server load re-runs with a different client set.
+	let lastServerSig = '';
+	$effect(() => {
+		const sig = data.clients.map((c) => `${c.id}:${c.totalBookings}:${c.spent}`).join('|');
+		if (sig !== lastServerSig) {
+			lastServerSig = sig;
+			queryClient.setQueryData(['dashboard', 'clients'], data.clients);
+		}
+	});
+
+	/* ---------- TanStack Table v9 ---------- */
+	const features = tableFeatures({
+		columnFilteringFeature,
+		globalFilteringFeature,
+		rowSortingFeature,
+		rowPaginationFeature,
+		filteredRowModel: createFilteredRowModel(),
+		sortedRowModel: createSortedRowModel(),
+		paginatedRowModel: createPaginatedRowModel(),
+		filterFns,
+		sortFns
+	});
+
+	const columns: ColumnDef<typeof features, ClientRow>[] = [
+		{
+			accessorKey: 'name',
+			header: () => L('العميل', 'Client'),
+			cell: ({ row }) => renderSnippet(clientCell, { client: row.original })
+		},
+		{
+			id: 'contact',
+			accessorFn: (row) => `${row.phone} ${row.email}`,
+			header: () => L('التواصل', 'Contact'),
+			enableSorting: false,
+			cell: ({ row }) => renderSnippet(contactCell, { client: row.original })
+		},
+		{
+			id: 'tags',
+			accessorFn: (row) => row.tags.join(' '),
+			header: () => L('الوسوم', 'Tags'),
+			enableSorting: false,
+			// Tag chips filter through this column filter.
+			filterFn: (row, _columnId, filterValue) =>
+				!filterValue || row.original.tags.includes(filterValue as string),
+			cell: ({ row }) => renderSnippet(tagsCell, { client: row.original })
+		},
+		{ accessorKey: 'visits', header: () => L('الزيارات', 'Visits') },
+		{ accessorKey: 'totalBookings', header: () => L('الحجوزات', 'Bookings') },
+		{
+			accessorKey: 'spent',
+			header: () => L('إجمالي الإنفاق', 'Total spent'),
+			cell: ({ row }) => renderSnippet(spentCell, { client: row.original })
+		},
+		{
+			accessorKey: 'createdAt',
+			header: () => L('عميل منذ', 'Client since'),
+			cell: ({ row }) => fmtDate(row.original.createdAt, i18n.locale, tz)
+		},
+		{
+			id: 'actions',
+			header: '',
+			enableSorting: false,
+			cell: ({ row }) => renderSnippet(actionsCell, { client: row.original })
+		}
+	];
+
+	const table = createTable({
+		features,
+		columns,
+		get data() {
+			return rows;
+		},
+		initialState: {
+			pagination: { pageIndex: 0, pageSize: 10 },
+			sorting: [{ id: 'spent', desc: true }]
+		}
+	});
+
+	const pagination = $derived(table.atoms.pagination.get());
+	const filteredCount = $derived(table.getFilteredRowModel().rows.length);
+	const pageCount = $derived(Math.max(1, table.getPageCount()));
+
+	/* ---------- Search + tag chips ---------- */
+	let search = $state('');
+	let selectedTag = $state<string | null>(null);
+
+	const allTags = $derived.by(() => {
+		const counts = new Map<string, number>();
+		for (const c of rows) for (const t of c.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+		return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+	});
+
+	function onSearch(value: string) {
+		search = value;
+		table.setGlobalFilter(value);
+		table.setPageIndex(0);
+	}
+
+	function toggleTag(tag: string | null) {
+		selectedTag = selectedTag === tag ? null : tag;
+		table.getColumn('tags')?.setFilterValue(selectedTag ?? undefined);
+		table.setPageIndex(0);
+	}
+
+	/* ---------- Header stats ---------- */
+	const stats = $derived({
+		total: rows.length,
+		repeat: rows.filter((c) => c.totalBookings > 1).length,
+		spent: rows.reduce((sum, c) => sum + c.spent, 0)
+	});
+
+	/* ---------- Add client panel ---------- */
+	let showAdd = $state(page.url.searchParams.get('add') === '1');
+	let adding = $state(false);
+
+	const addEnhance: SubmitFunction = () => {
+		adding = true;
+		return async ({ result, update, formElement }) => {
+			adding = false;
+			if (result.type === 'success') {
+				const d = result.data as { message?: string } | undefined;
+				toast.success(d?.message ?? L('تمت إضافة العميل', 'Client added'));
+				formElement.reset();
+				showAdd = false;
+				await queryClient.invalidateQueries({ queryKey: ['dashboard', 'clients'] });
+				await update({ invalidateAll: false });
+			} else if (result.type === 'failure') {
+				const d = result.data as { error?: string } | undefined;
+				toast.error(d?.error ?? L('تعذّرت إضافة العميل', 'Could not add client'));
+				await update({ reset: false });
+			} else {
+				await update();
+			}
+		};
+	};
+
+	const selectCls =
+		'h-9 rounded-xl border border-input bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+</script>
+
+{#snippet clientCell({ client }: { client: ClientRow })}
+	<div class="flex items-center gap-3">
+		<Avatar name={client.name} />
+		<div class="min-w-0">
+			<a href="/dashboard/clients/{client.id}" class="block truncate font-bold hover:text-primary">{client.name}</a>
+			{#if client.visits >= 3}
+				<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-300">⭐ {L('عميل مميز', 'VIP client')}</span>
+			{/if}
+		</div>
+	</div>
+{/snippet}
+
+{#snippet contactCell({ client }: { client: ClientRow })}
+	<div class="text-sm">
+		<a href="tel:{client.phone}" class="block hover:text-primary" dir="ltr">{client.phone}</a>
+		{#if client.email}
+			<a href="mailto:{client.email}" class="block max-w-44 truncate text-xs text-muted-foreground hover:text-primary" dir="ltr">
+				{client.email}
+			</a>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet tagsCell({ client }: { client: ClientRow })}
+	<div class="flex max-w-44 flex-wrap gap-1">
+		{#each client.tags as tag (tag)}
+			<Badge variant="secondary">{tag}</Badge>
+		{:else}
+			<span class="text-xs text-muted-foreground">—</span>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet spentCell({ client }: { client: ClientRow })}
+	<span class="font-bold">{money(client.spent, currency, i18n.locale)}</span>
+{/snippet}
+
+{#snippet actionsCell({ client }: { client: ClientRow })}
+	<Button variant="ghost" size="sm" href="/dashboard/clients/{client.id}" aria-label={L('عرض ملف العميل', 'View client')}>
+		<Eye /> {L('الملف', 'Profile')}
+	</Button>
+{/snippet}
+
+<div class="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
+	<header class="flex flex-wrap items-end justify-between gap-3">
+		<div>
+			<h1 class="text-2xl font-extrabold sm:text-3xl">{i18n.t('nav_clients')}</h1>
+			<p class="mt-1 text-sm text-muted-foreground">
+				{L('قاعدة عملائك: زياراتهم، إنفاقهم، وملاحظاتك عنهم في مكان واحد.', 'Your client base: visits, spend and notes in one place.')}
+			</p>
+		</div>
+		<Button onclick={() => (showAdd = !showAdd)}>
+			{#if showAdd}<X />{:else}<UserPlus />{/if}
+			{L('إضافة عميل', 'Add client')}
+		</Button>
+	</header>
+
+	<!-- Stats strip -->
+	<section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+		<Card class="flex items-center gap-3 p-4">
+			<span class="rounded-xl bg-primary/10 p-2.5 text-primary"><Users class="size-5" /></span>
+			<div>
+				<p class="text-xl font-extrabold">{stats.total}</p>
+				<p class="text-xs text-muted-foreground">{L('إجمالي العملاء', 'Total clients')}</p>
+			</div>
+		</Card>
+		<Card class="flex items-center gap-3 p-4">
+			<span class="rounded-xl bg-teal-500/10 p-2.5 text-teal-600 dark:text-teal-300"><Repeat class="size-5" /></span>
+			<div>
+				<p class="text-xl font-extrabold">{stats.repeat}</p>
+				<p class="text-xs text-muted-foreground">{L('عميل حجز أكثر من مرة', 'Repeat clients')}</p>
+			</div>
+		</Card>
+		<Card class="flex items-center gap-3 p-4">
+			<span class="rounded-xl bg-gold/20 p-2.5 text-amber-700 dark:text-amber-300"><Wallet class="size-5" /></span>
+			<div>
+				<p class="text-xl font-extrabold">{money(stats.spent, currency, i18n.locale)}</p>
+				<p class="text-xs text-muted-foreground">{L('إجمالي إنفاق العملاء', 'Total client spend')}</p>
+			</div>
+		</Card>
+	</section>
+
+	<!-- Add client form -->
+	{#if showAdd}
+		<Card class="p-5">
+			<h2 class="mb-4 font-bold">{L('عميل جديد', 'New client')}</h2>
+			<form method="POST" action="?/addClient" use:enhance={addEnhance} class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				<div class="space-y-1.5">
+					<Label for="client-name">{L('الاسم', 'Name')} *</Label>
+					<Input id="client-name" name="name" required placeholder={L('مثال: سارة محمد', 'e.g. Sara Mohamed')} value={form?.values?.name ?? ''} />
+				</div>
+				<div class="space-y-1.5">
+					<Label for="client-phone">{L('رقم الهاتف', 'Phone')} *</Label>
+					<Input id="client-phone" name="phone" required dir="ltr" placeholder="+20 1xx xxx xxxx" value={form?.values?.phone ?? ''} />
+				</div>
+				<div class="space-y-1.5">
+					<Label for="client-email">{L('البريد الإلكتروني (اختياري)', 'Email (optional)')}</Label>
+					<Input id="client-email" name="email" type="email" dir="ltr" placeholder="name@example.com" value={form?.values?.email ?? ''} />
+				</div>
+				<div class="space-y-1.5">
+					<Label for="client-tags">{L('وسوم (مفصولة بفاصلة)', 'Tags (comma separated)')}</Label>
+					<Input id="client-tags" name="tags" placeholder={L('جديد، VIP، يفضّل الصباح', 'new, VIP, mornings')} value={form?.values?.tags ?? ''} />
+				</div>
+				<div class="space-y-1.5 sm:col-span-2">
+					<Label for="client-notes">{L('ملاحظات', 'Notes')}</Label>
+					<Textarea id="client-notes" name="notes" placeholder={L('أي شيء تريد تذكّره عن هذا العميل…', 'Anything to remember about this client…')} value={form?.values?.notes ?? ''} />
+				</div>
+				{#if form?.error}
+					<p class="text-sm font-medium text-destructive sm:col-span-2">{form.error}</p>
+				{/if}
+				<div class="flex gap-2 sm:col-span-2">
+					<Button type="submit" disabled={adding}>
+						{#if adding}<LoaderCircle class="animate-spin" />{:else}<UserPlus />{/if}
+						{L('حفظ العميل', 'Save client')}
+					</Button>
+					<Button type="button" variant="ghost" onclick={() => (showAdd = false)}>{i18n.t('cancel')}</Button>
+				</div>
+			</form>
+		</Card>
+	{/if}
+
+	<!-- Search + tag chips -->
+	<div class="flex flex-wrap items-center gap-2">
+		<div class="relative w-full sm:w-80">
+			<Search class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+			<Input
+				class="ps-9"
+				placeholder={L('ابحث بالاسم أو الهاتف أو البريد أو الوسم…', 'Search name, phone, email or tag…')}
+				value={search}
+				oninput={(e) => onSearch(e.currentTarget.value)}
+			/>
+		</div>
+		{#if allTags.length}
+			<span class="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+				<Tag class="size-3.5" />{L('الوسوم:', 'Tags:')}
+			</span>
+			{#each allTags as [tag, count] (tag)}
+				<button
+					type="button"
+					onclick={() => toggleTag(tag)}
+					aria-pressed={selectedTag === tag}
+					class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors {selectedTag === tag
+						? 'border-primary bg-primary text-primary-foreground'
+						: 'bg-card hover:bg-accent'}"
+				>
+					{tag} · {count}
+				</button>
+			{/each}
+			{#if selectedTag}
+				<button type="button" class="text-xs font-semibold text-destructive hover:underline" onclick={() => toggleTag(null)}>
+					{L('مسح الوسم', 'Clear tag')}
+				</button>
+			{/if}
+		{/if}
+	</div>
+
+	<!-- Table -->
+	<Card class="overflow-hidden">
+		<div class="overflow-x-auto">
+			<table class="w-full min-w-[820px] text-start text-sm">
+				<thead class="bg-muted/60">
+					{#each table.getHeaderGroups() as group (group.id)}
+						<tr>
+							{#each group.headers as header (header.id)}
+								<th class="px-4 py-3 text-start font-semibold text-muted-foreground">
+									{#if !header.isPlaceholder}
+										{#if header.column.getCanSort()}
+											<button
+												type="button"
+												class="inline-flex items-center gap-1 hover:text-foreground"
+												onclick={header.column.getToggleSortingHandler()}
+											>
+												<FlexRender {header} />
+												{#if header.column.getIsSorted() === 'asc'}
+													<ArrowUp class="size-3.5" />
+												{:else if header.column.getIsSorted() === 'desc'}
+													<ArrowDown class="size-3.5" />
+												{:else}
+													<ArrowUpDown class="size-3.5 opacity-50" />
+												{/if}
+											</button>
+										{:else}
+											<FlexRender {header} />
+										{/if}
+									{/if}
+								</th>
+							{/each}
+						</tr>
+					{/each}
+				</thead>
+				<tbody class="divide-y">
+					{#each table.getRowModel().rows as row (row.id)}
+						<tr
+							class="cursor-pointer transition-colors hover:bg-muted/50"
+							onclick={(e) => {
+								if ((e.target as HTMLElement).closest('a,button')) return;
+								goto(`/dashboard/clients/${row.original.id}`);
+							}}
+						>
+							{#each row.getAllCells() as cell (cell.id)}
+								<td class="px-4 py-3"><FlexRender {cell} /></td>
+							{/each}
+						</tr>
+					{:else}
+						<tr>
+							<td colspan={columns.length} class="px-4 py-14 text-center">
+								<div class="flex flex-col items-center gap-2">
+									<span class="rounded-2xl bg-muted p-3 text-muted-foreground"><Users class="size-7" /></span>
+									<p class="font-bold">
+										{rows.length
+											? L('لا عملاء مطابقين للبحث', 'No clients match your search')
+											: L('لا عملاء بعد', 'No clients yet')}
+									</p>
+									<p class="max-w-sm text-sm text-muted-foreground">
+										{rows.length
+											? L('جرّب كلمة بحث مختلفة أو امسح الوسم المحدد.', 'Try a different search or clear the selected tag.')
+											: L('سيظهر عملاؤك هنا تلقائيًا عند أول حجز، أو أضف عميلًا يدويًا الآن.', 'Clients appear here automatically after their first booking, or add one manually now.')}
+									</p>
+									{#if !rows.length}
+										<Button class="mt-2" onclick={() => (showAdd = true)}><UserPlus /> {L('إضافة أول عميل', 'Add your first client')}</Button>
+									{/if}
+								</div>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Pagination -->
+		<div class="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm">
+			<p class="text-muted-foreground">
+				{filteredCount
+					? L(
+							`عرض ${pagination.pageIndex * pagination.pageSize + 1}–${Math.min(filteredCount, (pagination.pageIndex + 1) * pagination.pageSize)} من ${filteredCount} عميل`,
+							`Showing ${pagination.pageIndex * pagination.pageSize + 1}–${Math.min(filteredCount, (pagination.pageIndex + 1) * pagination.pageSize)} of ${filteredCount}`
+						)
+					: L('لا نتائج', 'No results')}
+			</p>
+			<div class="flex items-center gap-2">
+				<label class="flex items-center gap-1.5 text-xs text-muted-foreground">
+					{L('في الصفحة', 'Per page')}
+					<select
+						class={selectCls}
+						value={String(pagination.pageSize)}
+						onchange={(e) => table.setPageSize(Number(e.currentTarget.value))}
+					>
+						<option value="10">10</option>
+						<option value="20">20</option>
+						<option value="50">50</option>
+					</select>
+				</label>
+				<Button
+					variant="outline"
+					size="sm"
+					disabled={!table.getCanPreviousPage()}
+					onclick={() => table.previousPage()}
+					aria-label={L('الصفحة السابقة', 'Previous page')}
+				>
+					<ChevronRight class="rtl:hidden" /><ChevronLeft class="hidden rtl:block" />
+				</Button>
+				<span class="min-w-16 text-center text-xs font-semibold">
+					{L(`صفحة ${pagination.pageIndex + 1} من ${pageCount}`, `Page ${pagination.pageIndex + 1} of ${pageCount}`)}
+				</span>
+				<Button
+					variant="outline"
+					size="sm"
+					disabled={!table.getCanNextPage()}
+					onclick={() => table.nextPage()}
+					aria-label={L('الصفحة التالية', 'Next page')}
+				>
+					<ChevronLeft class="rtl:hidden" /><ChevronRight class="hidden rtl:block" />
+				</Button>
+			</div>
+		</div>
+	</Card>
+</div>

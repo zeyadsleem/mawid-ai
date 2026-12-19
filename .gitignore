@@ -1,0 +1,15 @@
+node_modules
+.svelte-kit
+build
+.wrangler
+.alchemy
+.env
+.env.*
+!.env.example
+local.db
+local.db-journal
+*.db
+.DS_Store
+.cloudflare
+.dev.vars
+.dev.vars.*

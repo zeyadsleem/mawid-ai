@@ -1,0 +1,18 @@
+{
+	// Slim config kept ONLY for Wrangler D1 commands (migrations apply/export).
+	// Worker configuration lives in cloudflare.config.ts (adapter-cloudflare 10)
+	// and infrastructure-as-code in alchemy.run.ts.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "mawid-ai",
+	"compatibility_date": "2026-12-01",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "mawid-db",
+			// Replace with the id printed by `wrangler d1 create mawid-db`
+			// (Alchemy creates/binds its own database on deploy).
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	]
+}

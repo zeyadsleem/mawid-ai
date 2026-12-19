@@ -1,0 +1,290 @@
+import { integer, real, sqliteTable, text, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
+
+/* ------------------------------------------------------------------ */
+/* Better Auth core tables (generated shape, provider: sqlite)         */
+/* ------------------------------------------------------------------ */
+
+export const user = sqliteTable('user', {
+	id: text('id').primaryKey(),
+	name: text('name').notNull(),
+	email: text('email').notNull().unique(),
+	emailVerified: integer('email_verified', { mode: 'boolean' }).notNull().default(false),
+	image: text('image'),
+	createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+	updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
+});
+
+export const session = sqliteTable('session', {
+	id: text('id').primaryKey(),
+	expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+	token: text('token').notNull().unique(),
+	createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+	updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+	ipAddress: text('ip_address'),
+	userAgent: text('user_agent'),
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' })
+});
+
+export const account = sqliteTable('account', {
+	id: text('id').primaryKey(),
+	accountId: text('account_id').notNull(),
+	providerId: text('provider_id').notNull(),
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	accessToken: text('access_token'),
+	refreshToken: text('refresh_token'),
+	idToken: text('id_token'),
+	accessTokenExpiresAt: integer('access_token_expires_at', { mode: 'timestamp_ms' }),
+	refreshTokenExpiresAt: integer('refresh_token_expires_at', { mode: 'timestamp_ms' }),
+	scope: text('scope'),
+	password: text('password'),
+	createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+	updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull()
+});
+
+export const verification = sqliteTable('verification', {
+	id: text('id').primaryKey(),
+	identifier: text('identifier').notNull(),
+	value: text('value').notNull(),
+	expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp_ms' }),
+	updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+});
+
+/* ------------------------------------------------------------------ */
+/* Mawid domain tables                                                 */
+/* ------------------------------------------------------------------ */
+
+const id = () => text('id').primaryKey().$defaultFn(() => crypto.randomUUID());
+const createdAt = () =>
+	integer('created_at', { mode: 'timestamp_ms' })
+		.notNull()
+		.$defaultFn(() => new Date());
+
+export const businesses = sqliteTable('businesses', {
+	id: id(),
+	ownerId: text('owner_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	nameEn: text('name_en').notNull().default(''),
+	slug: text('slug').notNull().unique(),
+	type: text('type').notNull().default('clinic'), // clinic | salon | consultant | coach | other
+	description: text('description').notNull().default(''),
+	phone: text('phone').notNull().default(''),
+	whatsapp: text('whatsapp').notNull().default(''),
+	email: text('email').notNull().default(''),
+	city: text('city').notNull().default(''),
+	address: text('address').notNull().default(''),
+	brandColor: text('brand_color').notNull().default('#0d9488'),
+	timezone: text('timezone').notNull().default('Africa/Cairo'),
+	currency: text('currency').notNull().default('EGP'),
+	locale: text('locale').notNull().default('ar'),
+	slotStepMin: integer('slot_step_min').notNull().default(30),
+	createdAt: createdAt()
+});
+
+export const members = sqliteTable(
+	'members',
+	{
+		id: id(),
+		businessId: text('business_id')
+			.notNull()
+			.references(() => businesses.id, { onDelete: 'cascade' }),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		role: text('role').notNull().default('owner'), // owner | admin | staff
+		createdAt: createdAt()
+	},
+	(t) => [uniqueIndex('members_business_user_idx').on(t.businessId, t.userId)]
+);
+
+export const services = sqliteTable('services', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	nameEn: text('name_en').notNull().default(''),
+	description: text('description').notNull().default(''),
+	durationMin: integer('duration_min').notNull().default(30),
+	price: real('price').notNull().default(0),
+	color: text('color').notNull().default('#0d9488'),
+	active: integer('active', { mode: 'boolean' }).notNull().default(true),
+	createdAt: createdAt()
+});
+
+export const staff = sqliteTable('staff', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	title: text('title').notNull().default(''),
+	bio: text('bio').notNull().default(''),
+	color: text('color').notNull().default('#0f766e'),
+	active: integer('active', { mode: 'boolean' }).notNull().default(true),
+	createdAt: createdAt()
+});
+
+export const workingHours = sqliteTable('working_hours', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	staffId: text('staff_id').references(() => staff.id, { onDelete: 'cascade' }),
+	dayOfWeek: integer('day_of_week').notNull(), // 0=Sunday … 6=Saturday
+	startMin: integer('start_min').notNull(), // minutes from midnight, business local time
+	endMin: integer('end_min').notNull(),
+	isOpen: integer('is_open', { mode: 'boolean' }).notNull().default(true)
+});
+
+export const clients = sqliteTable(
+	'clients',
+	{
+		id: id(),
+		businessId: text('business_id')
+			.notNull()
+			.references(() => businesses.id, { onDelete: 'cascade' }),
+		name: text('name').notNull(),
+		phone: text('phone').notNull(),
+		email: text('email').notNull().default(''),
+		tags: text('tags').notNull().default('[]'), // JSON string[]
+		notes: text('notes').notNull().default(''),
+		lastVisitAt: integer('last_visit_at', { mode: 'timestamp_ms' }),
+		createdAt: createdAt()
+	},
+	(t) => [index('clients_business_phone_idx').on(t.businessId, t.phone)]
+);
+
+export const appointments = sqliteTable(
+	'appointments',
+	{
+		id: id(),
+		businessId: text('business_id')
+			.notNull()
+			.references(() => businesses.id, { onDelete: 'cascade' }),
+		clientId: text('client_id')
+			.notNull()
+			.references(() => clients.id, { onDelete: 'cascade' }),
+		serviceId: text('service_id')
+			.notNull()
+			.references(() => services.id, { onDelete: 'cascade' }),
+		staffId: text('staff_id')
+			.notNull()
+			.references(() => staff.id, { onDelete: 'cascade' }),
+		startsAt: integer('starts_at', { mode: 'timestamp_ms' }).notNull(),
+		endsAt: integer('ends_at', { mode: 'timestamp_ms' }).notNull(),
+		// pending | confirmed | completed | cancelled | no_show
+		status: text('status').notNull().default('pending'),
+		source: text('source').notNull().default('public'), // public | ai | dashboard | api
+		referenceCode: text('reference_code').notNull().unique(),
+		notes: text('notes').notNull().default(''),
+		priceSnapshot: real('price_snapshot').notNull().default(0),
+		createdAt: createdAt()
+	},
+	(t) => [
+		index('appointments_business_start_idx').on(t.businessId, t.startsAt),
+		index('appointments_staff_start_idx').on(t.staffId, t.startsAt)
+	]
+);
+
+export const conversations = sqliteTable('conversations', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	clientName: text('client_name').notNull().default('زائر'),
+	channel: text('channel').notNull().default('web'), // web | whatsapp
+	status: text('status').notNull().default('open'), // open | escalated | closed
+	createdAt: createdAt()
+});
+
+export const messages = sqliteTable('messages', {
+	id: id(),
+	conversationId: text('conversation_id')
+		.notNull()
+		.references(() => conversations.id, { onDelete: 'cascade' }),
+	role: text('role').notNull(), // user | assistant | system
+	content: text('content').notNull(),
+	createdAt: createdAt()
+});
+
+export const reminderRules = sqliteTable('reminder_rules', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	trigger: text('trigger').notNull().default('before_appointment'), // before_appointment | booking_created | after_visit
+	offsetHours: integer('offset_hours').notNull().default(24),
+	channel: text('channel').notNull().default('whatsapp'), // whatsapp | email | sms
+	template: text('template').notNull().default(''),
+	active: integer('active', { mode: 'boolean' }).notNull().default(true),
+	createdAt: createdAt()
+});
+
+export const outbox = sqliteTable('outbox', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	appointmentId: text('appointment_id').references(() => appointments.id, {
+		onDelete: 'set null'
+	}),
+	channel: text('channel').notNull().default('whatsapp'),
+	recipient: text('recipient').notNull(),
+	body: text('body').notNull(),
+	status: text('status').notNull().default('queued'), // queued | sent | failed | simulated
+	scheduledFor: integer('scheduled_for', { mode: 'timestamp_ms' }).notNull(),
+	sentAt: integer('sent_at', { mode: 'timestamp_ms' }),
+	createdAt: createdAt()
+});
+
+export const auditLog = sqliteTable('audit_log', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	actor: text('actor').notNull().default('system'),
+	action: text('action').notNull(),
+	entity: text('entity').notNull().default(''),
+	entityId: text('entity_id').notNull().default(''),
+	details: text('details').notNull().default(''),
+	createdAt: createdAt()
+});
+
+export const apiKeys = sqliteTable('api_keys', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	keyHash: text('key_hash').notNull(),
+	prefix: text('prefix').notNull(),
+	lastUsedAt: integer('last_used_at', { mode: 'timestamp_ms' }),
+	createdAt: createdAt()
+});
+
+export const webhooks = sqliteTable('webhooks', {
+	id: id(),
+	businessId: text('business_id')
+		.notNull()
+		.references(() => businesses.id, { onDelete: 'cascade' }),
+	url: text('url').notNull(),
+	events: text('events').notNull().default('booking.created'),
+	secretHash: text('secret_hash').notNull().default(''),
+	active: integer('active', { mode: 'boolean' }).notNull().default(true),
+	createdAt: createdAt()
+});
+
+export type Business = typeof businesses.$inferSelect;
+export type Service = typeof services.$inferSelect;
+export type Staff = typeof staff.$inferSelect;
+export type Client = typeof clients.$inferSelect;
+export type Appointment = typeof appointments.$inferSelect;
+export type WorkingHoursRow = typeof workingHours.$inferSelect;
