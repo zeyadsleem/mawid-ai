@@ -281,7 +281,7 @@
 			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)]" aria-hidden="true"></div>
 			<div class="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-10 pb-14 sm:gap-14 sm:px-6 sm:pt-12 sm:pb-16 lg:grid-cols-2 lg:px-8 lg:pt-20 lg:pb-24">
 				<div class="animate-fade-up min-w-0 text-center lg:text-start">
-					<h1 id="hero-heading" class="mt-6 text-[clamp(1.8rem,8.2vw,2.35rem)] leading-[1.25] font-bold text-balance sm:text-5xl sm:leading-[1.15] xl:text-6xl">
+					<h1 id="hero-heading" class="mt-6 text-[clamp(1.8rem,8.2vw,2.35rem)] leading-[1.45] font-bold text-balance sm:text-5xl sm:leading-[1.4] xl:text-6xl">
 						{c.heroTitleA}
 						<span class="text-gradient block pb-1">{c.heroTitleB}</span>
 					</h1>
