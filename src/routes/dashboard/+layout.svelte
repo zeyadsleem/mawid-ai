@@ -75,7 +75,7 @@
 					rel="noreferrer"
 					class="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/15 px-3.5 text-[13px] font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white/25 active:scale-[0.98]"
 				>
-					<ExternalLink class="size-[18px]" strokeWidth={2.1} />
+					<ExternalLink class="size-[18px] rtl:-scale-x-100" strokeWidth={2.1} />
 					{i18n.t('nav_booking_page')}
 				</a>
 			</div>
@@ -146,7 +146,7 @@
 					rel="noreferrer"
 					class="hidden min-h-11 items-center gap-2 rounded-full border border-input bg-card px-4 text-[13px] font-semibold shadow-soft transition hover:border-primary/40 hover:bg-accent/60 md:inline-flex"
 				>
-					<ExternalLink class="size-[18px] text-primary" strokeWidth={2.1} />
+					<ExternalLink class="size-[18px] text-primary rtl:-scale-x-100" strokeWidth={2.1} />
 					{i18n.t('nav_booking_page')}
 				</a>
 			</div>
@@ -209,7 +209,7 @@
 					onclick={() => (showMore = false)}
 					class="flex min-h-14 items-center gap-2.5 rounded-2xl bg-secondary/80 px-3 py-2.5 text-sm font-semibold transition hover:bg-accent"
 				>
-					<ExternalLink class="size-5 shrink-0 text-primary" strokeWidth={2.1} />
+					<ExternalLink class="size-5 shrink-0 text-primary rtl:-scale-x-100" strokeWidth={2.1} />
 					<span class="min-w-0 truncate">{L('صفحة الحجز', 'Booking page')}</span>
 				</a>
 				<button

@@ -204,7 +204,7 @@
 				<Copy /> {L('نسخ رابط الحجز', 'Copy booking link')}
 			</Button>
 			<Button class="min-w-0 flex-1 px-2 text-[13px] leading-tight max-sm:whitespace-normal sm:flex-none sm:px-4 sm:text-sm" href={bookingPath} target="_blank" rel="noreferrer">
-				<ExternalLink /> {i18n.t('nav_booking_page')}
+				<ExternalLink class="rtl:-scale-x-100" /> {i18n.t('nav_booking_page')}
 			</Button>
 		</div>
 	</header>
@@ -222,7 +222,7 @@
 					</div>
 					<p class="font-display mt-2 text-[19px] font-bold leading-tight whitespace-nowrap min-[400px]:text-[22px] sm:text-3xl">{kpi.value}</p>
 					<p class="mt-1.5 flex items-start gap-1 text-[11px] leading-snug text-muted-foreground sm:text-xs">
-						<TrendingUp class="mt-px size-4 shrink-0 text-primary" strokeWidth={2.2} />
+						<TrendingUp class="mt-px size-4 shrink-0 text-primary rtl:-scale-x-100" strokeWidth={2.2} />
 						<span>{kpi.sub}</span>
 					</p>
 				</Card>
@@ -330,7 +330,7 @@
 					<Bot /> {i18n.t('nav_inbox')}
 				</Button>
 				<Button variant="outline" class="min-h-12 justify-start rounded-2xl" href={bookingPath} target="_blank" rel="noreferrer">
-					<ExternalLink /> {i18n.t('nav_booking_page')}
+					<ExternalLink class="rtl:-scale-x-100" /> {i18n.t('nav_booking_page')}
 					<span class="ms-auto hidden max-w-28 truncate text-xs text-muted-foreground min-[420px]:block" dir="ltr">{bookingPath}</span>
 				</Button>
 			</div>

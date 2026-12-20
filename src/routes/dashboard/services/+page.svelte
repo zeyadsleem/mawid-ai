@@ -241,6 +241,7 @@
 							<Input
 								id="svc-duration"
 								type="number"
+								dir="ltr"
 								min="5"
 								max="480"
 								step="5"
@@ -261,6 +262,7 @@
 							<Input
 								id="svc-price"
 								type="number"
+								dir="ltr"
 								min="0"
 								step="any"
 								value={field.state.value}

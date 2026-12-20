@@ -134,7 +134,7 @@
 					</div>
 					<div class="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
 						<div
-							class="h-full rounded-full bg-gradient-to-l from-emerald-300 to-amber-300 transition-all duration-500"
+							class="h-full rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-300 to-amber-300 transition-all duration-500"
 							style="width: {(doneCount / progress.length) * 100}%"
 						></div>
 					</div>
@@ -399,7 +399,7 @@
 					</div>
 					<div class="mt-3 h-2 overflow-hidden rounded-full bg-muted">
 						<div
-							class="h-full rounded-full bg-gradient-to-l from-emerald-500 to-amber-400 transition-all duration-500"
+							class="h-full rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-500 to-amber-400 transition-all duration-500"
 							style="width: {(doneCount / progress.length) * 100}%"
 						></div>
 					</div>

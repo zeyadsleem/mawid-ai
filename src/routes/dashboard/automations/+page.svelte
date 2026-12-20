@@ -34,7 +34,7 @@
 
 	const timezone = $derived(data.business?.timezone ?? 'Africa/Cairo');
 	const selectCls =
-		'flex min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
+		'select-chevron flex min-h-11 w-full rounded-xl border border-input bg-card ps-3 pe-10 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
 
 	function toastEnhance(confirmMsg?: string): SubmitFunction {
 		return ({ cancel }) => {
@@ -235,7 +235,7 @@
 						</div>
 						<div class="space-y-1.5">
 							<Label for="rule-offset">قبل الموعد (ساعة)</Label>
-							<Input id="rule-offset" name="offsetHours" type="number" min="0" max="720" value="24" />
+							<Input id="rule-offset" name="offsetHours" type="number" dir="ltr" min="0" max="720" value="24" />
 						</div>
 					</div>
 					<div class="space-y-1.5">

@@ -439,7 +439,7 @@
 										<p class="font-bold">{c.dashHello}</p>
 										<p class="mt-0.5 text-[13px] text-muted-foreground">{c.dashSub}</p>
 									</div>
-									<Badge variant="secondary"><TrendingUp class="h-3 w-3" aria-hidden="true" /><span dir="ltr">+23%</span></Badge>
+									<Badge variant="secondary"><TrendingUp class="h-3 w-3 rtl:-scale-x-100" aria-hidden="true" /><span dir="ltr">+23%</span></Badge>
 								</div>
 
 								<div class="mt-4 grid grid-cols-3 gap-2.5">

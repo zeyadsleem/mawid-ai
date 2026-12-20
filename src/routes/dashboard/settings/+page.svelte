@@ -39,7 +39,7 @@
 	const timezone = $derived(data.profile.timezone);
 	const bookingPath = $derived(`/book/${data.profile.slug}`);
 	const selectCls =
-		'flex min-h-11 w-full rounded-xl border border-input bg-card px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
+		'select-chevron flex min-h-11 w-full rounded-xl border border-input bg-card ps-3 pe-10 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
 
 	const timezones = [
 		{ value: 'Africa/Cairo', label: 'القاهرة (Africa/Cairo)' },
@@ -253,7 +253,7 @@
 					rel="noreferrer"
 					class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white/15 px-5 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white/25 active:scale-[0.98] [&_svg]:size-[18px]"
 				>
-					<ExternalLink /> معاينة
+					<ExternalLink class="rtl:-scale-x-100" /> معاينة
 				</a>
 			</div>
 		</div>

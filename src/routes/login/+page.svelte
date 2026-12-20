@@ -205,7 +205,7 @@
 								<LoaderCircle class="h-5 w-5 animate-spin" />
 								جارٍ تسجيل الدخول…
 							{:else}
-								<LogIn class="h-5 w-5" />
+								<LogIn class="h-5 w-5 rtl:-scale-x-100" />
 								تسجيل الدخول
 							{/if}
 						</Button>

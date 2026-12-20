@@ -69,7 +69,7 @@
 			</div>
 		</div>
 		<Button variant="outline" class="w-full sm:w-auto" href="/book/{data.slug}" target="_blank" rel="noreferrer">
-			<ExternalLink /> جرّب محادثة صفحة الحجز
+			<ExternalLink class="rtl:-scale-x-100" /> جرّب محادثة صفحة الحجز
 		</Button>
 	</header>
 
@@ -136,7 +136,7 @@
 				عندما يراسل عميل المساعد الذكي من صفحة الحجز العامة، ستظهر محادثته هنا.
 			</p>
 			<Button class="mt-4 w-full sm:w-auto" href="/book/{data.slug}" target="_blank" rel="noreferrer">
-				<ExternalLink /> فتح صفحة الحجز
+				<ExternalLink class="rtl:-scale-x-100" /> فتح صفحة الحجز
 			</Button>
 		</Card>
 	{:else}

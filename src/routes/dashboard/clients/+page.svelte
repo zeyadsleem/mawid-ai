@@ -210,7 +210,7 @@
 	};
 
 	const selectCls =
-		'min-h-11 rounded-xl border border-input bg-card px-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
+		'select-chevron min-h-11 rounded-xl border border-input bg-card ps-2.5 pe-9 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
 </script>
 
 {#snippet clientCell({ client }: { client: ClientRow })}
