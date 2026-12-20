@@ -5,8 +5,9 @@ coaches in MENA one link for online booking, a client CRM, an AI receptionist th
 answers and books 24/7, and WhatsApp/email reminder automation — running entirely on
 Cloudflare's free tier.
 
+> **Live:** https://mawid.zeyadsleem1.workers.dev ·
 > **Live demo account:** `demo@mawid.app` / `demo1234` ·
-> **Public booking page:** `/book/noor-clinic`
+> **Public booking page:** https://mawid.zeyadsleem1.workers.dev/book/noor-clinic
 > (The demo clinic self-seeds on first request — see `SEED_DEMO` below.)
 
 ![Landing](docs/screenshots/01-landing.png)
@@ -119,7 +120,7 @@ pnpm install
 pnpm alchemy profile        # connect your Cloudflare account (once, browser OAuth)
 
 BETTER_AUTH_SECRET=$(openssl rand -base64 32) \
-BETTER_AUTH_URL=https://mawid-ai.<your-subdomain>.workers.dev \
+BETTER_AUTH_URL=https://mawid.<your-subdomain>.workers.dev \
 pnpm alchemy deploy --stage prod
 ```
 

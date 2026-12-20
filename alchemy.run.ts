@@ -22,6 +22,7 @@ import * as Config from 'effect/Config';
 export const Database = Cloudflare.D1.Database('Database', {});
 
 export const Site = Cloudflare.Website.SvelteKit('Site', {
+	name: 'mawid',
 	env: {
 		DB: Database,
 		BETTER_AUTH_SECRET: Config.Redacted('BETTER_AUTH_SECRET'),
