@@ -214,7 +214,6 @@
 		</span>
 		<div class="min-w-0">
 			<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_settings')}</h1>
-			<p class="mt-0.5 text-sm text-muted-foreground">بيانات المنشأة، رابط الحجز، الفريق، ومفاتيح API.</p>
 		</div>
 	</header>
 
@@ -497,7 +496,6 @@
 					<div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
 						<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><KeyRound class="size-7" strokeWidth={2} /></span>
 						<p class="font-bold">لا توجد مفاتيح API بعد</p>
-						<p class="max-w-sm text-sm text-muted-foreground">أنشئ مفتاحًا لربط أنظمتك بموعد برمجيًا.</p>
 					</div>
 				{:else}
 					<ul class="divide-y">

@@ -26,15 +26,23 @@ export function createApi(platform?: App.Platform | null) {
 	const db = getDb(platform);
 	const app = new Hono()
 		.basePath('/api')
-		.get('/health', (c) => c.json({ ok: true, service: 'mawid-api', time: new Date().toISOString() }))
+		.get('/health', (c) =>
+			c.json({ ok: true, service: 'mawid-api', time: new Date().toISOString() })
+		)
 
 		/* ---------------- Public booking ---------------- */
 		.get('/public/:slug', async (c) => {
 			const business = await getBusinessBySlug(db, c.req.param('slug'));
 			if (!business) return c.json({ error: 'not_found' }, 404);
 			const [services, staff] = await Promise.all([
-				db.select().from(s.services).where(and(eq(s.services.businessId, business.id), eq(s.services.active, true))),
-				db.select().from(s.staff).where(and(eq(s.staff.businessId, business.id), eq(s.staff.active, true)))
+				db
+					.select()
+					.from(s.services)
+					.where(and(eq(s.services.businessId, business.id), eq(s.services.active, true))),
+				db
+					.select()
+					.from(s.staff)
+					.where(and(eq(s.staff.businessId, business.id), eq(s.staff.active, true)))
 			]);
 			return c.json({ business, services, staff });
 		})
@@ -42,7 +50,11 @@ export function createApi(platform?: App.Platform | null) {
 			'/public/:slug/availability',
 			zValidator(
 				'query',
-				z.object({ serviceId: z.string().min(1), staffId: z.string().min(1), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
+				z.object({
+					serviceId: z.string().min(1),
+					staffId: z.string().min(1),
+					date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+				})
 			),
 			async (c) => {
 				const business = await getBusinessBySlug(db, c.req.param('slug'));
@@ -121,9 +133,13 @@ export function createApi(platform?: App.Platform | null) {
 						.returning();
 					convId = conv.id;
 				}
-				await db.insert(s.messages).values({ conversationId: convId, role: 'user', content: message });
+				await db
+					.insert(s.messages)
+					.values({ conversationId: convId, role: 'user', content: message });
 				const reply = await aiReply(db, business, message);
-				await db.insert(s.messages).values({ conversationId: convId, role: 'assistant', content: reply.reply });
+				await db
+					.insert(s.messages)
+					.values({ conversationId: convId, role: 'assistant', content: reply.reply });
 				if (reply.escalated) {
 					await db
 						.update(s.conversations)
@@ -181,10 +197,23 @@ export function createApi(platform?: App.Platform | null) {
 				const [updated] = await db
 					.update(s.appointments)
 					.set({ status })
-					.where(and(eq(s.appointments.id, c.req.param('id')), eq(s.appointments.businessId, business.id)))
+					.where(
+						and(
+							eq(s.appointments.id, c.req.param('id')),
+							eq(s.appointments.businessId, business.id)
+						)
+					)
 					.returning();
 				if (!updated) return c.json({ error: 'not_found' }, 404);
-				await audit(db, business.id, userId, `appointment.${status}`, 'appointment', updated.id, updated.referenceCode);
+				await audit(
+					db,
+					business.id,
+					userId,
+					`appointment.${status}`,
+					'appointment',
+					updated.id,
+					updated.referenceCode
+				);
 				return c.json({ id: updated.id, status: updated.status });
 			}
 		)
@@ -207,7 +236,9 @@ export function createApi(platform?: App.Platform | null) {
 						tags: safeTags(cl.tags),
 						visits: mine.filter((a) => a.status === 'completed').length,
 						totalBookings: mine.length,
-						spent: mine.filter((a) => a.status !== 'cancelled').reduce((sum, a) => sum + a.priceSnapshot, 0),
+						spent: mine
+							.filter((a) => a.status !== 'cancelled')
+							.reduce((sum, a) => sum + a.priceSnapshot, 0),
 						createdAt: cl.createdAt.toISOString(),
 						lastVisitAt: cl.lastVisitAt?.toISOString() ?? null
 					};
@@ -275,7 +306,13 @@ async function fireWebhooks(db: Db, businessId: string, event: string, payload: 
 		.from(s.webhooks)
 		.where(and(eq(s.webhooks.businessId, businessId), eq(s.webhooks.active, true)));
 	for (const hook of hooks) {
-		if (!hook.events.split(',').map((e) => e.trim()).includes(event)) continue;
+		if (
+			!hook.events
+				.split(',')
+				.map((e) => e.trim())
+				.includes(event)
+		)
+			continue;
 		// Fire-and-forget; failures are logged in the audit trail, never block booking.
 		fetch(hook.url, {
 			method: 'POST',

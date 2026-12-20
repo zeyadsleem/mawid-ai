@@ -9,20 +9,8 @@
 		"skipLibCheck": true,
 		"sourceMap": true,
 		"strict": true,
-		"types": [
-			"$app/types",
-			"@cloudflare/workers-types",
-			"vite/client"
-		]
+		"types": ["$app/types", "@cloudflare/workers-types", "vite/client"]
 	},
-	"include": [
-		"src",
-		"tests",
-		"scripts",
-		"*.ts"
-	],
-	"exclude": [
-		"src/service-worker",
-		"node_modules"
-	]
+	"include": ["src", "tests", "scripts", "*.ts"],
+	"exclude": ["src/service-worker", "node_modules"]
 }

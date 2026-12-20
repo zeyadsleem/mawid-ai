@@ -20,9 +20,22 @@ const bad = (error: string) => fail(400, { success: false, error, message: null 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { db, business } = await requireBusiness(locals, platform);
 	const [ruleRows, webhookRows, outboxRows] = await Promise.all([
-		db.select().from(s.reminderRules).where(eq(s.reminderRules.businessId, business.id)).orderBy(asc(s.reminderRules.createdAt)),
-		db.select().from(s.webhooks).where(eq(s.webhooks.businessId, business.id)).orderBy(asc(s.webhooks.createdAt)),
-		db.select().from(s.outbox).where(eq(s.outbox.businessId, business.id)).orderBy(desc(s.outbox.createdAt)).limit(50)
+		db
+			.select()
+			.from(s.reminderRules)
+			.where(eq(s.reminderRules.businessId, business.id))
+			.orderBy(asc(s.reminderRules.createdAt)),
+		db
+			.select()
+			.from(s.webhooks)
+			.where(eq(s.webhooks.businessId, business.id))
+			.orderBy(asc(s.webhooks.createdAt)),
+		db
+			.select()
+			.from(s.outbox)
+			.where(eq(s.outbox.businessId, business.id))
+			.orderBy(desc(s.outbox.createdAt))
+			.limit(50)
 	]);
 	return {
 		rules: ruleRows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
@@ -46,7 +59,11 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 const ruleSchema = z.object({
 	name: z.string().trim().min(2, 'اسم القاعدة قصير جدًا').max(80),
 	trigger: z.enum(['before_appointment', 'booking_created', 'after_visit']),
-	offsetHours: z.coerce.number().int().min(0).max(24 * 30),
+	offsetHours: z.coerce
+		.number()
+		.int()
+		.min(0)
+		.max(24 * 30),
 	channel: z.enum(['whatsapp', 'email', 'sms']),
 	template: z.string().trim().min(5, 'نص الرسالة قصير جدًا').max(1000)
 });
@@ -79,7 +96,15 @@ export const actions: Actions = {
 			.limit(1);
 		if (!row) return bad('القاعدة غير موجودة');
 		await db.update(s.reminderRules).set({ active: !row.active }).where(eq(s.reminderRules.id, id));
-		await audit(db, business.id, user.email, row.active ? 'rule.deactivated' : 'rule.activated', 'reminder_rule', id, row.name);
+		await audit(
+			db,
+			business.id,
+			user.email,
+			row.active ? 'rule.deactivated' : 'rule.activated',
+			'reminder_rule',
+			id,
+			row.name
+		);
 		return ok(row.active ? 'تم إيقاف القاعدة' : 'تم تفعيل القاعدة');
 	},
 
@@ -97,7 +122,9 @@ export const actions: Actions = {
 
 	createWebhook: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const parsed = webhookSchema.safeParse(Object.fromEntries((await request.formData()).entries()));
+		const parsed = webhookSchema.safeParse(
+			Object.fromEntries((await request.formData()).entries())
+		);
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
 		const [row] = await db
 			.insert(s.webhooks)
@@ -117,7 +144,15 @@ export const actions: Actions = {
 			.limit(1);
 		if (!row) return bad('الـ Webhook غير موجود');
 		await db.update(s.webhooks).set({ active: !row.active }).where(eq(s.webhooks.id, id));
-		await audit(db, business.id, user.email, row.active ? 'webhook.deactivated' : 'webhook.activated', 'webhook', id, row.url);
+		await audit(
+			db,
+			business.id,
+			user.email,
+			row.active ? 'webhook.deactivated' : 'webhook.activated',
+			'webhook',
+			id,
+			row.url
+		);
 		return ok(row.active ? 'تم إيقاف الـ Webhook' : 'تم تفعيل الـ Webhook');
 	},
 

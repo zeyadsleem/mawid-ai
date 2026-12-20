@@ -517,7 +517,7 @@
 					<!-- 1) service -->
 					<section id="step-service" class="scroll-mt-6">
 						<Card class="animate-fade-up rounded-3xl p-4 shadow-soft sm:p-6">
-							{@render stepHeader(1, 'اختر الخدمة', 'ما الخدمة التي تحتاجها اليوم؟', stepsDone[0])}
+							{@render stepHeader(1, 'اختر الخدمة', 'اختر الخدمة', stepsDone[0])}
 							{#if data.services.length === 0}
 								<p
 									class="rounded-2xl bg-muted/60 px-4 py-6 text-center text-sm text-muted-foreground"
@@ -569,7 +569,7 @@
 												</span>
 												<span
 													class="inline-flex min-h-7 items-center gap-1 rounded-full px-2.5 py-1 text-white"
-													style="background: {service.color || brand}"
+													style="background: color-mix(in srgb, {service.color || brand} 72%, black)"
 												>
 													<Banknote class="h-3.5 w-3.5" />
 													{money(service.price, business.currency, i18n.locale)}
@@ -585,7 +585,7 @@
 					<!-- 2) staff -->
 					<section id="step-staff" class="scroll-mt-6">
 						<Card class="animate-fade-up rounded-3xl p-4 shadow-soft sm:p-6">
-							{@render stepHeader(2, 'اختر الموظف', 'مع من تفضّل أن يكون موعدك؟', stepsDone[1])}
+							{@render stepHeader(2, 'اختر الموظف', 'اختر الموظف', stepsDone[1])}
 							{#if data.staff.length === 0}
 								<p
 									class="rounded-2xl bg-muted/60 px-4 py-6 text-center text-sm text-muted-foreground"
@@ -649,7 +649,7 @@
 							{@render stepHeader(
 								3,
 								'اختر اليوم والوقت',
-								'المواعيد المعروضة محدّثة لحظيًا حسب التوافر الفعلي.',
+								'',
 								stepsDone[2]
 							)}
 
@@ -701,7 +701,7 @@
 									>
 										<CalendarDays class="h-8 w-8 text-muted-foreground/60" />
 										<p class="text-sm leading-relaxed text-muted-foreground">
-											اختر الخدمة والموظف أولًا، وسنعرض لك الأوقات المتاحة فورًا.
+											اختر الخدمة والموظف أولًا.
 										</p>
 									</div>
 								{:else if slotsQuery.isPending || slotsQuery.isFetching}
@@ -737,7 +737,7 @@
 										<CalendarDays class="h-8 w-8 text-muted-foreground/60" />
 										<p class="font-semibold">لا توجد مواعيد متاحة في هذا اليوم</p>
 										<p class="text-sm leading-relaxed text-muted-foreground">
-											قد يكون يوم إجازة أو اكتملت جميع المواعيد — جرّب يومًا آخر من الأعلى.
+											جرّب يومًا آخر.
 										</p>
 									</div>
 								{:else}
@@ -775,7 +775,7 @@
 
 					<!-- 4) client details -->
 					<Card class="animate-fade-up rounded-3xl p-4 shadow-soft sm:p-6">
-						{@render stepHeader(4, 'بياناتك', 'سنستخدمها فقط لتأكيد الموعد وتذكيرك به.', false)}
+						{@render stepHeader(4, 'بياناتك', '', false)}
 						<form onsubmit={submitBooking} novalidate class="grid gap-4 sm:grid-cols-2">
 							<form.Field name="clientName">
 								{#snippet children(field)}
@@ -891,7 +891,7 @@
 									{/if}
 								</Button>
 								<p class="mt-2.5 text-center text-xs text-muted-foreground">
-									بالضغط على «تأكيد الحجز» سيصلك كود حجز فوري، وسنتواصل معك للتأكيد النهائي.
+									سيصلك كود الحجز فور التأكيد.
 								</p>
 							</div>
 						</form>

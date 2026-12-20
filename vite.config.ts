@@ -2,14 +2,37 @@ import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, lazyPlugins } from 'vite-plus';
 
 // SvelteKit 3: configuration lives in the Vite plugin (no svelte.config.js).
 // Alchemy (alchemy.run.ts) provisions the same Worker + D1 as code for deploys;
-// adapter-cloudflare + cloudflare.config.ts keep `vite dev/build` and
+// adapter-cloudflare + cloudflare.config.ts keep `vp dev/build` and
 // `cf deploy` working as the manual path.
+//
+// Vite+ (vp) unifies Vite/Rolldown, Vitest, Oxlint, Oxfmt and git hooks:
+// `vp dev|build|test|check|staged`. `pnpm check` stays svelte-check —
+// vp's typecheck is not a Svelte checker.
 export default defineConfig({
-	plugins: [
+	// Pre-commit (via .vite-hooks/pre-commit -> `vp staged`): format + lint
+	// staged files only. CI repeats the full checks — hooks are convenience,
+	// CI is enforcement (snapshot pushes bypass local hooks).
+	staged: {
+		'*': 'vp check --fix'
+	},
+	fmt: {
+		useTabs: true,
+		singleQuote: true,
+		semi: true,
+		trailingComma: 'none',
+		printWidth: 100,
+		ignorePatterns: ['docs/**', 'migrations/**', 'pnpm-lock.yaml', '.svelte-kit/**']
+	},
+	lint: {
+		jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+		rules: { 'vite-plus/prefer-vite-plus-imports': 'error' },
+		options: { typeAware: true, typeCheck: true }
+	},
+	plugins: lazyPlugins(() => [
 		tailwindcss(),
 		sveltekit({
 			// Alchemy replaces the adapter with its own deploy target; declaring
@@ -19,7 +42,7 @@ export default defineConfig({
 			adapter: process.env.ALCHEMY_DEPLOY ? undefined : adapter(),
 			preprocess: vitePreprocess()
 		})
-	],
+	]),
 	server: { port: 5173, host: true },
 	// workerd provides `cloudflare:workers` at runtime; externalize it for
 	// Alchemy deploys (adapter-cloudflare stubs it for dev/manual builds).

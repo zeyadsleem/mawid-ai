@@ -15,3 +15,9 @@ local.db-journal
 .dev.vars.*
 
 dist
+.vitest/
+
+# Playwright
+test-results
+playwright-report
+playwright/.cache

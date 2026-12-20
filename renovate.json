@@ -1,0 +1,33 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended", "group:vitePlus"],
+	"labels": ["dependencies"],
+	"packageRules": [
+		{
+			"automerge": true,
+			"automergeType": "pr",
+			"description": "Automerge patch updates to devDependencies only",
+			"matchDepTypes": ["devDependencies"],
+			"matchUpdateTypes": ["patch"]
+		},
+		{
+			"description": "Group Svelte ecosystem updates together",
+			"groupName": "svelte ecosystem",
+			"matchPackageNames": ["svelte", "svelte-check", "bits-ui", "/^@sveltejs//", "/^@lucide//"]
+		},
+		{
+			"automerge": false,
+			"description": "Alchemy is exact-pinned beta and deploy-critical: never automerge, review manually",
+			"labels": ["dependencies", "deploy-critical"],
+			"matchPackageNames": ["alchemy", "/^@alchemy.run//"]
+		},
+		{
+			"automerge": false,
+			"description": "Runtime dependencies: grouped weekly, no automerge",
+			"groupName": "runtime dependencies",
+			"matchDepTypes": ["dependencies"]
+		}
+	],
+	"schedule": ["before 6am on monday"],
+	"timezone": "Africa/Cairo"
+}

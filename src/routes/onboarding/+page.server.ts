@@ -14,7 +14,10 @@ const onboardingSchema = z.object({
 		.toLowerCase()
 		.min(3, 'الرابط قصير جدًا (٣ أحرف على الأقل)')
 		.max(48, 'الرابط طويل جدًا')
-		.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'استخدم حروفًا إنجليزية صغيرة وأرقامًا وشرطات فقط، مثال: noor-clinic'),
+		.regex(
+			/^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+			'استخدم حروفًا إنجليزية صغيرة وأرقامًا وشرطات فقط، مثال: noor-clinic'
+		),
 	type: z.enum(['clinic', 'salon', 'consultant', 'coach', 'other'], {
 		message: 'اختر نوع المنشأة'
 	}),
@@ -28,27 +31,104 @@ const onboardingSchema = z.object({
 /** Two starter services per business type, editable later from the dashboard. */
 const SAMPLE_SERVICES: Record<
 	string,
-	{ name: string; nameEn: string; description: string; durationMin: number; price: number; color: string }[]
+	{
+		name: string;
+		nameEn: string;
+		description: string;
+		durationMin: number;
+		price: number;
+		color: string;
+	}[]
 > = {
 	clinic: [
-		{ name: 'كشف وتشخيص', nameEn: 'Checkup', description: 'فحص شامل وخطة علاج', durationMin: 30, price: 400, color: '#0d9488' },
-		{ name: 'جلسة متابعة', nameEn: 'Follow-up', description: 'متابعة الحالة وتقييم التقدم', durationMin: 30, price: 300, color: '#0284c7' }
+		{
+			name: 'كشف وتشخيص',
+			nameEn: 'Checkup',
+			description: 'فحص شامل وخطة علاج',
+			durationMin: 30,
+			price: 400,
+			color: '#0d9488'
+		},
+		{
+			name: 'جلسة متابعة',
+			nameEn: 'Follow-up',
+			description: 'متابعة الحالة وتقييم التقدم',
+			durationMin: 30,
+			price: 300,
+			color: '#0284c7'
+		}
 	],
 	salon: [
-		{ name: 'قص وتصفيف', nameEn: 'Haircut & styling', description: 'قص احترافي وتصفيف كامل', durationMin: 45, price: 350, color: '#db2777' },
-		{ name: 'صبغة شعر', nameEn: 'Hair coloring', description: 'صبغة آمنة بألوان عصرية', durationMin: 90, price: 900, color: '#7c3aed' }
+		{
+			name: 'قص وتصفيف',
+			nameEn: 'Haircut & styling',
+			description: 'قص احترافي وتصفيف كامل',
+			durationMin: 45,
+			price: 350,
+			color: '#db2777'
+		},
+		{
+			name: 'صبغة شعر',
+			nameEn: 'Hair coloring',
+			description: 'صبغة آمنة بألوان عصرية',
+			durationMin: 90,
+			price: 900,
+			color: '#7c3aed'
+		}
 	],
 	consultant: [
-		{ name: 'استشارة أولى', nameEn: 'Initial consultation', description: 'جلسة تعارف وتقييم للاحتياجات', durationMin: 45, price: 600, color: '#0d9488' },
-		{ name: 'جلسة متابعة', nameEn: 'Follow-up session', description: 'مراجعة التقدم والخطوات التالية', durationMin: 45, price: 500, color: '#d97706' }
+		{
+			name: 'استشارة أولى',
+			nameEn: 'Initial consultation',
+			description: 'جلسة تعارف وتقييم للاحتياجات',
+			durationMin: 45,
+			price: 600,
+			color: '#0d9488'
+		},
+		{
+			name: 'جلسة متابعة',
+			nameEn: 'Follow-up session',
+			description: 'مراجعة التقدم والخطوات التالية',
+			durationMin: 45,
+			price: 500,
+			color: '#d97706'
+		}
 	],
 	coach: [
-		{ name: 'جلسة تدريب شخصية', nameEn: 'Personal training', description: 'تدريب فردي بخطة مخصصة', durationMin: 60, price: 400, color: '#059669' },
-		{ name: 'تقييم وخطة تغذية', nameEn: 'Assessment & nutrition', description: 'قياسات وخطة غذائية متكاملة', durationMin: 45, price: 350, color: '#ea580c' }
+		{
+			name: 'جلسة تدريب شخصية',
+			nameEn: 'Personal training',
+			description: 'تدريب فردي بخطة مخصصة',
+			durationMin: 60,
+			price: 400,
+			color: '#059669'
+		},
+		{
+			name: 'تقييم وخطة تغذية',
+			nameEn: 'Assessment & nutrition',
+			description: 'قياسات وخطة غذائية متكاملة',
+			durationMin: 45,
+			price: 350,
+			color: '#ea580c'
+		}
 	],
 	other: [
-		{ name: 'خدمة أساسية', nameEn: 'Core service', description: 'عدّل الاسم والسعر من لوحة التحكم', durationMin: 30, price: 300, color: '#0d9488' },
-		{ name: 'خدمة مميزة', nameEn: 'Premium service', description: 'عدّل الاسم والسعر من لوحة التحكم', durationMin: 60, price: 600, color: '#0284c7' }
+		{
+			name: 'خدمة أساسية',
+			nameEn: 'Core service',
+			description: 'عدّل الاسم والسعر من لوحة التحكم',
+			durationMin: 30,
+			price: 300,
+			color: '#0d9488'
+		},
+		{
+			name: 'خدمة مميزة',
+			nameEn: 'Premium service',
+			description: 'عدّل الاسم والسعر من لوحة التحكم',
+			durationMin: 60,
+			price: 600,
+			color: '#0284c7'
+		}
 	]
 };
 
@@ -104,7 +184,10 @@ export const actions: Actions = {
 		if (slugTaken) {
 			return fail(400, {
 				error: 'هذا الرابط مستخدم بالفعل، جرّب رابطًا آخر.',
-				errors: { slug: 'هذا الرابط محجوز لمنشأة أخرى — جرّب إضافة المدينة أو رقمًا.' } as Record<string, string>,
+				errors: { slug: 'هذا الرابط محجوز لمنشأة أخرى — جرّب إضافة المدينة أو رقمًا.' } as Record<
+					string,
+					string
+				>,
 				values: raw
 			});
 		}
@@ -129,7 +212,10 @@ export const actions: Actions = {
 		} catch {
 			return fail(400, {
 				error: 'هذا الرابط مستخدم بالفعل، جرّب رابطًا آخر.',
-				errors: { slug: 'هذا الرابط محجوز لمنشأة أخرى — جرّب إضافة المدينة أو رقمًا.' } as Record<string, string>,
+				errors: { slug: 'هذا الرابط محجوز لمنشأة أخرى — جرّب إضافة المدينة أو رقمًا.' } as Record<
+					string,
+					string
+				>,
 				values: raw
 			});
 		}
@@ -149,7 +235,9 @@ export const actions: Actions = {
 
 		await db
 			.insert(schema.services)
-			.values((SAMPLE_SERVICES[input.type] ?? SAMPLE_SERVICES.other).map((s) => ({ businessId, ...s })));
+			.values(
+				(SAMPLE_SERVICES[input.type] ?? SAMPLE_SERVICES.other).map((s) => ({ businessId, ...s }))
+			);
 
 		// The owner is bookable staff from day one.
 		await db.insert(schema.staff).values({

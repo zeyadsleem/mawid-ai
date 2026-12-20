@@ -167,7 +167,6 @@
 			</span>
 			<div class="min-w-0">
 				<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_services')}</h1>
-				<p class="mt-0.5 text-sm text-muted-foreground">الخدمات التي يحجزها عملاؤك، فريق العمل، وساعات الدوام.</p>
 			</div>
 		</div>
 		<Button class="w-full sm:w-auto" onclick={openAddService}><Plus /> إضافة خدمة</Button>
@@ -328,7 +327,7 @@
 			<Card class="px-4 py-10 text-center sm:p-10">
 				<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Scissors class="size-7" strokeWidth={2} /></span>
 				<p class="mt-3 font-bold">لا توجد خدمات بعد</p>
-				<p class="mt-1 text-sm text-muted-foreground">أضف أول خدمة ليتمكن عملاؤك من الحجز من صفحتك العامة.</p>
+				<p class="mt-1 text-sm text-muted-foreground">لا خدمات بعد.</p>
 				<Button class="mt-4 w-full sm:w-auto" onclick={openAddService}><Plus /> إضافة خدمة</Button>
 			</Card>
 		{:else}
@@ -393,7 +392,6 @@
 					<Card class="px-4 py-10 text-center sm:col-span-2 sm:p-10">
 						<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Users class="size-7" strokeWidth={2} /></span>
 						<p class="mt-3 font-bold">لا يوجد أعضاء فريق بعد</p>
-						<p class="mt-1 text-sm text-muted-foreground">أضف الأطباء أو المختصين الذين يستقبلون الحجوزات.</p>
 					</Card>
 				{:else}
 					{#each data.staff as member (member.id)}
@@ -472,7 +470,7 @@
 		</h2>
 		<Card class="min-w-0 p-4 sm:p-5">
 			<p class="mb-4 text-sm text-muted-foreground">
-				ساعات العمل العامة للمنشأة. تُبنى عليها المواعيد المتاحة في صفحة الحجز والمساعد الذكي.
+				
 			</p>
 			<form
 				method="POST"

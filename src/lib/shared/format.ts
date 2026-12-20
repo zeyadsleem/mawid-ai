@@ -12,7 +12,11 @@ export function money(amount: number, currency = 'EGP', locale: Locale = 'ar'): 
 	}
 }
 
-export function fmtDate(date: Date | string | number, locale: Locale = 'ar', timeZone = 'Africa/Cairo'): string {
+export function fmtDate(
+	date: Date | string | number,
+	locale: Locale = 'ar',
+	timeZone = 'Africa/Cairo'
+): string {
 	return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
 		timeZone,
 		weekday: 'short',
@@ -21,7 +25,11 @@ export function fmtDate(date: Date | string | number, locale: Locale = 'ar', tim
 	}).format(new Date(date));
 }
 
-export function fmtTime(date: Date | string | number, locale: Locale = 'ar', timeZone = 'Africa/Cairo'): string {
+export function fmtTime(
+	date: Date | string | number,
+	locale: Locale = 'ar',
+	timeZone = 'Africa/Cairo'
+): string {
 	return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
 		timeZone,
 		hour: 'numeric',
@@ -29,6 +37,10 @@ export function fmtTime(date: Date | string | number, locale: Locale = 'ar', tim
 	}).format(new Date(date));
 }
 
-export function fmtDateTime(date: Date | string | number, locale: Locale = 'ar', timeZone = 'Africa/Cairo'): string {
+export function fmtDateTime(
+	date: Date | string | number,
+	locale: Locale = 'ar',
+	timeZone = 'Africa/Cairo'
+): string {
 	return `${fmtDate(date, locale, timeZone)} · ${fmtTime(date, locale, timeZone)}`;
 }

@@ -18,7 +18,9 @@ export const load: LayoutServerLoad = async ({ locals, platform }) => {
 			: null;
 	}
 	return {
-		user: locals.user ? { id: locals.user.id, name: locals.user.name, email: locals.user.email } : null,
+		user: locals.user
+			? { id: locals.user.id, name: locals.user.name, email: locals.user.email }
+			: null,
 		business
 	};
 };

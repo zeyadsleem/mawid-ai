@@ -164,7 +164,7 @@
 				icon: Sparkles,
 				tone: 'bg-teal-500/10 text-teal-600 dark:text-teal-300',
 				text: L(
-					'ابدأ بمشاركة رابط صفحة الحجز العامة مع عملائك، وستظهر هنا رؤى ذكية عن حجوزاتك.',
+					'شارك رابط الحجز لبدء استقبال الحجوزات.',
 					'Share your public booking link and smart insights about your bookings will appear here.'
 				)
 			});
@@ -305,7 +305,7 @@
 					<span class="flex h-14 w-14 items-center justify-center rounded-3xl bg-accent/70 text-primary"><CalendarX class="size-6" strokeWidth={2} /></span>
 					<p class="font-semibold">{L('لا مواعيد قادمة بعد', 'No upcoming appointments yet')}</p>
 					<p class="max-w-sm text-sm text-muted-foreground">
-						{L('شارك رابط صفحة الحجز مع عملائك وستظهر حجوزاتهم هنا فورًا.', 'Share your booking page link and new bookings will appear here instantly.')}
+						{L('لا حجوزات بعد.', 'Share your booking page link and new bookings will appear here instantly.')}
 					</p>
 					<Button class="mt-2" onclick={copyBookingLink}><Copy /> {L('نسخ رابط الحجز', 'Copy booking link')}</Button>
 				</div>

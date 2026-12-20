@@ -96,7 +96,12 @@ export const actions: Actions = {
 			.where(and(eq(s.appointments.id, id), eq(s.appointments.businessId, business.id)))
 			.limit(1);
 		if (!appointment) {
-			return fail(404, { success: false, error: 'الموعد غير موجود', message: null, rescheduleId: id });
+			return fail(404, {
+				success: false,
+				error: 'الموعد غير موجود',
+				message: null,
+				rescheduleId: id
+			});
 		}
 		if (!['pending', 'confirmed'].includes(appointment.status)) {
 			return fail(400, {
@@ -109,7 +114,12 @@ export const actions: Actions = {
 
 		const [hh, mm] = time.split(':').map(Number);
 		if (hh > 23 || mm > 59) {
-			return fail(400, { success: false, error: 'اختر وقتًا صحيحًا', message: null, rescheduleId: id });
+			return fail(400, {
+				success: false,
+				error: 'اختر وقتًا صحيحًا',
+				message: null,
+				rescheduleId: id
+			});
 		}
 		const durationMs = appointment.endsAt.getTime() - appointment.startsAt.getTime();
 		const newStart = zonedToUtc(date, hh * 60 + mm, business.timezone);
@@ -159,6 +169,11 @@ export const actions: Actions = {
 			appointment.id,
 			`${appointment.referenceCode} → ${date} ${time}`
 		);
-		return { success: true, error: null, message: 'تمت إعادة جدولة الموعد بنجاح', rescheduleId: id };
+		return {
+			success: true,
+			error: null,
+			message: 'تمت إعادة جدولة الموعد بنجاح',
+			rescheduleId: id
+		};
 	}
 };

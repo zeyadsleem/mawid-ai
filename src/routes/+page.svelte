@@ -7,7 +7,6 @@
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
 
-	import Flower2 from '@lucide/svelte/icons/flower-2';
 	import Bot from '@lucide/svelte/icons/bot';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
@@ -16,8 +15,6 @@
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
 	import Globe from '@lucide/svelte/icons/globe';
 	import Bell from '@lucide/svelte/icons/bell';
-	import ShieldCheck from '@lucide/svelte/icons/shield-check';
-	import Zap from '@lucide/svelte/icons/zap';
 	import Check from '@lucide/svelte/icons/check';
 	import CheckCheck from '@lucide/svelte/icons/check-check';
 	import Star from '@lucide/svelte/icons/star';
@@ -27,11 +24,6 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Menu from '@lucide/svelte/icons/menu';
 	import X from '@lucide/svelte/icons/x';
-	import Stethoscope from '@lucide/svelte/icons/stethoscope';
-	import Scissors from '@lucide/svelte/icons/scissors';
-	import Briefcase from '@lucide/svelte/icons/briefcase';
-	import HeartPulse from '@lucide/svelte/icons/heart-pulse';
-	import Building2 from '@lucide/svelte/icons/building-2';
 	import Link2 from '@lucide/svelte/icons/link-2';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import BadgeCheck from '@lucide/svelte/icons/badge-check';
@@ -47,47 +39,23 @@
 		ar: {
 			title: 'موعد | حجز ذكي وإدارة عملاء بالذكاء الاصطناعي',
 			description: 'موعد هو نظام الحجز وإدارة العملاء العربي أولًا للعيادات والصالونات والاستشاريين: مساعد ذكي يرد ويحجز، تذكيرات واتساب، ولوحة تحكم واحدة.',
-			heroBadge: 'مساعد استقبال ذكي يعمل على مدار الساعة',
 			heroTitleA: 'عملاؤك يحجزون في أي وقت…',
 			heroTitleB: 'وأنت تركز على شغلك',
-			heroSub: 'موعد يجمع صفحة حجز عربية أنيقة، ومساعد ذكاء اصطناعي يرد على الأسئلة ويحجز المواعيد، وتذكيرات واتساب تلقائية، وإدارة عملاء كاملة — في مكان واحد مصمم لأعمال الخدمات في مصر والوطن العربي.',
+			heroSub: 'صفحة حجز عربية، مساعد ذكي يحجز لعملائك، وتذكيرات واتساب — في مكان واحد.',
 			heroDemo: 'شاهد صفحة حجز حية',
 			heroDemoLogin: 'أو ادخل لوحة التحكم التجريبية',
-			trust: ['بدون بطاقة ائتمان', 'إعداد في دقيقتين', 'إلغاء في أي وقت'],
-			stats: [
-				{ value: '24/7', label: 'رد وحجز تلقائي' },
-				{ value: '-38%', label: 'غياب أقل عن المواعيد' },
-				{ value: '2 دقيقة', label: 'لإطلاق صفحة حجزك' },
-				{ value: '4.9/5', label: 'رضا أصحاب الأعمال' }
-			],
-			stripTitle: 'مصمم لأعمال تعتمد على المواعيد',
-			featuresKicker: 'المميزات',
-			featuresTitle: 'كل ما يحتاجه مكتب الاستقبال… بدون مكتب استقبال',
-			featuresSub: 'من أول رسالة من العميل حتى التذكير قبل الموعد وتقرير نهاية الشهر، موعد يدير الرحلة كاملة.',
-			howKicker: 'كيف يعمل؟',
-			howTitle: 'ثلاث خطوات وتبدأ تستقبل حجوزات',
-			howSub: 'لا تحتاج مطوّرًا ولا إعدادات معقدة. أنشئ حسابك، أضف خدماتك، وشارك رابطك.',
-			aiKicker: 'المساعد الذكي',
-			aiTitle: 'يرد مثل أفضل موظف استقبال عندك — لكنه لا ينام',
-			aiSub: 'المساعد يعرف خدماتك وأسعارك ومواعيد فريقك الحقيقية، فيقترح الأوقات المتاحة فعلًا ويؤكد الحجز فورًا، بالعربية أو الإنجليزية.',
-			manualTitle: 'الحجز اليدوي اليوم',
-			mawidTitle: 'مع موعد',
-			manual: ['مكالمات ورسائل تضيع بعد ساعات العمل', 'حجوزات مزدوجة وأخطاء في الدفتر', 'عملاء ينسون الموعد ولا يحضرون', 'لا تعرف من عميلك الدائم ومن اختفى'],
-			mawid: ['رد فوري وحجز مؤكد في أي وقت', 'تقويم واحد يمنع التعارض تلقائيًا', 'تذكيرات واتساب قبل الموعد', 'سجل كامل لكل عميل وزياراته'],
-			pricingKicker: 'الأسعار',
-			pricingTitle: 'أسعار بسيطة بالجنيه، تنمو معك',
-			pricingSub: 'ابدأ مجانًا، ورقِّ خطتك عندما يكبر عملك. كل الخطط تشمل صفحة الحجز والمساعد الذكي.',
+			featuresTitle: 'المميزات',
+			howTitle: 'كيف يعمل؟',
+			aiTitle: 'المساعد الذكي',
+			aiSub: 'يعرف خدماتك وأسعارك ومواعيدك الحقيقية، ويؤكد الحجز فورًا.',
+			pricingTitle: 'الأسعار',
 			perMonth: 'ج.م / شهريًا',
 			free: 'مجاني',
 			popular: 'الأكثر اختيارًا',
 			choose: 'اختر الخطة',
-			testimonialsKicker: 'آراء عملائنا',
-			testimonialsTitle: 'أعمال خدمية تثق في موعد كل يوم',
-			faqKicker: 'الأسئلة الشائعة',
-			faqTitle: 'كل ما تريد معرفته قبل أن تبدأ',
-			finalTitle: 'موعدك القادم يبدأ من هنا',
-			finalSub: 'أنشئ صفحة حجزك اليوم، ودع المساعد الذكي يستقبل عملاءك بينما تركز أنت على تقديم خدمة ممتازة.',
-			footerTagline: 'حجز ذكي وإدارة عملاء بالذكاء الاصطناعي، بالعربية أولًا.',
+			faqTitle: 'الأسئلة الشائعة',
+			finalTitle: 'ابدأ اليوم',
+			finalSub: 'أنشئ صفحة حجزك في دقائق.',
 			footerProduct: 'المنتج',
 			footerStart: 'ابدأ',
 			rights: 'جميع الحقوق محفوظة.',
@@ -111,47 +79,23 @@
 		en: {
 			title: 'Mawid | AI booking & client CRM, Arabic-first',
 			description: 'Mawid is the Arabic-first booking and client CRM for clinics, salons and consultants: an AI receptionist that answers and books, WhatsApp reminders, and one clean dashboard.',
-			heroBadge: 'An AI receptionist that works around the clock',
 			heroTitleA: 'Clients book anytime…',
 			heroTitleB: 'you focus on the work',
-			heroSub: 'Mawid combines an elegant Arabic booking page, an AI assistant that answers questions and books appointments, automatic WhatsApp reminders, and a full client CRM — in one place built for service businesses across Egypt and MENA.',
+			heroSub: 'An Arabic booking page, an AI assistant that books for your clients, and WhatsApp reminders — in one place.',
 			heroDemo: 'See a live booking page',
 			heroDemoLogin: 'or open the demo dashboard',
-			trust: ['No credit card', 'Set up in 2 minutes', 'Cancel anytime'],
-			stats: [
-				{ value: '24/7', label: 'Automatic replies & booking' },
-				{ value: '-38%', label: 'Fewer no-shows' },
-				{ value: '2 min', label: 'To launch your page' },
-				{ value: '4.9/5', label: 'Owner satisfaction' }
-			],
-			stripTitle: 'Built for appointment-based businesses',
-			featuresKicker: 'Features',
-			featuresTitle: 'Everything your front desk does… without the front desk',
-			featuresSub: 'From the client’s first message to the reminder before the visit and your end-of-month report, Mawid runs the whole journey.',
-			howKicker: 'How it works',
-			howTitle: 'Three steps to your first booking',
-			howSub: 'No developer, no complex setup. Create your account, add your services, share your link.',
-			aiKicker: 'AI receptionist',
-			aiTitle: 'Replies like your best receptionist — but never sleeps',
-			aiSub: 'The assistant knows your real services, prices and team availability, so it offers times that are actually free and confirms instantly, in Arabic or English.',
-			manualTitle: 'Manual booking today',
-			mawidTitle: 'With Mawid',
-			manual: ['Calls and messages lost after hours', 'Double bookings and notebook errors', 'Clients forget and never show up', 'No idea who your regulars are'],
-			mawid: ['Instant replies and confirmed bookings, anytime', 'One calendar that prevents conflicts', 'WhatsApp reminders before every visit', 'A full record of every client and visit'],
-			pricingKicker: 'Pricing',
-			pricingTitle: 'Simple EGP pricing that grows with you',
-			pricingSub: 'Start free, upgrade as you grow. Every plan includes the booking page and the AI assistant.',
+			featuresTitle: 'Features',
+			howTitle: 'How it works',
+			aiTitle: 'AI receptionist',
+			aiSub: 'Knows your real services, prices and availability, and confirms instantly.',
+			pricingTitle: 'Pricing',
 			perMonth: 'EGP / month',
 			free: 'Free',
 			popular: 'Most popular',
 			choose: 'Choose plan',
-			testimonialsKicker: 'Testimonials',
-			testimonialsTitle: 'Service businesses trust Mawid every day',
-			faqKicker: 'FAQ',
-			faqTitle: 'Everything you want to know before starting',
-			finalTitle: 'Your next appointment starts here',
-			finalSub: 'Create your booking page today and let the AI assistant welcome your clients while you focus on great service.',
-			footerTagline: 'AI booking & client CRM, Arabic-first.',
+			faqTitle: 'FAQ',
+			finalTitle: 'Start today',
+			finalSub: 'Create your booking page in minutes.',
 			footerProduct: 'Product',
 			footerStart: 'Get started',
 			rights: 'All rights reserved.',
@@ -176,63 +120,55 @@
 
 	const c = $derived(copy[i18n.locale]);
 
-	const businessTypes = [
-		{ icon: Stethoscope, ar: 'عيادات وأطباء أسنان', en: 'Clinics & dentists' },
-		{ icon: Scissors, ar: 'صالونات ومراكز تجميل', en: 'Salons & beauty' },
-		{ icon: Briefcase, ar: 'استشاريون ومحامون', en: 'Consultants & lawyers' },
-		{ icon: HeartPulse, ar: 'علاج طبيعي ولياقة', en: 'Physio & fitness' },
-		{ icon: Building2, ar: 'مراكز ومساحات عمل', en: 'Centers & studios' },
-		{ icon: Flower2, ar: 'سبا وعناية شخصية', en: 'Spa & wellness' }
-	];
 
 	const features = [
 		{
 			icon: Bot,
-			ar: { t: 'مساعد استقبال ذكي', d: 'يرد على أسئلة الأسعار والخدمات ويحجز المواعيد فعليًا في تقويمك، بالعربية والإنجليزية، على مدار الساعة.' },
-			en: { t: 'AI receptionist', d: 'Answers price and service questions and actually books into your calendar, in Arabic and English, 24/7.' }
+			ar: { t: 'مساعد استقبال ذكي', d: 'يرد ويحجز في تقويمك، بالعربية والإنجليزية، 24/7.' },
+			en: { t: 'AI receptionist', d: 'Answers and books into your calendar, in Arabic and English, 24/7.' }
 		},
 		{
 			icon: CalendarCheck,
-			ar: { t: 'حجز ذكي بدون تعارض', d: 'صفحة حجز سريعة تعرض الأوقات المتاحة فقط، مع منع تلقائي للحجز المزدوج وإدارة للإجازات وفترات الراحة.' },
-			en: { t: 'Smart, conflict-free booking', d: 'A fast booking page that only shows real availability, with automatic double-booking prevention and time-off handling.' }
+			ar: { t: 'حجز ذكي بدون تعارض', d: 'أوقات متاحة فقط، ومنع تلقائي للحجز المزدوج.' },
+			en: { t: 'Smart, conflict-free booking', d: 'Real availability only, with double-booking prevention.' }
 		},
 		{
 			icon: MessageCircle,
-			ar: { t: 'تذكيرات واتساب', d: 'تأكيد فوري وتذكير قبل الموعد عبر واتساب، مع إعادة جدولة بضغطة واحدة — فيقل الغياب بشكل واضح.' },
-			en: { t: 'WhatsApp reminders', d: 'Instant confirmation and pre-visit WhatsApp reminders, with one-tap rescheduling — so no-shows drop fast.' }
+			ar: { t: 'تذكيرات واتساب', d: 'تأكيد وتذكير قبل الموعد، وإعادة جدولة بضغطة.' },
+			en: { t: 'WhatsApp reminders', d: 'Confirmation and reminders, with one-tap rescheduling.' }
 		},
 		{
 			icon: Users,
-			ar: { t: 'إدارة عملاء كاملة (CRM)', d: 'سجل لكل عميل: زياراته وخدماته وملاحظاته وآخر تواصل، لتعرف عملاءك الدائمين وتعيد تنشيط من اختفى.' },
-			en: { t: 'Full client CRM', d: 'A record for every client — visits, services, notes and last contact — so you know your regulars and win back the rest.' }
+			ar: { t: 'إدارة عملاء كاملة (CRM)', d: 'زيارات كل عميل وخدماته وملاحظاته في مكان واحد.' },
+			en: { t: 'Full client CRM', d: 'Every client’s visits, services and notes in one place.' }
 		},
 		{
 			icon: ChartColumn,
-			ar: { t: 'تقارير وتحليلات', d: 'حجوزات وإيرادات ونسبة حضور وأفضل الخدمات والموظفين، في لوحة واضحة تساعدك تقرر بثقة.' },
-			en: { t: 'Reports & analytics', d: 'Bookings, revenue, show-up rate, top services and staff — in one clear dashboard for confident decisions.' }
+			ar: { t: 'تقارير وتحليلات', d: 'حجوزات وإيرادات ونسبة حضور في لوحة واحدة.' },
+			en: { t: 'Reports & analytics', d: 'Bookings, revenue and show-up rate in one dashboard.' }
 		},
 		{
 			icon: Globe,
-			ar: { t: 'عربي أولًا + English', d: 'واجهة عربية كاملة باتجاه RTL وتجربة إنجليزية متكاملة لعملائك، مع دعم العملة والتوقيت المحلي.' },
-			en: { t: 'Arabic-first + English', d: 'A complete Arabic RTL interface and a full English experience for your clients, with local currency and timezone support.' }
+			ar: { t: 'عربي أولًا + English', d: 'واجهة عربية RTL وإنجليزية كاملة.' },
+			en: { t: 'Arabic-first + English', d: 'Full Arabic RTL and English interfaces.' }
 		}
 	];
 
 	const steps = [
 		{
 			icon: Link2,
-			ar: { t: 'أنشئ صفحة حجزك', d: 'سجّل، أضف خدماتك وفريقك وساعات عملك، واحصل على رابطك الخاص مثل mawid.app/book/your-clinic.' },
-			en: { t: 'Create your booking page', d: 'Sign up, add your services, team and hours, and get your own link like mawid.app/book/your-clinic.' }
+			ar: { t: 'أنشئ صفحة حجزك', d: 'أضف خدماتك وفريقك وساعات عملك.' },
+			en: { t: 'Create your booking page', d: 'Add your services, team and hours.' }
 		},
 		{
 			icon: CalendarDays,
-			ar: { t: 'شارك الرابط واستقبل الحجوزات', d: 'ضعه في إنستغرام وواتساب وجوجل. العملاء يحجزون بأنفسهم أو عبر المساعد الذكي في أي وقت.' },
-			en: { t: 'Share the link, take bookings', d: 'Put it on Instagram, WhatsApp and Google. Clients book themselves or through the AI assistant, anytime.' }
+			ar: { t: 'شارك الرابط واستقبل الحجوزات', d: 'شاركه في واتساب وإنستغرام.' },
+			en: { t: 'Share the link, take bookings', d: 'Share it on WhatsApp and Instagram.' }
 		},
 		{
 			icon: Bell,
-			ar: { t: 'تذكيرات تلقائية وحضور أعلى', d: 'موعد يؤكد ويذكّر ويعيد الجدولة تلقائيًا، وأنت تتابع كل شيء من لوحة تحكم واحدة.' },
-			en: { t: 'Automatic reminders, fuller days', d: 'Mawid confirms, reminds and reschedules automatically while you follow everything from one dashboard.' }
+			ar: { t: 'تذكيرات تلقائية وحضور أعلى', d: 'تأكيد وتذكير وإعادة جدولة تلقائيًا.' },
+			en: { t: 'Automatic reminders, fuller days', d: 'Confirmations, reminders and rescheduling, automatically.' }
 		}
 	];
 
@@ -260,50 +196,27 @@
 		}
 	];
 
-	const testimonials = [
-		{
-			initials: 'سن',
-			name: { ar: 'د. سارة النجار', en: 'Dr. Sara El-Naggar' },
-			role: { ar: 'عيادة نور لطب الأسنان · القاهرة', en: 'Noor Dental Clinic · Cairo' },
-			ar: 'قبل موعد كنا نخسر حجوزات كثيرة بعد مواعيد العمل. الآن المساعد الذكي يحجز للمرضى ليلًا، والتذكيرات قلّلت الغياب عندنا بشكل لم نتوقعه.',
-			en: 'We used to lose bookings after hours. Now the AI assistant books patients at night, and reminders cut our no-shows more than we expected.'
-		},
-		{
-			initials: 'أش',
-			name: { ar: 'أحمد الشريف', en: 'Ahmed El-Sherif' },
-			role: { ar: 'صالون لمسة · الجيزة', en: 'Lamsa Salon · Giza' },
-			ar: 'صفحة الحجز صارت رابطنا الأساسي في إنستغرام. العميلات يحجزن بأنفسهن، وأنا أتابع الجدول كله من موبايلي بدون مكالمات.',
-			en: 'The booking page became our main Instagram link. Clients book themselves and I follow the whole schedule from my phone, no calls needed.'
-		},
-		{
-			initials: 'مخ',
-			name: { ar: 'مريم خالد', en: 'Mariam Khaled' },
-			role: { ar: 'استشارية تسويق · الإسكندرية', en: 'Marketing consultant · Alexandria' },
-			ar: 'أخيرًا نظام عربي يفهم عملائي. الواجهة بالعربية، التذكيرات على واتساب، وسجل كل عميل جاهز قبل الجلسة. وفّر عليّ ساعات أسبوعيًا.',
-			en: 'Finally an Arabic system that understands my clients. Arabic UI, WhatsApp reminders, and every client record ready before the session. It saves me hours weekly.'
-		}
-	];
 
 	const faqs = [
 		{
-			ar: { q: 'هل أحتاج خبرة تقنية لإعداد موعد؟', a: 'إطلاقًا. التسجيل وإضافة الخدمات وساعات العمل تستغرق دقائق، وتحصل فورًا على رابط حجز جاهز للمشاركة. وإذا احتجت مساعدة، فريقنا يرد بالعربية.' },
-			en: { q: 'Do I need technical skills to set up Mawid?', a: 'Not at all. Signing up and adding services and hours takes minutes, and you immediately get a shareable booking link. Our team supports you in Arabic and English.' }
+			ar: { q: 'هل أحتاج خبرة تقنية لإعداد موعد؟', a: 'لا. الإعداد يستغرق دقائق.' },
+			en: { q: 'Do I need technical skills to set up Mawid?', a: 'No. Setup takes minutes.' }
 		},
 		{
-			ar: { q: 'كيف يعمل المساعد الذكي؟ وهل يحجز فعليًا؟', a: 'نعم، يحجز فعليًا. المساعد مرتبط بخدماتك وأسعارك وتقويم فريقك، فيقترح الأوقات المتاحة فقط ويؤكد الحجز ويُرسل التأكيد للعميل — وليس مجرد ردود جاهزة.' },
-			en: { q: 'How does the AI assistant work? Does it really book?', a: 'Yes, it really books. It is connected to your services, prices and team calendar, so it only offers free slots, confirms the booking and sends the client a confirmation.' }
+			ar: { q: 'كيف يعمل المساعد الذكي؟ وهل يحجز فعليًا؟', a: 'نعم. يقترح الأوقات المتاحة فقط ويؤكد الحجز.' },
+			en: { q: 'How does the AI assistant work? Does it really book?', a: 'Yes. It only offers free slots and confirms the booking.' }
 		},
 		{
-			ar: { q: 'هل يمكن للعملاء الحجز بدون إنشاء حساب؟', a: 'نعم. العميل يفتح رابط الحجز، يختار الخدمة والوقت، ويؤكد برقم موبايله في أقل من دقيقة — بدون كلمات مرور أو تطبيقات.' },
-			en: { q: 'Can clients book without creating an account?', a: 'Yes. Clients open your link, pick a service and time, and confirm with their mobile number in under a minute — no passwords or apps.' }
+			ar: { q: 'هل يمكن للعملاء الحجز بدون إنشاء حساب؟', a: 'نعم، برقم الموبايل فقط.' },
+			en: { q: 'Can clients book without creating an account?', a: 'Yes, with just a mobile number.' }
 		},
 		{
-			ar: { q: 'كيف تصل التذكيرات للعملاء؟', a: 'تصل تأكيدات وتذكيرات عبر واتساب قبل الموعد، مع خيار إعادة الجدولة بضغطة واحدة، مما يقلل الغياب ويملأ الأوقات الشاغرة تلقائيًا.' },
-			en: { q: 'How do reminders reach clients?', a: 'Confirmations and reminders arrive on WhatsApp before the visit, with one-tap rescheduling — reducing no-shows and refilling freed slots automatically.' }
+			ar: { q: 'كيف تصل التذكيرات للعملاء؟', a: 'عبر واتساب، مع إعادة جدولة بضغطة.' },
+			en: { q: 'How do reminders reach clients?', a: 'On WhatsApp, with one-tap rescheduling.' }
 		},
 		{
-			ar: { q: 'هل يمكنني الإلغاء أو تغيير الخطة في أي وقت؟', a: 'بالتأكيد. ابدأ بالخطة المجانية، ورقِّ أو خفّض أو ألغِ في أي وقت من إعدادات حسابك، وتبقى بيانات عملائك وحجوزاتك محفوظة.' },
-			en: { q: 'Can I cancel or change plans anytime?', a: 'Absolutely. Start free, then upgrade, downgrade or cancel anytime from your settings. Your client and booking data stays safe.' }
+			ar: { q: 'هل يمكنني الإلغاء أو تغيير الخطة في أي وقت؟', a: 'نعم، في أي وقت من الإعدادات.' },
+			en: { q: 'Can I cancel or change plans anytime?', a: 'Yes, anytime from settings.' }
 		}
 	];
 
@@ -368,10 +281,6 @@
 			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)]" aria-hidden="true"></div>
 			<div class="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-10 pb-14 sm:gap-14 sm:px-6 sm:pt-12 sm:pb-16 lg:grid-cols-2 lg:px-8 lg:pt-20 lg:pb-24">
 				<div class="animate-fade-up min-w-0 text-center lg:text-start">
-					<Badge variant="gold" class="px-3 py-1 text-[13px]">
-						<Bot class="h-4 w-4" aria-hidden="true" />
-						{c.heroBadge}
-					</Badge>
 					<h1 id="hero-heading" class="mt-6 text-[clamp(1.8rem,8.2vw,2.35rem)] leading-[1.25] font-bold text-balance sm:text-5xl sm:leading-[1.15] xl:text-6xl">
 						{c.heroTitleA}
 						<span class="text-gradient block pb-1">{c.heroTitleB}</span>
@@ -392,20 +301,7 @@
 						<a href="/login?demo=1" class="font-semibold text-primary underline-offset-4 hover:underline">{c.heroDemoLogin}</a>
 					</p>
 
-					<ul class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground lg:justify-start" aria-label={isAr ? 'مزايا البدء' : 'Getting started benefits'}>
-						{#each c.trust as item (item)}
-							<li class="flex items-center gap-1.5"><Check class="h-4 w-4 text-primary" aria-hidden="true" />{item}</li>
-						{/each}
-					</ul>
 
-					<dl class="mt-10 grid grid-cols-2 gap-6 border-t pt-8 sm:grid-cols-4">
-						{#each c.stats as s (s.label)}
-							<div class="flex flex-col">
-								<dt class="order-2 mt-1 text-[13px] leading-snug text-muted-foreground">{s.label}</dt>
-								<dd class="font-display order-1 text-2xl font-bold text-ink" dir="ltr">{s.value}</dd>
-							</div>
-						{/each}
-					</dl>
 				</div>
 
 				<!-- Product preview mock -->
@@ -415,9 +311,6 @@
 					<Card class="relative overflow-hidden shadow-lift ring-1 ring-primary/10">
 						<div class="flex items-center gap-2 border-b bg-muted/50 px-3 py-3 sm:gap-3 sm:px-4">
 							<span class="flex gap-1.5" aria-hidden="true">
-								<span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
-								<span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
-								<span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
 							</span>
 							<span class="mx-auto flex min-w-0 items-center gap-1.5 truncate rounded-full bg-card px-2.5 py-1 text-[11px] text-muted-foreground shadow-sm sm:px-3 sm:text-xs" dir="ltr">
 								<Link2 class="h-3 w-3" aria-hidden="true" /> mawid.app/book/noor-clinic
@@ -496,28 +389,11 @@
 			</div>
 		</section>
 
-		<!-- ══════════ Business types strip ══════════ -->
-		<section class="border-y bg-card/70" aria-label={c.stripTitle}>
-			<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-				<p class="text-center text-sm font-semibold text-muted-foreground">{c.stripTitle}</p>
-				<ul class="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-					{#each businessTypes as b (b.en)}
-						{@const Icon = b.icon}
-						<li class="flex min-h-11 items-center gap-2.5 rounded-full border bg-card px-4 py-2 text-sm font-semibold text-foreground/80 shadow-soft">
-							<Icon class="h-5 w-5 text-primary" aria-hidden="true" />{isAr ? b.ar : b.en}
-						</li>
-					{/each}
-				</ul>
-			</div>
-		</section>
-
 		<!-- ══════════ Features ══════════ -->
 		<section id="features" class="scroll-mt-20" aria-labelledby="features-heading">
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
-					<Badge variant="secondary">{c.featuresKicker}</Badge>
 					<h2 id="features-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.featuresTitle}</h2>
-					<p class="mt-4 text-lg text-muted-foreground">{c.featuresSub}</p>
 				</div>
 				<div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{#each features as f (f.en.t)}
@@ -538,9 +414,7 @@
 		<section id="how" class="scroll-mt-20 border-y bg-muted/40" aria-labelledby="how-heading">
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
-					<Badge variant="secondary">{c.howKicker}</Badge>
 					<h2 id="how-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.howTitle}</h2>
-					<p class="mt-4 text-lg text-muted-foreground">{c.howSub}</p>
 				</div>
 				<ol class="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
 					<div class="absolute inset-x-16 top-7 hidden border-t-2 border-dashed md:block" aria-hidden="true"></div>
@@ -569,34 +443,9 @@
 		<section class="mesh-bg" aria-labelledby="ai-heading">
 			<div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
 				<div>
-					<Badge variant="gold"><Bot class="h-3.5 w-3.5" aria-hidden="true" />{c.aiKicker}</Badge>
 					<h2 id="ai-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.aiTitle}</h2>
 					<p class="mt-4 text-lg leading-relaxed text-muted-foreground">{c.aiSub}</p>
 
-					<div class="mt-8 grid gap-4 sm:grid-cols-2">
-						<Card class="p-5 opacity-90">
-							<h3 class="flex items-center gap-2 font-bold text-muted-foreground"><X class="h-4 w-4 text-destructive" aria-hidden="true" />{c.manualTitle}</h3>
-							<ul class="mt-4 space-y-3 text-sm text-muted-foreground">
-								{#each c.manual as item (item)}
-									<li class="flex gap-2"><X class="mt-0.5 h-4 w-4 shrink-0 text-destructive/70" aria-hidden="true" />{item}</li>
-								{/each}
-							</ul>
-						</Card>
-						<Card class="border-primary/30 bg-accent/30 p-5 shadow-lift ring-1 ring-primary/20">
-							<h3 class="flex items-center gap-2 font-bold"><CalendarCheck class="h-[18px] w-[18px] text-primary" aria-hidden="true" />{c.mawidTitle}</h3>
-							<ul class="mt-4 space-y-3 text-sm">
-								{#each c.mawid as item (item)}
-									<li class="flex gap-2"><Check class="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{item}</li>
-								{/each}
-							</ul>
-						</Card>
-					</div>
-
-					<ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-						<li class="flex items-center gap-1.5"><ShieldCheck class="h-4 w-4 text-primary" aria-hidden="true" />{isAr ? 'بيانات عملائك محمية' : 'Your client data is protected'}</li>
-						<li class="flex items-center gap-1.5"><Zap class="h-4 w-4 text-primary" aria-hidden="true" />{isAr ? 'رد في ثوانٍ' : 'Replies in seconds'}</li>
-						<li class="flex items-center gap-1.5"><Clock class="h-4 w-4 text-primary" aria-hidden="true" />{isAr ? 'متاح 24/7' : 'Available 24/7'}</li>
-					</ul>
 				</div>
 
 				<!-- Chat mock -->
@@ -633,9 +482,7 @@
 		<section id="pricing" class="scroll-mt-20" aria-labelledby="pricing-heading">
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
-					<Badge variant="secondary">{c.pricingKicker}</Badge>
 					<h2 id="pricing-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.pricingTitle}</h2>
-					<p class="mt-4 text-lg text-muted-foreground">{c.pricingSub}</p>
 				</div>
 
 				<div class="mx-auto mt-14 grid max-w-5xl items-stretch gap-6 lg:grid-cols-3">
@@ -670,40 +517,10 @@
 			</div>
 		</section>
 
-		<!-- ══════════ Testimonials ══════════ -->
-		<section class="border-y bg-muted/40" aria-labelledby="testimonials-heading">
-			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-				<div class="mx-auto max-w-2xl text-center">
-					<Badge variant="secondary">{c.testimonialsKicker}</Badge>
-					<h2 id="testimonials-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.testimonialsTitle}</h2>
-				</div>
-				<div class="mt-12 grid gap-5 md:grid-cols-3">
-					{#each testimonials as t (t.name.en)}
-						<Card class="flex flex-col p-6 transition hover:-translate-y-1 hover:shadow-lift">
-							<div class="flex gap-0.5 text-amber-500" role="img" aria-label={isAr ? 'تقييم 5 من 5' : 'Rated 5 out of 5'}>
-								{#each [1, 2, 3, 4, 5] as star (star)}
-									<Star class="h-4.5 w-4.5 fill-current" aria-hidden="true" />
-								{/each}
-							</div>
-							<blockquote class="mt-4 flex-1 leading-relaxed text-foreground/90">“{t[i18n.locale]}”</blockquote>
-							<div class="mt-6 flex items-center gap-3 border-t pt-5">
-								<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-accent-foreground ring-1 ring-primary/15" aria-hidden="true">{t.initials}</span>
-								<span>
-									<span class="block font-bold">{t.name[i18n.locale]}</span>
-									<span class="block text-sm text-muted-foreground">{t.role[i18n.locale]}</span>
-								</span>
-							</div>
-						</Card>
-					{/each}
-				</div>
-			</div>
-		</section>
-
 		<!-- ══════════ FAQ ══════════ -->
 		<section id="faq" class="scroll-mt-20" aria-labelledby="faq-heading">
 			<div class="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:py-24">
 				<div class="text-center">
-					<Badge variant="secondary">{c.faqKicker}</Badge>
 					<h2 id="faq-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.faqTitle}</h2>
 				</div>
 				<div class="mt-10 space-y-3">
@@ -737,11 +554,6 @@
 					</Button>
 					<Button href="/book/noor-clinic" size="lg" variant="outline" class="w-full border-white/35 bg-white/10 text-white hover:bg-white/20 hover:text-white sm:w-auto">{i18n.t('nav_demo')}</Button>
 				</div>
-				<ul class="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/85">
-					{#each c.trust as item (item)}
-						<li class="flex items-center gap-1.5"><Check class="h-4 w-4 text-primary" aria-hidden="true" />{item}</li>
-					{/each}
-				</ul>
 			</div>
 		</section>
 	</main>
@@ -751,7 +563,6 @@
 		<div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr] lg:px-8">
 			<div>
 				<Logo />
-				<p class="mt-4 max-w-sm leading-relaxed text-muted-foreground">{c.footerTagline}</p>
 				<div class="mt-5 flex items-center gap-2">
 					<LocaleToggle />
 					<ThemeToggle />
@@ -781,7 +592,6 @@
 		<div class="border-t">
 			<div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-sm text-muted-foreground sm:px-6 lg:px-8">
 				<p>© <span dir="ltr">2026</span> {i18n.t('brand')} · Mawid. {c.rights}</p>
-				<p class="flex items-center gap-1.5"><Globe class="h-4 w-4" aria-hidden="true" />{isAr ? 'صُنع لأعمال الخدمات في الوطن العربي' : 'Built for service businesses in MENA'}</p>
 			</div>
 		</div>
 	</footer>

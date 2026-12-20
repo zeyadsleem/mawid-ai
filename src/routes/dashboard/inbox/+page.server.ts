@@ -107,7 +107,12 @@ export const actions: Actions = {
 		const [conv] = await db
 			.select()
 			.from(s.conversations)
-			.where(and(eq(s.conversations.id, parsed.data.conversationId), eq(s.conversations.businessId, business.id)))
+			.where(
+				and(
+					eq(s.conversations.id, parsed.data.conversationId),
+					eq(s.conversations.businessId, business.id)
+				)
+			)
 			.limit(1);
 		if (!conv) return bad('المحادثة غير موجودة');
 		await db.insert(s.messages).values({
@@ -117,9 +122,20 @@ export const actions: Actions = {
 		});
 		// A human reply takes the conversation over from the AI.
 		if (conv.status !== 'open') {
-			await db.update(s.conversations).set({ status: 'open' }).where(eq(s.conversations.id, conv.id));
+			await db
+				.update(s.conversations)
+				.set({ status: 'open' })
+				.where(eq(s.conversations.id, conv.id));
 		}
-		await audit(db, business.id, user.email, 'inbox.reply', 'conversation', conv.id, conv.clientName);
+		await audit(
+			db,
+			business.id,
+			user.email,
+			'inbox.reply',
+			'conversation',
+			conv.id,
+			conv.clientName
+		);
 		return ok('تم إرسال الرد');
 	},
 
@@ -130,10 +146,23 @@ export const actions: Actions = {
 		const updated = await db
 			.update(s.conversations)
 			.set({ status: parsed.data.status })
-			.where(and(eq(s.conversations.id, parsed.data.conversationId), eq(s.conversations.businessId, business.id)))
+			.where(
+				and(
+					eq(s.conversations.id, parsed.data.conversationId),
+					eq(s.conversations.businessId, business.id)
+				)
+			)
 			.returning();
 		if (!updated.length) return bad('المحادثة غير موجودة');
-		await audit(db, business.id, user.email, `inbox.${parsed.data.status}`, 'conversation', parsed.data.conversationId, updated[0].clientName);
+		await audit(
+			db,
+			business.id,
+			user.email,
+			`inbox.${parsed.data.status}`,
+			'conversation',
+			parsed.data.conversationId,
+			updated[0].clientName
+		);
 		const labels: Record<string, string> = {
 			open: 'أُعيد فتح المحادثة',
 			escalated: 'تم تصعيد المحادثة لفريقك',

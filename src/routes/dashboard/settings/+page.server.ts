@@ -14,7 +14,12 @@ async function requireBusiness(locals: App.Locals, platform: App.Platform | unde
 	return { db, business: membership.business, role: membership.role, user: locals.user };
 }
 
-type ActionResult = { success: boolean; error: string | null; message: string | null; apiKey: string | null };
+type ActionResult = {
+	success: boolean;
+	error: string | null;
+	message: string | null;
+	apiKey: string | null;
+};
 const ok = (message: string, apiKey: string | null = null): ActionResult => ({
 	success: true,
 	error: null,
@@ -33,8 +38,17 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			.innerJoin(s.user, eq(s.members.userId, s.user.id))
 			.where(eq(s.members.businessId, business.id))
 			.orderBy(asc(s.members.createdAt)),
-		db.select().from(s.apiKeys).where(eq(s.apiKeys.businessId, business.id)).orderBy(desc(s.apiKeys.createdAt)),
-		db.select().from(s.auditLog).where(eq(s.auditLog.businessId, business.id)).orderBy(desc(s.auditLog.createdAt)).limit(15)
+		db
+			.select()
+			.from(s.apiKeys)
+			.where(eq(s.apiKeys.businessId, business.id))
+			.orderBy(desc(s.apiKeys.createdAt)),
+		db
+			.select()
+			.from(s.auditLog)
+			.where(eq(s.auditLog.businessId, business.id))
+			.orderBy(desc(s.auditLog.createdAt))
+			.limit(15)
 	]);
 	return {
 		role,
@@ -82,7 +96,10 @@ const profileSchema = z.object({
 	brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'لون غير صالح'),
 	currency: z.enum(['EGP', 'SAR', 'AED', 'KWD', 'USD']),
 	timezone: z.enum(TIMEZONES),
-	slotStepMin: z.coerce.number().int().refine((v) => [15, 30, 45, 60].includes(v), 'فاصل المواعيد غير صالح')
+	slotStepMin: z.coerce
+		.number()
+		.int()
+		.refine((v) => [15, 30, 45, 60].includes(v), 'فاصل المواعيد غير صالح')
 });
 
 async function sha256Hex(input: string): Promise<string> {
@@ -92,17 +109,30 @@ async function sha256Hex(input: string): Promise<string> {
 
 function randomKey(): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(24));
-	const b64 = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+	const b64 = btoa(String.fromCharCode(...bytes))
+		.replaceAll('+', '-')
+		.replaceAll('/', '_')
+		.replaceAll('=', '');
 	return `mwd_live_${b64}`;
 }
 
 export const actions: Actions = {
 	updateProfile: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const parsed = profileSchema.safeParse(Object.fromEntries((await request.formData()).entries()));
+		const parsed = profileSchema.safeParse(
+			Object.fromEntries((await request.formData()).entries())
+		);
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
 		await db.update(s.businesses).set(parsed.data).where(eq(s.businesses.id, business.id));
-		await audit(db, business.id, user.email, 'business.updated', 'business', business.id, parsed.data.name);
+		await audit(
+			db,
+			business.id,
+			user.email,
+			'business.updated',
+			'business',
+			business.id,
+			parsed.data.name
+		);
 		return ok('تم حفظ بيانات المنشأة');
 	},
 

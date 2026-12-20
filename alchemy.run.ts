@@ -27,9 +27,7 @@ export const Site = Cloudflare.Website.SvelteKit('Site', {
 		BETTER_AUTH_SECRET: Config.Redacted('BETTER_AUTH_SECRET'),
 		BETTER_AUTH_URL: Config.String('BETTER_AUTH_URL'),
 		AI_API_KEY: Config.Redacted('AI_API_KEY').pipe(Config.withDefault('')),
-		AI_BASE_URL: Config.String('AI_BASE_URL').pipe(
-			Config.withDefault('https://api.openai.com/v1')
-		),
+		AI_BASE_URL: Config.String('AI_BASE_URL').pipe(Config.withDefault('https://api.openai.com/v1')),
 		AI_MODEL: Config.String('AI_MODEL').pipe(Config.withDefault('gpt-4o-mini')),
 		// 'true' seeds the public demo clinic on first request (portfolio demo).
 		// Set SEED_DEMO=false for a real production workspace.

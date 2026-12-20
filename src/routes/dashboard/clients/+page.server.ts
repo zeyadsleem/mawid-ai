@@ -27,7 +27,11 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { db, business, role } = await requireBusiness(locals, platform);
 
 	const [clientRows, appts] = await Promise.all([
-		db.select().from(s.clients).where(eq(s.clients.businessId, business.id)).orderBy(desc(s.clients.createdAt)),
+		db
+			.select()
+			.from(s.clients)
+			.where(eq(s.clients.businessId, business.id))
+			.orderBy(desc(s.clients.createdAt)),
 		db.select().from(s.appointments).where(eq(s.appointments.businessId, business.id))
 	]);
 
@@ -53,7 +57,9 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 				notes: cl.notes,
 				visits: mine.filter((a) => a.status === 'completed').length,
 				totalBookings: mine.length,
-				spent: mine.filter((a) => a.status !== 'cancelled').reduce((sum, a) => sum + a.priceSnapshot, 0),
+				spent: mine
+					.filter((a) => a.status !== 'cancelled')
+					.reduce((sum, a) => sum + a.priceSnapshot, 0),
 				createdAt: cl.createdAt.toISOString(),
 				lastVisitAt: cl.lastVisitAt?.toISOString() ?? null
 			};

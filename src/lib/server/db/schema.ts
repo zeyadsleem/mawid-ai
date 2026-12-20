@@ -58,7 +58,10 @@ export const verification = sqliteTable('verification', {
 /* Mawid domain tables                                                 */
 /* ------------------------------------------------------------------ */
 
-const id = () => text('id').primaryKey().$defaultFn(() => crypto.randomUUID());
+const id = () =>
+	text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID());
 const createdAt = () =>
 	integer('created_at', { mode: 'timestamp_ms' })
 		.notNull()

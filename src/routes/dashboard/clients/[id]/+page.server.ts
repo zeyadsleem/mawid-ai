@@ -35,11 +35,7 @@ function parseTagsInput(raw: string): string[] {
 	];
 }
 
-async function requireClient(
-	db: ReturnType<typeof getDb>,
-	businessId: string,
-	clientId: string
-) {
+async function requireClient(db: ReturnType<typeof getDb>, businessId: string, clientId: string) {
 	const [client] = await db
 		.select()
 		.from(s.clients)
@@ -64,7 +60,9 @@ export const load: PageServerLoad = async ({ locals, platform, params }) => {
 
 	const appts = rows.map((r) => r.appointment);
 	const completed = appts.filter((a) => a.status === 'completed');
-	const spent = appts.filter((a) => a.status !== 'cancelled').reduce((sum, a) => sum + a.priceSnapshot, 0);
+	const spent = appts
+		.filter((a) => a.status !== 'cancelled')
+		.reduce((sum, a) => sum + a.priceSnapshot, 0);
 	const now = new Date();
 
 	const mode = (values: string[]) => {
@@ -90,21 +88,26 @@ export const load: PageServerLoad = async ({ locals, platform, params }) => {
 			tags: safeTags(client.tags),
 			notes: client.notes,
 			createdAt: client.createdAt.toISOString(),
-			lastVisitAt:
-				completed[0]?.startsAt.toISOString() ?? client.lastVisitAt?.toISOString() ?? null
+			lastVisitAt: completed[0]?.startsAt.toISOString() ?? client.lastVisitAt?.toISOString() ?? null
 		},
 		stats: {
 			visits: completed.length,
 			totalBookings: appts.length,
 			spent,
-			avgSpend: completed.length ? Math.round(spent / Math.max(1, appts.filter((a) => a.status !== 'cancelled').length)) : 0,
+			avgSpend: completed.length
+				? Math.round(spent / Math.max(1, appts.filter((a) => a.status !== 'cancelled').length))
+				: 0,
 			noShows: appts.filter((a) => a.status === 'no_show').length,
 			cancelled: appts.filter((a) => a.status === 'cancelled').length,
 			upcoming: appts.filter(
 				(a) => ['pending', 'confirmed'].includes(a.status) && a.startsAt >= now
 			).length,
-			favouriteService: mode(rows.filter((r) => r.appointment.status !== 'cancelled').map((r) => r.service.name)),
-			favouriteStaff: mode(rows.filter((r) => r.appointment.status !== 'cancelled').map((r) => r.staff.name))
+			favouriteService: mode(
+				rows.filter((r) => r.appointment.status !== 'cancelled').map((r) => r.service.name)
+			),
+			favouriteStaff: mode(
+				rows.filter((r) => r.appointment.status !== 'cancelled').map((r) => r.staff.name)
+			)
 		},
 		history: rows.map((r) => ({
 			id: r.appointment.id,
@@ -163,7 +166,15 @@ export const actions: Actions = {
 			.update(s.clients)
 			.set({ tags: JSON.stringify(tags) })
 			.where(eq(s.clients.id, client.id));
-		await audit(db, business.id, user.id, 'client.tags_updated', 'client', client.id, tags.join(', '));
+		await audit(
+			db,
+			business.id,
+			user.id,
+			'client.tags_updated',
+			'client',
+			client.id,
+			tags.join(', ')
+		);
 		return { success: true, error: null, message: 'تم حفظ الوسوم' };
 	},
 

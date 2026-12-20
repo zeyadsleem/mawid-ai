@@ -18,9 +18,7 @@ function createAuth(db: Db, env: MawidEnv = getEnv()) {
 		appName: 'Mawid',
 		baseURL,
 		trustedOrigins: [baseURL, 'http://localhost:5173', 'http://127.0.0.1:5173'],
-		secret:
-			env.BETTER_AUTH_SECRET ??
-			'mawid-local-dev-secret-change-me-in-production-0123456789',
+		secret: env.BETTER_AUTH_SECRET ?? 'mawid-local-dev-secret-change-me-in-production-0123456789',
 		database: drizzleAdapter(db, {
 			provider: 'sqlite',
 			schema,

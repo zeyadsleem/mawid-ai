@@ -133,7 +133,6 @@
 		</span>
 		<div class="min-w-0">
 			<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_automations')}</h1>
-			<p class="mt-0.5 text-sm text-muted-foreground">قواعد تذكير تلقائية، سجل الإرسال، وربط أنظمتك الخارجية.</p>
 		</div>
 	</header>
 
@@ -166,7 +165,7 @@
 	</section>
 	<p class="-mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
 		<Zap class="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2.1} />
-		عند ضبط متغيرات البيئة أعلاه في Cloudflare يتحول الإرسال من المحاكاة إلى إرسال فعلي دون تغيير في الكود.
+		اضبط متغيرات البيئة للإرسال الفعلي.
 	</p>
 
 	<!-- Reminder rules -->
@@ -181,7 +180,6 @@
 					<Card class="px-4 py-10 text-center sm:p-10">
 						<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><BellRing class="size-7" strokeWidth={2} /></span>
 						<p class="mt-3 font-bold">لا توجد قواعد تذكير بعد</p>
-						<p class="mt-1 text-sm text-muted-foreground">أنشئ قاعدة ليصل عملاءك تذكير قبل مواعيدهم تلقائيًا.</p>
 					</Card>
 				{:else}
 					{#each data.rules as rule (rule.id)}
@@ -290,7 +288,6 @@
 				<div class="flex flex-col items-center gap-2 px-4 py-10 text-center">
 					<span class="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Inbox class="size-7" strokeWidth={2} /></span>
 					<p class="font-bold">لا توجد رسائل في السجل بعد</p>
-					<p class="max-w-sm text-sm text-muted-foreground">ستظهر هنا التذكيرات والتأكيدات فور إنشاء أول حجز.</p>
 				</div>
 			{:else}
 				<!-- Mobile cards -->
@@ -363,7 +360,7 @@
 						<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Webhook class="size-7" strokeWidth={2} /></span>
 						<p class="mt-3 font-bold">لا توجد Webhooks بعد</p>
 						<p class="mt-1 text-sm text-muted-foreground">
-							أضف رابطًا ليصلك إشعار فوري (POST) عند كل حجز جديد.
+							
 						</p>
 					</Card>
 				{:else}

@@ -69,16 +69,16 @@ whole product ships as **one Worker** — no separate API server to pay for.
 
 ## Stack & why
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Framework | **SvelteKit 3 + Svelte 5 (runes)** | Full-stack in one deployable; tiny client bundles; first-class Cloudflare support |
-| API | **Hono** (`/api/*`) | Typed, edge-native routing for public booking/chat + dashboard JSON |
-| Auth | **Better Auth** + Drizzle adapter | Self-hosted sessions in D1, no per-MAU pricing |
-| Database | **Drizzle ORM + Cloudflare D1** | SQLite at the edge, free tier, typed schema + migrations |
-| Data/forms/tables | **TanStack Svelte Query / Table / Form** | Cache-aware fetching, CRM grid, validated booking/settings forms |
-| UI | **shadcn-svelte-style components on Bits UI + Lucide**, Tailwind CSS v4 | Owned components (no black-box library), accessible primitives, teal/gold theme |
-| Infra as code | **Alchemy v2** (exact-pinned beta) | D1 + Worker + bindings declared in `alchemy.run.ts`, one-command deploy |
-| Fallback deploy | **`cf` + `cloudflare.config.ts`** (adapter-cloudflare 10) | The adapter's native config if you prefer not to use Alchemy |
+| Layer             | Choice                                                                  | Why                                                                               |
+| ----------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Framework         | **SvelteKit 3 + Svelte 5 (runes)**                                      | Full-stack in one deployable; tiny client bundles; first-class Cloudflare support |
+| API               | **Hono** (`/api/*`)                                                     | Typed, edge-native routing for public booking/chat + dashboard JSON               |
+| Auth              | **Better Auth** + Drizzle adapter                                       | Self-hosted sessions in D1, no per-MAU pricing                                    |
+| Database          | **Drizzle ORM + Cloudflare D1**                                         | SQLite at the edge, free tier, typed schema + migrations                          |
+| Data/forms/tables | **TanStack Svelte Query / Table / Form**                                | Cache-aware fetching, CRM grid, validated booking/settings forms                  |
+| UI                | **shadcn-svelte-style components on Bits UI + Lucide**, Tailwind CSS v4 | Owned components (no black-box library), accessible primitives, teal/gold theme   |
+| Infra as code     | **Alchemy v2** (exact-pinned beta)                                      | D1 + Worker + bindings declared in `alchemy.run.ts`, one-command deploy           |
+| Fallback deploy   | **`cf` + `cloudflare.config.ts`** (adapter-cloudflare 10)               | The adapter's native config if you prefer not to use Alchemy                      |
 
 > **Note on 21st.dev:** its registry is React-first, so those components can't be
 > dropped into Svelte. Mawid uses the Svelte-native equivalent of the same idea —
@@ -101,8 +101,11 @@ AI provider key. Without an AI key, the deterministic demo engine answers instea
 
 ```bash
 pnpm check          # svelte-check (types)
-pnpm test           # vitest — slot/timezone/overlap unit tests
-pnpm build          # production build (adapter-cloudflare)
+pnpm exec vp check  # Vite+ format (oxfmt) + lint (oxlint) + typecheck
+pnpm test           # vp test — slot/timezone/overlap unit tests
+pnpm test:e2e       # Playwright smoke + axe a11y (desktop + 360px mobile)
+pnpm build          # vp build — production build (adapter-cloudflare)
+pnpm bundle         # client bundle report + size budget (after build)
 pnpm screenshots    # capture docs/screenshots (dev server must be running)
 pnpm db:generate    # new Drizzle migration after schema changes
 ```
@@ -152,17 +155,17 @@ fresh database works immediately. `wrangler.jsonc` is kept only for
 
 ## Environment variables
 
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `BETTER_AUTH_SECRET` | Prod | dev fallback | Session signing secret (`openssl rand -base64 32`) |
-| `BETTER_AUTH_URL` | Prod | `http://localhost:5173` | Public origin for auth callbacks |
-| `SEED_DEMO` | No | `true` | Seed demo clinic + `demo@mawid.app` on first request |
-| `AI_API_KEY` | No | — | Enables OpenAI-compatible AI; unset = demo engine |
-| `AI_BASE_URL` | No | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint |
-| `AI_MODEL` | No | `gpt-4o-mini` | Chat model name |
-| `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_ID` | No | — | Real WhatsApp reminder sends |
-| `RESEND_API_KEY` | No | — | Real email reminder sends |
-| `DATABASE_URL` | No | `file:./local.db` | Local SQLite fallback when no D1 binding exists |
+| Variable                               | Required | Default                     | Purpose                                              |
+| -------------------------------------- | -------- | --------------------------- | ---------------------------------------------------- |
+| `BETTER_AUTH_SECRET`                   | Prod     | dev fallback                | Session signing secret (`openssl rand -base64 32`)   |
+| `BETTER_AUTH_URL`                      | Prod     | `http://localhost:5173`     | Public origin for auth callbacks                     |
+| `SEED_DEMO`                            | No       | `true`                      | Seed demo clinic + `demo@mawid.app` on first request |
+| `AI_API_KEY`                           | No       | —                           | Enables OpenAI-compatible AI; unset = demo engine    |
+| `AI_BASE_URL`                          | No       | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint                       |
+| `AI_MODEL`                             | No       | `gpt-4o-mini`               | Chat model name                                      |
+| `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_ID` | No       | —                           | Real WhatsApp reminder sends                         |
+| `RESEND_API_KEY`                       | No       | —                           | Real email reminder sends                            |
+| `DATABASE_URL`                         | No       | `file:./local.db`           | Local SQLite fallback when no D1 binding exists      |
 
 ## Project structure
 
@@ -175,7 +178,8 @@ src/lib/server/         db, auth, Hono API, AI, booking, seed, bootstrap
 src/lib/shared/         slot generation + overlap logic (unit-tested)
 src/lib/components/     shadcn-svelte-style UI on Bits UI
 src/routes/             landing, book/[slug], dashboard/*, login/signup/onboarding
-tests/                  vitest unit tests
+tests/                  unit tests (vp test)
+e2e/                    Playwright smoke + a11y tests
 docs/                   case study, video demo script, screenshots
 ```
 

@@ -6,7 +6,7 @@
 <button
 	type="button"
 	onclick={() => i18n.toggle()}
-	aria-label={i18n.locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+	aria-label={i18n.locale === 'ar' ? 'عربي EN — Switch to English' : 'عربي EN — التبديل إلى العربية'}
 	title={i18n.locale === 'ar' ? 'English' : 'العربية'}
 	class="group inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full border border-input bg-card p-1 shadow-soft transition hover:border-primary/40 active:scale-[0.98]"
 >

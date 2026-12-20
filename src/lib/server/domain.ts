@@ -108,7 +108,8 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 		.from(s.staff)
 		.where(and(eq(s.staff.id, input.staffId), eq(s.staff.businessId, business.id)))
 		.limit(1);
-	if (!service || !member || !service.active || !member.active) return { ok: false, error: 'invalid' };
+	if (!service || !member || !service.active || !member.active)
+		return { ok: false, error: 'invalid' };
 
 	const slots = await availability(db, business, service.id, member.id, input.date);
 	const slot = slots.find((sl) => sl.startMin === input.startMin);
@@ -151,7 +152,15 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 		.returning();
 
 	await queueReminders(db, business, appointment, client, service);
-	await audit(db, business.id, input.source ?? 'public', 'booking.created', 'appointment', appointment.id, appointment.referenceCode);
+	await audit(
+		db,
+		business.id,
+		input.source ?? 'public',
+		'booking.created',
+		'appointment',
+		appointment.id,
+		appointment.referenceCode
+	);
 	return { ok: true, appointment, client };
 }
 
@@ -175,7 +184,9 @@ export async function queueReminders(
 		minute: '2-digit'
 	}).format(appointment.startsAt);
 	for (const rule of rules) {
-		const body = (rule.template || 'تذكير بموعدك في {business}: {service} — {when}. كود الحجز {code}')
+		const body = (
+			rule.template || 'تذكير بموعدك في {business}: {service} — {when}. كود الحجز {code}'
+		)
 			.replaceAll('{business}', business.name)
 			.replaceAll('{service}', service.name)
 			.replaceAll('{when}', when)
@@ -208,7 +219,9 @@ export async function dashboardStats(db: Db, business: s.Business) {
 	const rows = await db
 		.select()
 		.from(s.appointments)
-		.where(and(eq(s.appointments.businessId, business.id), gte(s.appointments.startsAt, monthStart)))
+		.where(
+			and(eq(s.appointments.businessId, business.id), gte(s.appointments.startsAt, monthStart))
+		)
 		.orderBy(asc(s.appointments.startsAt));
 
 	const inRange = (from: Date, to?: Date) =>

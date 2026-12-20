@@ -4,7 +4,7 @@
 	let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<a href="/" class="flex items-center gap-2.5" aria-label="Mawid home">
+<a href="/" class="flex items-center gap-2.5">
 	<span
 		class="brand-panel flex h-10 w-10 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-2xl shadow-lift ring-1 ring-white/20"
 	>

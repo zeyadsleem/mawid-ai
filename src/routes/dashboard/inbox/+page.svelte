@@ -65,7 +65,6 @@
 			</span>
 			<div class="min-w-0">
 				<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_inbox')}</h1>
-				<p class="mt-0.5 text-sm text-muted-foreground">محادثات عملائك مع المساعد الذكي — تابع، صعّد، أو تدخّل بالرد بنفسك.</p>
 			</div>
 		</div>
 		<Button variant="outline" class="w-full sm:w-auto" href="/book/{data.slug}" target="_blank" rel="noreferrer">
@@ -116,15 +115,7 @@
 	<Card class="glass flex gap-3 p-4 sm:p-5">
 		<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gold/25 text-amber-700 dark:text-amber-300"><Sparkles class="size-5" strokeWidth={2.1} /></span>
 		<div class="min-w-0 text-sm">
-			<p class="font-bold">كيف يعمل المساعد الذكي؟</p>
-			<p class="mt-1 text-muted-foreground">
-				في <strong>الوضع التجريبي</strong> يرد المساعد بمحرك حتمي يقرأ خدماتك وأسعارك وساعات عملك من قاعدة البيانات
-				ويحجز مواعيد حقيقية — دون أي مفتاح API. عند ضبط متغير البيئة
-				<code dir="ltr" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">AI_API_KEY</code>
-				(اختياريًا <code dir="ltr" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">AI_BASE_URL</code> و
-				<code dir="ltr" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">AI_MODEL</code>)
-				يتحول تلقائيًا إلى مزوّد ذكاء اصطناعي متوافق مع OpenAI، مع بقاء الحجز مرتبطًا ببياناتك الفعلية.
-			</p>
+			<p class="text-muted-foreground">الوضع التجريبي: يرد من بياناتك ويحجز فعليًا. اضبط <code dir="ltr" class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">AI_API_KEY</code> لتفعيل مزوّد ذكاء اصطناعي.</p>
 		</div>
 	</Card>
 
@@ -133,7 +124,7 @@
 			<span class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-accent/70 text-primary"><Inbox class="size-7" strokeWidth={2} /></span>
 			<p class="mt-3 text-lg font-bold">لا توجد محادثات بعد</p>
 			<p class="mt-1 text-sm text-muted-foreground">
-				عندما يراسل عميل المساعد الذكي من صفحة الحجز العامة، ستظهر محادثته هنا.
+				لا محادثات بعد.
 			</p>
 			<Button class="mt-4 w-full sm:w-auto" href="/book/{data.slug}" target="_blank" rel="noreferrer">
 				<ExternalLink class="rtl:-scale-x-100" /> فتح صفحة الحجز
@@ -220,7 +211,7 @@
 					{#if selected.status === 'escalated'}
 						<p class="flex items-start gap-2.5 border-b border-destructive/25 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive sm:px-5">
 							<TriangleAlert class="mt-0.5 size-5 shrink-0" strokeWidth={2.1} />
-							هذه المحادثة مصعّدة وتحتاج تدخّلًا بشريًا — ردّك أدناه سيتولى المحادثة من المساعد الذكي.
+							مصعّدة — ردّك سيتولى المحادثة.
 						</p>
 					{/if}
 

@@ -20,8 +20,16 @@ const bad = (error: string) => fail(400, { success: false, error, message: null 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { db, business } = await requireBusiness(locals, platform);
 	const [serviceRows, staffRows, hourRows] = await Promise.all([
-		db.select().from(s.services).where(eq(s.services.businessId, business.id)).orderBy(asc(s.services.createdAt)),
-		db.select().from(s.staff).where(eq(s.staff.businessId, business.id)).orderBy(asc(s.staff.createdAt)),
+		db
+			.select()
+			.from(s.services)
+			.where(eq(s.services.businessId, business.id))
+			.orderBy(asc(s.services.createdAt)),
+		db
+			.select()
+			.from(s.staff)
+			.where(eq(s.staff.businessId, business.id))
+			.orderBy(asc(s.staff.createdAt)),
 		db
 			.select()
 			.from(s.workingHours)
@@ -88,7 +96,10 @@ export const actions: Actions = {
 		const data = formObject(await request.formData());
 		const id = String(data.id ?? '');
 		const parsed = serviceSchema.safeParse(data);
-		if (!id || !parsed.success) return bad(parsed.success ? 'خدمة غير محددة' : (parsed.error.issues[0]?.message ?? 'بيانات غير صالحة'));
+		if (!id || !parsed.success)
+			return bad(
+				parsed.success ? 'خدمة غير محددة' : (parsed.error.issues[0]?.message ?? 'بيانات غير صالحة')
+			);
 		const updated = await db
 			.update(s.services)
 			.set(parsed.data)
@@ -109,7 +120,15 @@ export const actions: Actions = {
 			.limit(1);
 		if (!row) return bad('الخدمة غير موجودة');
 		await db.update(s.services).set({ active: !row.active }).where(eq(s.services.id, id));
-		await audit(db, business.id, user.email, row.active ? 'service.deactivated' : 'service.activated', 'service', id, row.name);
+		await audit(
+			db,
+			business.id,
+			user.email,
+			row.active ? 'service.deactivated' : 'service.activated',
+			'service',
+			id,
+			row.name
+		);
 		return ok(row.active ? 'تم إيقاف الخدمة' : 'تم تفعيل الخدمة');
 	},
 
@@ -147,7 +166,15 @@ export const actions: Actions = {
 			.limit(1);
 		if (!row) return bad('عضو الفريق غير موجود');
 		await db.update(s.staff).set({ active: !row.active }).where(eq(s.staff.id, id));
-		await audit(db, business.id, user.email, row.active ? 'staff.deactivated' : 'staff.activated', 'staff', id, row.name);
+		await audit(
+			db,
+			business.id,
+			user.email,
+			row.active ? 'staff.deactivated' : 'staff.activated',
+			'staff',
+			id,
+			row.name
+		);
 		return ok(row.active ? 'تم إيقاف العضو' : 'تم تفعيل العضو');
 	},
 
@@ -184,8 +211,18 @@ export const actions: Actions = {
 		await db
 			.delete(s.workingHours)
 			.where(and(eq(s.workingHours.businessId, business.id), isNull(s.workingHours.staffId)));
-		await db.insert(s.workingHours).values(rows.map((r) => ({ businessId: business.id, staffId: null, ...r })));
-		await audit(db, business.id, user.email, 'hours.updated', 'working_hours', business.id, `${rows.filter((r) => r.isOpen).length} أيام مفتوحة`);
+		await db
+			.insert(s.workingHours)
+			.values(rows.map((r) => ({ businessId: business.id, staffId: null, ...r })));
+		await audit(
+			db,
+			business.id,
+			user.email,
+			'hours.updated',
+			'working_hours',
+			business.id,
+			`${rows.filter((r) => r.isOpen).length} أيام مفتوحة`
+		);
 		return ok('تم حفظ ساعات العمل');
 	}
 };

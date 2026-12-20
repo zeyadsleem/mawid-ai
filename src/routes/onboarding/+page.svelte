@@ -15,7 +15,6 @@
 	import Scissors from '@lucide/svelte/icons/scissors';
 	import Bot from '@lucide/svelte/icons/bot';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
-	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Stethoscope from '@lucide/svelte/icons/stethoscope';
 	import User from '@lucide/svelte/icons/user';
@@ -122,8 +121,7 @@
 					لنجهّز <span class="text-amber-300">منشأتك</span> في دقيقتين
 				</h1>
 				<p class="mt-2.5 text-sm leading-relaxed text-white/85 sm:mt-3 sm:text-base">
-					أخبرنا عن منشأتك، وسننشئ لك فورًا صفحة حجز عامة، ساعات عمل افتراضية، وخدمات بداية يمكنك
-					تعديلها في أي وقت من لوحة التحكم.
+					أدخل بيانات منشأتك.
 				</p>
 
 				<!-- compact progress (mobile) -->
@@ -181,7 +179,7 @@
 			>
 				<!-- 1) business identity -->
 				<Card class="animate-fade-up rounded-3xl p-4 shadow-soft sm:p-6">
-					{@render sectionHead(1, 'بيانات المنشأة', 'الاسم الذي سيظهر لعملائك في صفحة الحجز.')}
+					{@render sectionHead(1, 'بيانات المنشأة', '')}
 					<div class="grid gap-4 sm:grid-cols-2">
 						<div class="space-y-1.5">
 							<Label for="name">اسم المنشأة *</Label>
@@ -265,7 +263,7 @@
 					{@render sectionHead(
 						2,
 						'رابط صفحة الحجز',
-						'هذا الرابط الذي ستشاركه مع عملائك في واتساب وإنستجرام.'
+						''
 					)}
 					<div class="space-y-1.5">
 						<Label for="slug">الرابط *</Label>
@@ -324,7 +322,7 @@
 					{@render sectionHead(
 						3,
 						'التواصل والموقع',
-						'سيظهر رقمك لعملائك، وسنستخدمه أيضًا لتذكيرات واتساب.'
+						''
 					)}
 					<div class="grid gap-4 sm:grid-cols-2">
 						<div class="space-y-1.5">
@@ -386,7 +384,7 @@
 					{/if}
 				</Button>
 				<p class="text-center text-xs leading-relaxed text-muted-foreground">
-					يمكنك تعديل كل شيء لاحقًا من الإعدادات — الاسم، الخدمات، ساعات العمل، والفريق.
+					يمكنك التعديل لاحقًا من الإعدادات.
 				</p>
 			</form>
 
@@ -460,50 +458,6 @@
 					</div>
 				</Card>
 
-				<Card class="rounded-3xl p-5 shadow-soft">
-					<p class="flex items-center gap-2 font-display font-bold">
-						<ListChecks class="h-5 w-5 text-primary" />
-						ماذا سنجهّز لك تلقائيًا؟
-					</p>
-					<ul class="mt-4 space-y-3.5 text-sm">
-						<li class="flex items-start gap-3">
-							<Clock class="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
-							<span>
-								<span class="font-semibold">ساعات عمل جاهزة</span>
-								<span class="block leading-relaxed text-muted-foreground">
-									السبت–الخميس ١٠ صباحًا–١٠ مساءً، والجمعة إجازة.
-								</span>
-							</span>
-						</li>
-						<li class="flex items-start gap-3">
-							<LayoutGrid class="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
-							<span>
-								<span class="font-semibold">خدمتا بداية</span>
-								<span class="block leading-relaxed text-muted-foreground">
-									مناسبتان لنوع منشأتك، عدّلهما أو احذفهما لاحقًا.
-								</span>
-							</span>
-						</li>
-						<li class="flex items-start gap-3">
-							<User class="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
-							<span>
-								<span class="font-semibold">أنت أول موظف قابل للحجز</span>
-								<span class="block leading-relaxed text-muted-foreground">
-									وأضف باقي فريقك من لوحة التحكم متى شئت.
-								</span>
-							</span>
-						</li>
-						<li class="flex items-start gap-3">
-							<Bot class="mt-0.5 h-[18px] w-[18px] shrink-0 text-primary" />
-							<span>
-								<span class="font-semibold">صفحة حجز + مساعد ذكي</span>
-								<span class="block leading-relaxed text-muted-foreground">
-									يستقبل عملاءك ويرد عليهم على مدار الساعة.
-								</span>
-							</span>
-						</li>
-					</ul>
-				</Card>
 			</aside>
 		</div>
 	</main>

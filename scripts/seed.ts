@@ -14,7 +14,8 @@ const db = getDb(null);
 let [demoUser] = await db.select().from(user).where(eq(user.email, DEMO_EMAIL)).limit(1);
 if (!demoUser) {
 	const auth = betterAuth({
-		secret: process.env.BETTER_AUTH_SECRET ?? 'mawid-local-dev-secret-change-me-in-production-0123456789',
+		secret:
+			process.env.BETTER_AUTH_SECRET ?? 'mawid-local-dev-secret-change-me-in-production-0123456789',
 		baseURL: process.env.BETTER_AUTH_URL ?? 'http://localhost:5173',
 		database: drizzleAdapter(db, { provider: 'sqlite', schema, transaction: false }),
 		emailAndPassword: { enabled: true }

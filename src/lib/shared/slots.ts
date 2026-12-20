@@ -46,7 +46,14 @@ function tzOffsetMs(date: Date, timeZone: string): number {
 		second: '2-digit'
 	}).formatToParts(date);
 	const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-	const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
+	const asUtc = Date.UTC(
+		get('year'),
+		get('month') - 1,
+		get('day'),
+		get('hour'),
+		get('minute'),
+		get('second')
+	);
 	return asUtc - Math.floor(date.getTime() / 1000) * 1000;
 }
 

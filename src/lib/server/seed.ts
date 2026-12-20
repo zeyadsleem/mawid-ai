@@ -54,20 +54,78 @@ export async function seedDemo(db: Db, ownerId: string, reset = false) {
 	const serviceRows = await db
 		.insert(s.services)
 		.values([
-			{ businessId: business.id, name: 'كشف وتشخيص', nameEn: 'Checkup & diagnosis', description: 'فحص شامل وأشعة بانوراما وخطة علاج', durationMin: 30, price: 400, color: '#0d9488' },
-			{ businessId: business.id, name: 'تنظيف وتلميع', nameEn: 'Cleaning & polish', description: 'إزالة جير وتلميع بالهواء المضغوط', durationMin: 45, price: 650, color: '#0284c7' },
-			{ businessId: business.id, name: 'تبييض بالليزر', nameEn: 'Laser whitening', description: 'تبييض آمن في جلسة واحدة', durationMin: 60, price: 2500, color: '#d97706' },
-			{ businessId: business.id, name: 'زراعة أسنان — استشارة', nameEn: 'Implant consult', description: 'تقييم زراعة وأشعة ثلاثية الأبعاد', durationMin: 45, price: 800, color: '#7c3aed' },
-			{ businessId: business.id, name: 'تقويم — متابعة', nameEn: 'Orthodontics follow-up', description: 'شد ومتابعة التقويم الشهري', durationMin: 30, price: 500, color: '#db2777' }
+			{
+				businessId: business.id,
+				name: 'كشف وتشخيص',
+				nameEn: 'Checkup & diagnosis',
+				description: 'فحص شامل وأشعة بانوراما وخطة علاج',
+				durationMin: 30,
+				price: 400,
+				color: '#0d9488'
+			},
+			{
+				businessId: business.id,
+				name: 'تنظيف وتلميع',
+				nameEn: 'Cleaning & polish',
+				description: 'إزالة جير وتلميع بالهواء المضغوط',
+				durationMin: 45,
+				price: 650,
+				color: '#0284c7'
+			},
+			{
+				businessId: business.id,
+				name: 'تبييض بالليزر',
+				nameEn: 'Laser whitening',
+				description: 'تبييض آمن في جلسة واحدة',
+				durationMin: 60,
+				price: 2500,
+				color: '#d97706'
+			},
+			{
+				businessId: business.id,
+				name: 'زراعة أسنان — استشارة',
+				nameEn: 'Implant consult',
+				description: 'تقييم زراعة وأشعة ثلاثية الأبعاد',
+				durationMin: 45,
+				price: 800,
+				color: '#7c3aed'
+			},
+			{
+				businessId: business.id,
+				name: 'تقويم — متابعة',
+				nameEn: 'Orthodontics follow-up',
+				description: 'شد ومتابعة التقويم الشهري',
+				durationMin: 30,
+				price: 500,
+				color: '#db2777'
+			}
 		])
 		.returning();
 
 	const staffRows = await db
 		.insert(s.staff)
 		.values([
-			{ businessId: business.id, name: 'د. سارة النجار', title: 'استشاري طب وتجميل الأسنان', bio: 'خبرة 12 سنة في التجميل والزراعة', color: '#0d9488' },
-			{ businessId: business.id, name: 'د. عمر الشريف', title: 'أخصائي تقويم', bio: 'ماجستير تقويم الأسنان — جامعة القاهرة', color: '#0284c7' },
-			{ businessId: business.id, name: 'د. مريم عادل', title: 'أخصائي علاج جذور', bio: 'علاج جذور بالميكروسكوب في جلسة واحدة', color: '#db2777' }
+			{
+				businessId: business.id,
+				name: 'د. سارة النجار',
+				title: 'استشاري طب وتجميل الأسنان',
+				bio: 'خبرة 12 سنة في التجميل والزراعة',
+				color: '#0d9488'
+			},
+			{
+				businessId: business.id,
+				name: 'د. عمر الشريف',
+				title: 'أخصائي تقويم',
+				bio: 'ماجستير تقويم الأسنان — جامعة القاهرة',
+				color: '#0284c7'
+			},
+			{
+				businessId: business.id,
+				name: 'د. مريم عادل',
+				title: 'أخصائي علاج جذور',
+				bio: 'علاج جذور بالميكروسكوب في جلسة واحدة',
+				color: '#db2777'
+			}
 		])
 		.returning();
 
@@ -192,13 +250,15 @@ export async function seedDemo(db: Db, ownerId: string, reset = false) {
 		{
 			conversationId: conv.id,
 			role: 'assistant',
-			content: 'تبييض الأسنان بالليزر عندنا بـ ٢٬٥٠٠ ج.م في جلسة واحدة (60 دقيقة). تحبي أحجز لك موعد؟'
+			content:
+				'تبييض الأسنان بالليزر عندنا بـ ٢٬٥٠٠ ج.م في جلسة واحدة (60 دقيقة). تحبي أحجز لك موعد؟'
 		},
 		{ conversationId: conv.id, role: 'user', content: 'إيه المواعيد المتاحة بكرة؟' },
 		{
 			conversationId: conv.id,
 			role: 'assistant',
-			content: 'عندنا مواعيد متاحة بكرة من 10 صباحًا. اختاري الوقت المناسب من صفحة الحجز أو قولي لي الوقت اللي يناسبك.'
+			content:
+				'عندنا مواعيد متاحة بكرة من 10 صباحًا. اختاري الوقت المناسب من صفحة الحجز أو قولي لي الوقت اللي يناسبك.'
 		}
 	]);
 

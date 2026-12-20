@@ -480,7 +480,7 @@
 										</Button>
 										<p class="w-full text-xs text-muted-foreground">
 											{L(
-												'سيتم التحقق تلقائيًا من عدم تعارض الوقت الجديد مع مواعيد نفس الموظف.',
+												'',
 												'The new time is checked against the same staff member’s other appointments.'
 											)}
 										</p>
@@ -501,8 +501,8 @@
 			<p class="text-lg font-bold">{L('لا توجد مواعيد مطابقة', 'No matching appointments')}</p>
 			<p class="max-w-sm text-sm text-muted-foreground">
 				{search || selectedDay
-					? L('جرّب تغيير البحث أو اليوم المحدد.', 'Try a different search or day.')
-					: L('عندما يحجز عملاؤك من صفحة الحجز أو المساعد الذكي ستظهر مواعيدهم هنا.', 'Bookings from your booking page or AI assistant will appear here.')}
+					? L('', 'Try a different search or day.')
+					: L('لا مواعيد بعد.', 'Bookings from your booking page or AI assistant will appear here.')}
 			</p>
 			{#if search || selectedDay}
 				<Button

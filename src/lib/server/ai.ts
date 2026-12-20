@@ -124,8 +124,10 @@ async function demoReply(
 	const phone = message.match(/(\+?\d[\d\s-]{8,}\d)/)?.[1]?.replace(/[\s-]/g, '');
 	if (phone && has('احجز', 'حجز', 'book', 'موعد')) {
 		const service =
-			kb.services.find((x) => text.includes(x.name.toLowerCase()) || (x.nameEn && text.includes(x.nameEn.toLowerCase()))) ??
-			kb.services[0];
+			kb.services.find(
+				(x) =>
+					text.includes(x.name.toLowerCase()) || (x.nameEn && text.includes(x.nameEn.toLowerCase()))
+			) ?? kb.services[0];
 		const staffMember = kb.staff[0];
 		if (service && staffMember) {
 			const today = localDateStr(new Date(), business.timezone);
@@ -141,7 +143,9 @@ async function demoReply(
 						staffId: staffMember.id,
 						date,
 						startMin: free.startMin,
-						clientName: nameMatch?.[1]?.trim().split(/\s+(?:ورقمي|رقمي|و رقمي)/)[0] || 'عميل من المساعد الذكي',
+						clientName:
+							nameMatch?.[1]?.trim().split(/\s+(?:ورقمي|رقمي|و رقمي)/)[0] ||
+							'عميل من المساعد الذكي',
 						clientPhone: phone,
 						source: 'ai',
 						status: 'pending'
@@ -156,7 +160,10 @@ async function demoReply(
 				}
 			}
 		}
-		return { reply: 'عذرًا، لا توجد مواعيد متاحة قريبًا لهذه الخدمة. جرّب يومًا آخر من صفحة الحجز.', mode: 'demo' };
+		return {
+			reply: 'عذرًا، لا توجد مواعيد متاحة قريبًا لهذه الخدمة. جرّب يومًا آخر من صفحة الحجز.',
+			mode: 'demo'
+		};
 	}
 
 	if (has('سعر', 'أسعار', 'بكام', 'price', 'cost', 'خدمات', 'services')) {
@@ -205,7 +212,9 @@ async function demoReply(
 
 	if (has('إنسان', 'موظف', 'human', 'agent', 'شكوى')) {
 		return {
-			reply: 'تمام، حوّلت محادثتك لفريق الاستقبال وسيتواصل معك إنسان قريبًا. يمكنك أيضًا الاتصال بنا على ' + business.phone,
+			reply:
+				'تمام، حوّلت محادثتك لفريق الاستقبال وسيتواصل معك إنسان قريبًا. يمكنك أيضًا الاتصال بنا على ' +
+				business.phone,
 			escalated: true,
 			mode: 'demo'
 		};

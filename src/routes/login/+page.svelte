@@ -14,7 +14,6 @@
 	import LogIn from '@lucide/svelte/icons/log-in';
 	import Mail from '@lucide/svelte/icons/mail';
 	import Rocket from '@lucide/svelte/icons/rocket';
-	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Card } from '#lib/components/ui/card/index.ts';
@@ -102,7 +101,7 @@
 					أهلًا بعودتك إلى <span class="text-gradient">موعد</span>
 				</h1>
 				<p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-					سجّل دخولك لمتابعة حجوزات اليوم، عملائك، ومساعدك الذكي — كل شيء في مكان واحد.
+					سجّل دخولك للمتابعة.
 				</p>
 			</div>
 
@@ -126,14 +125,12 @@
 						{/if}
 					</Button>
 					<p class="mt-2.5 text-center text-xs leading-relaxed text-muted-foreground">
-						جرّب لوحة تحكم كاملة ببيانات حقيقية — دون إنشاء حساب.
+						دون إنشاء حساب.
 						<span class="mt-1 block break-all font-mono" dir="ltr">{DEMO_EMAIL} · {DEMO_PASSWORD}</span>
 					</p>
 
 					<div class="my-6 flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
-						<span class="h-px flex-1 bg-border"></span>
 						أو سجّل دخولك بحسابك
-						<span class="h-px flex-1 bg-border"></span>
 					</div>
 
 					{#if errorMsg}
@@ -218,12 +215,6 @@
 				</div>
 			</Card>
 
-			<p
-				class="mt-5 flex items-center justify-center gap-1.5 text-center text-xs leading-relaxed text-muted-foreground"
-			>
-				<ShieldCheck class="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-				اتصال آمن ومشفّر — بياناتك وبيانات عملائك في أمان.
-			</p>
 		</div>
 	</div>
 
@@ -249,8 +240,7 @@
 				<span class="text-amber-300">وأنت مرتاح البال.</span>
 			</h2>
 			<p class="mt-4 max-w-lg leading-relaxed text-white/85">
-				صفحة حجز عربية أنيقة، مساعد ذكي يرد على عملائك ويحجز لهم على مدار الساعة، وتذكيرات تلقائية
-				تقلّل المواعيد الفائتة — مصممة للعيادات والصالونات والمستشارين.
+				صفحة حجز، مساعد ذكي، وتذكيرات واتساب.
 			</p>
 
 			<ul class="mt-9 space-y-4">
@@ -262,7 +252,6 @@
 					</span>
 					<span>
 						<span class="block font-bold">مساعد ذكي يرد ويحجز ٢٤/٧</span>
-						<span class="text-sm text-white/75">يجيب عن الأسعار والتوافر ويُكمل الحجز دون تدخّلك.</span>
 					</span>
 				</li>
 				<li class="flex items-start gap-3.5">
@@ -273,7 +262,6 @@
 					</span>
 					<span>
 						<span class="block font-bold">تذكيرات واتساب تلقائية</span>
-						<span class="text-sm text-white/75">قبل الموعد بـ٢٤ ساعة وساعة واحدة، فتقلّ الغيابات.</span>
 					</span>
 				</li>
 				<li class="flex items-start gap-3.5">
@@ -284,27 +272,10 @@
 					</span>
 					<span>
 						<span class="block font-bold">لوحة تحكم وإدارة عملاء</span>
-						<span class="text-sm text-white/75">إيرادات، عملاء متكررون، ونسب حضور — بنظرة واحدة.</span>
 					</span>
 				</li>
 			</ul>
 
-			<div class="mt-11 grid max-w-lg grid-cols-3 gap-3">
-				<div class="rounded-3xl bg-white/10 p-4 text-center ring-1 ring-white/15 backdrop-blur">
-					<p class="font-display text-2xl font-bold" dir="ltr">24/7</p>
-					<p class="mt-1 text-xs text-white/80">حجز واستقبال ذكي</p>
-				</div>
-				<div class="rounded-3xl bg-white/10 p-4 text-center ring-1 ring-white/15 backdrop-blur">
-					<p class="flex items-center justify-center gap-1 font-display text-2xl font-bold">
-						<CalendarCheck class="h-5 w-5" /> &lt;١
-					</p>
-					<p class="mt-1 text-xs text-white/80">دقيقة لإتمام الحجز</p>
-				</div>
-				<div class="rounded-3xl bg-white/10 p-4 text-center ring-1 ring-white/15 backdrop-blur">
-					<p class="font-display text-2xl font-bold" dir="ltr">-40%</p>
-					<p class="mt-1 text-xs text-white/80">مواعيد فائتة مع التذكيرات</p>
-				</div>
-			</div>
 		</div>
 	</aside>
 </div>

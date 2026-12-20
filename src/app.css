@@ -8,7 +8,9 @@
    Arabic text never uses the Inter-adjusted face and vice versa. */
 @font-face {
 	font-family: 'Cairo Fallback';
-	src: local('Arial'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Noto Naskh Arabic');
+	src:
+		local('Arial'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue'),
+		local('Noto Naskh Arabic');
 	font-weight: 200 1000;
 	size-adjust: 96.4%;
 	ascent-override: 135.2%;
@@ -28,7 +30,9 @@
 }
 @font-face {
 	font-family: 'Tajawal Fallback';
-	src: local('Arial'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Noto Naskh Arabic');
+	src:
+		local('Arial'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue'),
+		local('Noto Naskh Arabic');
 	font-weight: 400 900;
 	size-adjust: 87.5%;
 	ascent-override: 73.5%;
@@ -78,8 +82,12 @@
 	   Latin/digits render in Inter; headings use Cairo for both scripts.
 	   The *-Fallback faces below are metric-matched local fonts that hold
 	   layout until the webfont swaps in (near-zero CLS). */
-	--font-sans: 'Inter Variable', 'Tajawal', 'Inter Fallback', 'Tajawal Fallback', system-ui, 'Segoe UI', Roboto, 'Noto Naskh Arabic', sans-serif;
-	--font-display: 'Cairo Variable', 'Cairo Fallback', 'Tajawal', 'Tajawal Fallback', system-ui, 'Segoe UI', Roboto, 'Noto Naskh Arabic', sans-serif;
+	--font-sans:
+		'Inter Variable', 'Tajawal', 'Inter Fallback', 'Tajawal Fallback', system-ui, 'Segoe UI',
+		Roboto, 'Noto Naskh Arabic', sans-serif;
+	--font-display:
+		'Cairo Variable', 'Cairo Fallback', 'Tajawal', 'Tajawal Fallback', system-ui, 'Segoe UI',
+		Roboto, 'Noto Naskh Arabic', sans-serif;
 	--font-mono: 'Inter Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
@@ -108,8 +116,10 @@
 	--gold: oklch(0.76 0.14 78);
 	--sand: oklch(0.93 0.04 88);
 	--ink: oklch(0.24 0.045 200);
-	--shadow-soft: 0 1px 2px oklch(0.25 0.04 190 / 0.05), 0 8px 24px -12px oklch(0.25 0.04 190 / 0.14);
-	--shadow-lift: 0 2px 4px oklch(0.25 0.04 190 / 0.06), 0 20px 44px -16px oklch(0.3 0.06 185 / 0.28);
+	--shadow-soft:
+		0 1px 2px oklch(0.25 0.04 190 / 0.05), 0 8px 24px -12px oklch(0.25 0.04 190 / 0.14);
+	--shadow-lift:
+		0 2px 4px oklch(0.25 0.04 190 / 0.06), 0 20px 44px -16px oklch(0.3 0.06 185 / 0.28);
 }
 
 .dark {
@@ -141,8 +151,13 @@
 }
 
 @layer base {
-	* { border-color: var(--color-border); }
-	html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+	* {
+		border-color: var(--color-border);
+	}
+	html {
+		scroll-behavior: smooth;
+		-webkit-text-size-adjust: 100%;
+	}
 	body {
 		background: var(--color-background);
 		color: var(--color-foreground);
@@ -152,24 +167,60 @@
 		overflow-x: clip;
 	}
 	/* Arabic script must never be letter-spaced: tracking breaks letter joining. */
-	h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: normal; }
-	::selection { background: oklch(0.72 0.12 172 / 0.35); }
-	:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
-	img, svg, video { max-width: 100%; }
+	h1,
+	h2,
+	h3,
+	h4 {
+		font-family: var(--font-display);
+		letter-spacing: normal;
+	}
+	::selection {
+		background: oklch(0.72 0.12 172 / 0.35);
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-ring);
+		outline-offset: 2px;
+	}
+	img,
+	svg,
+	video {
+		max-width: 100%;
+	}
 	/* Grid/flex children must shrink below content size or RTL pages clip at the left edge. */
-	:where(.grid) > * { min-width: 0; }
-	h1, h2, h3, h4, p { overflow-wrap: break-word; }
+	:where(.grid) > * {
+		min-width: 0;
+	}
+	h1,
+	h2,
+	h3,
+	h4,
+	p {
+		overflow-wrap: break-word;
+	}
 	/* RTL/LTR hygiene: headers align to inline-start, digits in tables keep
 	   column width, and free-text fields resolve bidi from their content. */
-	th { text-align: start; }
-	table { font-variant-numeric: tabular-nums; }
-	input:not([dir='ltr']), textarea:not([dir='ltr']) { unicode-bidi: plaintext; }
+	th {
+		text-align: start;
+	}
+	table {
+		font-variant-numeric: tabular-nums;
+	}
+	input:not([dir='ltr']),
+	textarea:not([dir='ltr']) {
+		unicode-bidi: plaintext;
+	}
 	/* Native date/time/number controls render LTR internally; keep their
 	   text anchored to the inline-start edge in both directions. */
-	input[type='date'], input[type='time'], input[type='number'] { text-align: start; }
+	input[type='date'],
+	input[type='time'],
+	input[type='number'] {
+		text-align: start;
+	}
 }
 
-@utility font-display { font-family: var(--font-display); }
+@utility font-display {
+	font-family: var(--font-display);
+}
 
 /* Native <select> with a chevron pinned to the inline-end side (left in RTL,
    right in LTR) instead of the browser's inconsistent built-in arrow.
@@ -202,15 +253,23 @@
 	border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
 }
 
-@utility shadow-soft { box-shadow: var(--shadow-soft); }
-@utility shadow-lift { box-shadow: var(--shadow-lift); }
+@utility shadow-soft {
+	box-shadow: var(--shadow-soft);
+}
+@utility shadow-lift {
+	box-shadow: var(--shadow-lift);
+}
 
 @utility pattern-bg {
 	background-image:
 		radial-gradient(oklch(0.55 0.1 178 / 0.14) 1.2px, transparent 1.3px),
 		radial-gradient(oklch(0.76 0.14 78 / 0.12) 1.2px, transparent 1.3px);
-	background-size: 34px 34px, 34px 34px;
-	background-position: 0 0, 17px 17px;
+	background-size:
+		34px 34px,
+		34px 34px;
+	background-position:
+		0 0,
+		17px 17px;
 }
 
 @utility mesh-bg {
@@ -230,18 +289,38 @@
 }
 
 @keyframes floaty {
-	0%, 100% { transform: translateY(0); }
-	50% { transform: translateY(-8px); }
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-8px);
+	}
 }
-@utility animate-floaty { animation: floaty 6s ease-in-out infinite; }
+@utility animate-floaty {
+	animation: floaty 6s ease-in-out infinite;
+}
 
 @keyframes fade-up {
-	from { opacity: 0; transform: translateY(16px); }
-	to { opacity: 1; transform: translateY(0); }
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
-@utility animate-fade-up { animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@utility animate-fade-up {
+	animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-	.animate-floaty, .animate-fade-up { animation: none; }
-	html { scroll-behavior: auto; }
+	.animate-floaty,
+	.animate-fade-up {
+		animation: none;
+	}
+	html {
+		scroll-behavior: auto;
+	}
 }

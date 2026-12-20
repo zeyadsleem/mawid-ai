@@ -269,7 +269,7 @@
 			<div class="min-w-0">
 				<h1 class="text-[26px] font-extrabold leading-tight sm:text-[32px]">{i18n.t('nav_clients')}</h1>
 				<p class="mt-0.5 text-sm text-muted-foreground">
-					{L('قاعدة عملائك: زياراتهم، إنفاقهم، وملاحظاتك عنهم في مكان واحد.', 'Your client base: visits, spend and notes in one place.')}
+					{L('', 'Your client base: visits, spend and notes in one place.')}
 				</p>
 			</div>
 		</div>
@@ -454,7 +454,7 @@
 						<p class="max-w-sm text-sm text-muted-foreground">
 							{rows.length
 								? L('جرّب كلمة بحث مختلفة أو امسح الوسم المحدد.', 'Try a different search or clear the selected tag.')
-								: L('سيظهر عملاؤك هنا تلقائيًا عند أول حجز، أو أضف عميلًا يدويًا الآن.', 'Clients appear here automatically after their first booking, or add one manually now.')}
+								: L('لا عملاء بعد.', 'Clients appear here automatically after their first booking, or add one manually now.')}
 						</p>
 						{#if !rows.length}
 							<Button class="mt-2" onclick={() => (showAdd = true)}><UserPlus /> {L('إضافة أول عميل', 'Add your first client')}</Button>
@@ -522,7 +522,7 @@
 									<p class="max-w-sm text-sm text-muted-foreground">
 										{rows.length
 											? L('جرّب كلمة بحث مختلفة أو امسح الوسم المحدد.', 'Try a different search or clear the selected tag.')
-											: L('سيظهر عملاؤك هنا تلقائيًا عند أول حجز، أو أضف عميلًا يدويًا الآن.', 'Clients appear here automatically after their first booking, or add one manually now.')}
+											: L('لا عملاء بعد.', 'Clients appear here automatically after their first booking, or add one manually now.')}
 									</p>
 									{#if !rows.length}
 										<Button class="mt-2" onclick={() => (showAdd = true)}><UserPlus /> {L('إضافة أول عميل', 'Add your first client')}</Button>
