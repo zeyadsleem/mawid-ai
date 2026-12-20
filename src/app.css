@@ -57,14 +57,14 @@
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-sm: calc(var(--radius) - 4px);
 	/* Inter has no Arabic glyphs, so Arabic falls through to Tajawal while
-	   Latin/digits render in Inter; headings use Readex Pro for both scripts.
+	   Latin/digits render in Inter; headings use Cairo for both scripts.
 	   The *-Fallback faces below are metric-matched local fonts that hold
 	   layout until the webfont swaps in (near-zero CLS). */
 	--font-sans:
 		'Inter Variable', 'Tajawal', 'Inter Fallback', 'Tajawal Fallback', system-ui, 'Segoe UI',
 		Roboto, 'Noto Naskh Arabic', sans-serif;
 	--font-display:
-		'Readex Pro Variable', 'Tajawal', 'Tajawal Fallback', system-ui, 'Segoe UI', Roboto,
+		'Cairo Variable', 'Tajawal', 'Tajawal Fallback', system-ui, 'Segoe UI', Roboto,
 		'Noto Naskh Arabic', sans-serif;
 	--font-mono: 'Inter Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
@@ -152,14 +152,14 @@
 		font-family: var(--font-display);
 		letter-spacing: normal;
 	}
-	/* Readex Pro has compact Arabic ascenders, so headings stay tight. */
+	/* Cairo headings: moderate leading; hero copy avoids tall hamza stacks. */
 	[dir='rtl'] h1,
 	[dir='rtl'] h2 {
-		line-height: 1.3 !important;
+		line-height: 1.32 !important;
 	}
 	[dir='rtl'] h3,
 	[dir='rtl'] h4 {
-		line-height: 1.4 !important;
+		line-height: 1.42 !important;
 	}
 	::selection {
 		background: oklch(0.72 0.12 172 / 0.35);

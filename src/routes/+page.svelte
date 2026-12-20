@@ -40,7 +40,7 @@
 			title: 'موعد | حجز ذكي وإدارة عملاء بالذكاء الاصطناعي',
 			description: 'موعد هو نظام الحجز وإدارة العملاء العربي أولًا للعيادات والصالونات والاستشاريين: مساعد ذكي يرد ويحجز، تذكيرات واتساب، ولوحة تحكم واحدة.',
 			heroTitleA: 'عملاؤك يحجزون في أي وقت…',
-			heroTitleB: 'وأنت تركز على شغلك',
+			heroTitleB: 'ركّز على شغلك',
 			heroSub: 'صفحة حجز عربية، مساعد ذكي يحجز لعملائك، وتذكيرات واتساب — في مكان واحد.',
 			heroDemo: 'شاهد صفحة حجز حية',
 			heroDemoLogin: 'أو ادخل لوحة التحكم التجريبية',
@@ -281,9 +281,9 @@
 			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)]" aria-hidden="true"></div>
 			<div class="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-10 pb-14 sm:gap-14 sm:px-6 sm:pt-12 sm:pb-16 lg:grid-cols-2 lg:px-8 lg:pt-20 lg:pb-24">
 				<div class="animate-fade-up min-w-0 text-center lg:text-start">
-					<h1 id="hero-heading" class="mt-6 text-[clamp(1.8rem,8.2vw,2.35rem)] leading-[1.3] font-bold text-balance sm:text-5xl sm:leading-[1.25] xl:text-6xl">
+					<h1 id="hero-heading" class="mt-6 text-[clamp(1.8rem,8.2vw,2.35rem)] leading-[1.28] font-bold text-balance sm:text-5xl sm:leading-[1.22] xl:text-6xl">
 						{c.heroTitleA}
-						<span class="text-gradient block pb-1">{c.heroTitleB}</span>
+						<span class="text-gradient mt-1 block pb-1 sm:mt-2">{c.heroTitleB}</span>
 					</h1>
 					<p class="mx-auto mt-5 max-w-xl px-1 text-[15px] leading-loose sm:px-0 sm:text-lg sm:leading-relaxed text-muted-foreground lg:mx-0">{c.heroSub}</p>
 
