@@ -50,4 +50,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwri
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
