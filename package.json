@@ -20,7 +20,7 @@
 		"preview": "vp preview",
 		"test": "vp test run",
 		"screenshots": "vpx scripts/screenshots.ts",
-		"prepare": "vp config",
+		"prepare": "vp config && svelte-kit sync || echo ''",
 		"lint": "vp lint",
 		"format": "vp fmt",
 		"test:e2e": "playwright test",
