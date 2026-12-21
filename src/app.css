@@ -1,3 +1,9 @@
+/* UI SDK: layer.css must come first so the ui-sdk cascade layer is declared
+   before Tailwind; our Tailwind classes then win over its behavior CSS.
+   @ui-sdk/core/web.css (the optional default look) is intentionally not
+   imported — Mawid styles every part itself to keep its warm paper/emerald
+   light/dark themes unchanged. */
+@import '@ui-sdk/core/layer.css';
 @import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
@@ -207,24 +213,6 @@
 
 @utility font-display {
 	font-family: var(--font-display);
-}
-
-/* Native <select> with a chevron pinned to the inline-end side (left in RTL,
-   right in LTR) instead of the browser's inconsistent built-in arrow.
-   Pair with ps-3 pe-10 so text never slides under the chevron. */
-@utility select-chevron {
-	appearance: none;
-	-webkit-appearance: none;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2373737d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-	background-repeat: no-repeat;
-	background-size: 1rem;
-	background-position: right 0.85rem center;
-	&:where([dir='rtl'] *) {
-		background-position: left 0.85rem center;
-	}
-	&:where(.dark *) {
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a8b5b0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-	}
 }
 
 @utility text-gradient {

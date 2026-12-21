@@ -9,6 +9,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { Select } from '#lib/components/ui/select/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { fmtDateTime } from '#lib/shared/format.ts';
 	import Bell from '@lucide/svelte/icons/bell';
@@ -33,8 +34,6 @@
 	let { data, form }: PageProps = $props();
 
 	const timezone = $derived(data.business?.timezone ?? 'Africa/Cairo');
-	const selectCls =
-		'select-chevron flex min-h-11 w-full rounded-xl border border-input bg-card ps-3 pe-10 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
 
 	function toastEnhance(confirmMsg?: string): SubmitFunction {
 		return ({ cancel }) => {
@@ -225,11 +224,15 @@
 					<div class="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
 						<div class="space-y-1.5">
 							<Label for="rule-trigger">المشغّل</Label>
-							<select id="rule-trigger" name="trigger" class={selectCls}>
-								<option value="before_appointment">قبل الموعد</option>
-								<option value="booking_created">عند إنشاء الحجز</option>
-								<option value="after_visit">بعد الزيارة</option>
-							</select>
+							<Select
+								id="rule-trigger"
+								name="trigger"
+								items={[
+									{ value: 'before_appointment', label: 'قبل الموعد' },
+									{ value: 'booking_created', label: 'عند إنشاء الحجز' },
+									{ value: 'after_visit', label: 'بعد الزيارة' }
+								]}
+							/>
 						</div>
 						<div class="space-y-1.5">
 							<Label for="rule-offset">قبل الموعد (ساعة)</Label>
@@ -238,11 +241,15 @@
 					</div>
 					<div class="space-y-1.5">
 						<Label for="rule-channel">القناة</Label>
-						<select id="rule-channel" name="channel" class={selectCls}>
-							<option value="whatsapp">واتساب</option>
-							<option value="email">بريد إلكتروني</option>
-							<option value="sms">رسالة SMS</option>
-						</select>
+						<Select
+							id="rule-channel"
+							name="channel"
+							items={[
+								{ value: 'whatsapp', label: 'واتساب' },
+								{ value: 'email', label: 'بريد إلكتروني' },
+								{ value: 'sms', label: 'رسالة SMS' }
+							]}
+						/>
 					</div>
 					<div class="space-y-1.5">
 						<Label for="rule-template">نص الرسالة *</Label>

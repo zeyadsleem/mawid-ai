@@ -10,6 +10,8 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
+	import { Select } from '#lib/components/ui/select/index.ts';
+	import { Tabs } from '#lib/components/ui/tabs/index.ts';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import { i18n, type DictKey } from '#lib/i18n.svelte.ts';
 	import { money, fmtDate, fmtTime } from '#lib/shared/format.ts';
@@ -257,8 +259,6 @@
 		api: { label: 'API', icon: Globe }
 	});
 
-	const selectCls =
-		'select-chevron flex min-h-11 w-full rounded-xl border border-input bg-card ps-3 pe-10 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
 </script>
 
 <div class="space-y-5 sm:space-y-6">
@@ -317,24 +317,12 @@
 	</Card>
 
 	<!-- Filter tabs -->
-	<div class="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="tablist" aria-label={L('تصفية المواعيد', 'Filter appointments')}>
-		{#each tabs as tab (tab.key)}
-			<button
-				type="button"
-				role="tab"
-				aria-selected={filter === tab.key}
-				onclick={() => (filter = tab.key)}
-				class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold shadow-soft transition active:scale-[0.98] {filter ===
-				tab.key
-					? 'border-primary bg-primary text-primary-foreground'
-					: 'bg-card hover:bg-accent'}"
-			>
-				{tab.label}
-				<span class="rounded-full {filter === tab.key ? 'bg-primary-foreground/20' : 'bg-muted'} px-1.5 py-0.5 text-[11px] font-bold">
-					{counts[tab.key]}
-				</span>
-			</button>
-		{/each}
+	<Tabs
+		bind:value={filter}
+		items={tabs.map((tab) => ({ value: tab.key, label: tab.label, count: counts[tab.key] }))}
+		aria-label={L('تصفية المواعيد', 'Filter appointments')}
+		class="-mx-4 px-4 sm:mx-0 sm:px-0"
+	>
 		{#if selectedDay}
 			<Badge variant="gold" class="ms-1 min-h-11 shrink-0 px-3 text-[13px]">
 				<CalendarDays class="size-4" strokeWidth={2.1} />
@@ -344,7 +332,7 @@
 				</button>
 			</Badge>
 		{/if}
-	</div>
+	</Tabs>
 
 	<!-- Grouped list -->
 	{#if groups.length}
@@ -465,11 +453,13 @@
 										</div>
 										<div class="min-w-32 flex-1 space-y-1.5 sm:flex-none">
 											<Label for="time-{appt.id}">{L('الوقت الجديد', 'New time')}</Label>
-											<select id="time-{appt.id}" name="time" class="{selectCls} w-full sm:w-36" value={localTimeValue(appt.startsAt)}>
-												{#each timeOptions as opt (opt.value)}
-													<option value={opt.value}>{opt.label}</option>
-												{/each}
-											</select>
+										<Select
+											id="time-{appt.id}"
+											name="time"
+											items={timeOptions}
+											value={localTimeValue(appt.startsAt)}
+											class="w-full sm:w-36"
+										/>
 										</div>
 										<Button type="submit" disabled={reschedulePending}>
 											{#if reschedulePending}<LoaderCircle class="animate-spin" />{/if}

@@ -13,6 +13,7 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
+	import { Select } from '#lib/components/ui/select/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { fmtDateTime } from '#lib/shared/format.ts';
 	import Settings from '@lucide/svelte/icons/settings';
@@ -38,8 +39,6 @@
 
 	const timezone = $derived(data.profile.timezone);
 	const bookingPath = $derived(`/book/${data.profile.slug}`);
-	const selectCls =
-		'select-chevron flex min-h-11 w-full rounded-xl border border-input bg-card ps-3 pe-10 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 sm:text-sm';
 
 	const timezones = [
 		{ value: 'Africa/Cairo', label: 'القاهرة (Africa/Cairo)' },
@@ -368,15 +367,13 @@
 					{#snippet children(field)}
 						<div class="space-y-1.5">
 							<Label for="biz-currency">العملة</Label>
-							<select
+							<Select
 								id="biz-currency"
-								class={selectCls}
+								items={currencies}
 								value={field.state.value}
-								onchange={(e) => field.handleChange(e.currentTarget.value as ProfileValues['currency'])}
+								onchange={(v) => field.handleChange(v as ProfileValues['currency'])}
 								onblur={field.handleBlur}
-							>
-								{#each currencies as c (c.value)}<option value={c.value}>{c.label}</option>{/each}
-							</select>
+							/>
 							{@render fieldErrors(field)}
 						</div>
 					{/snippet}
@@ -385,15 +382,13 @@
 					{#snippet children(field)}
 						<div class="space-y-1.5">
 							<Label for="biz-tz">المنطقة الزمنية</Label>
-							<select
+							<Select
 								id="biz-tz"
-								class={selectCls}
+								items={timezones}
 								value={field.state.value}
-								onchange={(e) => field.handleChange(e.currentTarget.value as ProfileValues['timezone'])}
+								onchange={(v) => field.handleChange(v as ProfileValues['timezone'])}
 								onblur={field.handleBlur}
-							>
-								{#each timezones as t (t.value)}<option value={t.value}>{t.label}</option>{/each}
-							</select>
+							/>
 							{@render fieldErrors(field)}
 						</div>
 					{/snippet}
@@ -402,18 +397,18 @@
 					{#snippet children(field)}
 						<div class="space-y-1.5">
 							<Label for="biz-slot">فاصل المواعيد المتاحة</Label>
-							<select
+							<Select
 								id="biz-slot"
-								class={selectCls}
+								items={[
+									{ value: '15', label: 'كل 15 دقيقة' },
+									{ value: '30', label: 'كل 30 دقيقة' },
+									{ value: '45', label: 'كل 45 دقيقة' },
+									{ value: '60', label: 'كل ساعة' }
+								]}
 								value={String(field.state.value)}
-								onchange={(e) => field.handleChange(Number(e.currentTarget.value))}
+								onchange={(v) => field.handleChange(Number(v))}
 								onblur={field.handleBlur}
-							>
-								<option value="15">كل 15 دقيقة</option>
-								<option value="30">كل 30 دقيقة</option>
-								<option value="45">كل 45 دقيقة</option>
-								<option value="60">كل ساعة</option>
-							</select>
+							/>
 							{@render fieldErrors(field)}
 						</div>
 					{/snippet}

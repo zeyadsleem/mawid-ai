@@ -1,8 +1,17 @@
 <script lang="ts">
+	import { Label as UiLabel } from '@ui-sdk/svelte/label';
 	import { cn } from '#lib/utils.ts';
 	import type { Snippet } from 'svelte';
-	let { class: cls, for: htmlFor, children }: { class?: string; for?: string; children: Snippet } = $props();
+	import type { HTMLLabelAttributes } from 'svelte/elements';
+
+	let {
+		class: cls,
+		for: htmlFor,
+		children,
+		...rest
+	}: { class?: string; for?: string; children: Snippet } & HTMLLabelAttributes = $props();
 </script>
 
-<!-- svelte-ignore a11y_label_has_associated_control -->
-<label for={htmlFor} class={cn('text-sm font-medium leading-none', cls)}>{@render children()}</label>
+<UiLabel for={htmlFor} class={cn('text-sm font-medium leading-none', cls)} {...rest}>
+	{@render children()}
+</UiLabel>

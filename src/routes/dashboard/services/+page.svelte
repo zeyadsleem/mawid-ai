@@ -13,6 +13,7 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { money } from '#lib/shared/format.ts';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -498,12 +499,7 @@
 					{@const row = hours[day]}
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-muted/40 px-3.5 py-2.5 sm:px-4">
 						<label class="flex min-h-11 w-full cursor-pointer items-center gap-2.5 font-bold min-[480px]:w-32">
-							<input
-								type="checkbox"
-								name="open_{day}"
-								bind:checked={row.isOpen}
-								class="size-5 shrink-0 accent-[var(--primary)]"
-							/>
+							<Switch name="open_{day}" bind:checked={row.isOpen} aria-label={dayNames[day]} />
 							{dayNames[day]}
 							<span class="ms-auto min-[480px]:hidden">
 								{#if row.isOpen}<Badge variant="success"><CircleCheck /> مفتوح</Badge>{:else}<Badge variant="outline">إجازة</Badge>{/if}

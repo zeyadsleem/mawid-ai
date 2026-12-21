@@ -28,6 +28,7 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
+	import { Select } from '#lib/components/ui/select/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { money, fmtDate } from '#lib/shared/format.ts';
 	import Search from '@lucide/svelte/icons/search';
@@ -209,8 +210,6 @@
 		};
 	};
 
-	const selectCls =
-		'select-chevron min-h-11 rounded-xl border border-input bg-card ps-2.5 pe-9 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm';
 </script>
 
 {#snippet clientCell({ client }: { client: ClientRow })}
@@ -548,15 +547,17 @@
 			<div class="flex flex-wrap items-center gap-2">
 				<label class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
 					{L('في الصفحة', 'Per page')}
-					<select
-						class={selectCls}
+					<Select
+						aria-label={L('في الصفحة', 'Per page')}
+						items={[
+							{ value: '10', label: '10' },
+							{ value: '20', label: '20' },
+							{ value: '50', label: '50' }
+						]}
 						value={String(pagination.pageSize)}
-						onchange={(e) => table.setPageSize(Number(e.currentTarget.value))}
-					>
-						<option value="10">10</option>
-						<option value="20">20</option>
-						<option value="50">50</option>
-					</select>
+						onchange={(v) => table.setPageSize(Number(v))}
+						class="w-auto px-2.5"
+					/>
 				</label>
 				<Button
 					variant="outline"

@@ -48,3 +48,26 @@ test('security headers are present on the landing page', async ({ page }) => {
 	expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
 	expect(headers['content-security-policy-report-only']).toContain("default-src 'self'");
 });
+
+// UI SDK primitives: the booking chat is a non-modal Dialog and the login
+// fields are UI SDK Inputs — both must stay operable after the migration.
+test('booking chat dialog opens, accepts typing, and closes with Escape', async ({ page }) => {
+	await page.goto('/book/noor-clinic', { waitUntil: 'networkidle' });
+	await settle(page);
+	await page.locator('button[data-slot="button"]', { hasText: 'المساعد الذكي' }).last().click();
+	const dialog = page.locator('[data-slot="dialog-content"]').first();
+	await expect(dialog).toBeVisible();
+	await dialog.locator('input').first().fill('ما الأسعار؟');
+	await expect(dialog.locator('input').first()).toHaveValue('ما الأسعار؟');
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+});
+
+test('login inputs accept typing', async ({ page }) => {
+	await page.goto('/login', { waitUntil: 'networkidle' });
+	await settle(page);
+	await page.locator('#email').fill('demo@mawid.app');
+	await page.locator('#password').fill('demo1234');
+	await expect(page.locator('#email')).toHaveValue('demo@mawid.app');
+	await expect(page.locator('#password')).toHaveValue('demo1234');
+});

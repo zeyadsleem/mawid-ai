@@ -16,6 +16,7 @@
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
+	import { Dialog } from '#lib/components/ui/dialog/index.ts';
 	import { signOut } from '#lib/auth-client.ts';
 	import { i18n, type DictKey } from '#lib/i18n.svelte.ts';
 	import { cn } from '#lib/utils.ts';
@@ -158,19 +159,12 @@
 	</div>
 
 	<!-- "More" sheet (mobile) -->
-	{#if showMore}
-		<button
-			type="button"
-			aria-label={L('إغلاق', 'Close')}
-			class="fixed inset-0 z-40 cursor-default bg-ink/45 backdrop-blur-[2px] lg:hidden"
-			onclick={() => (showMore = false)}
-		></button>
-		<div
-			class="glass fixed inset-x-3 z-50 rounded-3xl p-3 shadow-lift lg:hidden"
-			style="bottom: calc(5.75rem + env(safe-area-inset-bottom))"
-			role="dialog"
-			aria-label={L('المزيد', 'More')}
-		>
+	<Dialog
+		bind:open={showMore}
+		title={L('المزيد', 'More')}
+		titleClass="sr-only"
+		class="glass fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-50 rounded-3xl p-3 shadow-lift outline-none lg:hidden"
+	>
 			<div class="mb-2 flex items-center gap-3 px-2 pt-1">
 				<Avatar name={data.user?.name ?? 'M'} class="h-10 w-10 text-sm ring-2 ring-primary/15" />
 				<div class="min-w-0 flex-1 leading-tight">
@@ -221,8 +215,7 @@
 					<span class="min-w-0 truncate">{i18n.t('nav_logout')}</span>
 				</button>
 			</div>
-		</div>
-	{/if}
+	</Dialog>
 
 	<!-- Bottom navigation (mobile) -->
 	<nav

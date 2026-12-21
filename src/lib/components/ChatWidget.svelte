@@ -9,6 +9,7 @@
 	import Bot from '@lucide/svelte/icons/bot';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Dialog } from '#lib/components/ui/dialog/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { cn } from '#lib/utils.ts';
 
@@ -68,12 +69,14 @@
 <div
 	class="fixed end-4 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] z-50 flex flex-col items-end gap-3 sm:end-6 lg:bottom-6"
 >
-	{#if open}
-		<div
-			class="glass animate-fade-up flex h-[min(560px,calc(100dvh-11.5rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.75rem] shadow-lift lg:h-[min(560px,calc(100dvh-7rem))]"
-			role="dialog"
-			aria-label={i18n.t('ai_assistant')}
-		>
+	<Dialog
+		bind:open
+		modal={false}
+		backdrop={false}
+		title={i18n.t('ai_assistant')}
+		titleClass="sr-only"
+		class="glass animate-fade-up flex h-[min(560px,calc(100dvh-11.5rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.75rem] shadow-lift outline-none lg:h-[min(560px,calc(100dvh-7rem))]"
+	>
 			<!-- header -->
 			<div class="brand-panel relative flex items-center gap-3 overflow-hidden px-4 py-3">
 				<div class="pattern-bg pointer-events-none absolute inset-0 opacity-50"></div>
@@ -172,8 +175,7 @@
 					<Send class="h-5 w-5 rtl:-scale-x-100" />
 				</Button>
 			</form>
-		</div>
-	{/if}
+	</Dialog>
 
 	<!-- launcher pill -->
 	<Button
