@@ -345,28 +345,31 @@
 						: fmtDate(group.rows[0].startsAt, i18n.locale, tz)}
 					<span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{group.rows.length}</span>
 				</h2>
-				<Card class="divide-y">
+				<Card class="divide-y divide-border overflow-hidden">
+					<div class="hidden bg-muted/60 px-5 py-2.5 text-[13px] font-bold text-muted-foreground lg:grid lg:grid-cols-[6rem_minmax(0,1fr)_11rem_7rem] lg:items-center lg:gap-4" aria-hidden="true">
+						<span>{L('الوقت', 'Time')}</span><span>{L('العميل والخدمة', 'Client & service')}</span><span>{L('الحالة والمصدر', 'Status & source')}</span><span class="text-end">{L('السعر', 'Price')}</span>
+					</div>
 					{#each group.rows as appt (appt.id)}
 						{@const mutating = isMutating(appt.id)}
 						{@const source = sourceMeta[appt.source] ?? sourceMeta.public}
-						<div class="p-4 sm:p-5">
-							<div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-								<div class="w-[4.5rem] shrink-0 rounded-2xl bg-muted/70 px-1 py-2 text-center">
-									<p class="text-[13px] font-extrabold leading-tight">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
+						<div class="p-4 even:bg-muted/25 sm:p-5">
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 lg:grid lg:grid-cols-[6rem_minmax(0,1fr)_11rem_7rem] lg:gap-4">
+								<div class="w-[4.5rem] shrink-0 rounded-2xl bg-muted/70 px-1 py-2.5 text-center lg:w-full">
+									<p class="text-base font-extrabold leading-tight">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
 									<p class="mt-0.5 inline-flex items-center gap-0.5 text-[11px] text-muted-foreground">
 										<Clock class="size-4" strokeWidth={2.1} />
 										{Math.round((+new Date(appt.endsAt) - +new Date(appt.startsAt)) / 60000)}
 										{L('دقيقة', 'min')}
 									</p>
 								</div>
-								<Avatar name={appt.clientName} color={appt.staffColor} class="h-11 w-11 text-sm ring-2 ring-primary/10" />
+								<Avatar name={appt.clientName} color={appt.staffColor} class="h-11 w-11 text-sm ring-2 ring-primary/10 lg:hidden" />
 								<div class="min-w-36 flex-1">
 									{#if appt.clientId}
-										<a href="/dashboard/clients/{appt.clientId}" class="font-bold hover:text-primary">{appt.clientName}</a>
+										<a href="/dashboard/clients/{appt.clientId}" class="text-[17px] font-bold hover:text-primary">{appt.clientName}</a>
 									{:else}
-										<span class="font-bold">{appt.clientName}</span>
+										<span class="text-[17px] font-bold">{appt.clientName}</span>
 									{/if}
-									<p class="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+									<p class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-6 text-foreground/75">
 										<span>{appt.serviceName}</span>
 										<span class="inline-flex items-center gap-1">
 											<Avatar name={appt.staffName} color={appt.staffColor} class="h-5 w-5 text-[9px]" />
@@ -389,7 +392,7 @@
 										<source.icon class="size-4" strokeWidth={2.1} />{source.label} · <span dir="ltr">{appt.referenceCode}</span>
 									</span>
 								</div>
-								<p class="font-display w-full border-t border-dashed pt-2 text-end text-base font-bold sm:w-24 sm:border-0 sm:pt-0">{money(appt.price, currency, i18n.locale)}</p>
+								<p class="font-display w-full border-t border-dashed pt-2 text-end text-lg font-extrabold sm:w-24 sm:border-0 sm:pt-0 lg:w-full">{money(appt.price, currency, i18n.locale)}</p>
 							</div>
 
 							{#if appt.status === 'pending' || appt.status === 'confirmed'}

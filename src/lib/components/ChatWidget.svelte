@@ -75,7 +75,7 @@
 		backdrop={false}
 		title={i18n.t('ai_assistant')}
 		titleClass="sr-only"
-		class="glass animate-fade-up flex h-[min(560px,calc(100dvh-11.5rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.75rem] shadow-lift outline-none lg:h-[min(560px,calc(100dvh-7rem))]"
+		class="glass animate-fade-up fixed end-4 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] z-50 flex h-[min(560px,calc(100dvh-11.5rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.75rem] shadow-lift outline-none sm:end-6 lg:bottom-6 lg:h-[min(560px,calc(100dvh-3rem))]"
 	>
 			<!-- header -->
 			<div class="brand-panel relative flex items-center gap-3 overflow-hidden px-4 py-3">
@@ -180,7 +180,7 @@
 	<!-- launcher pill -->
 	<Button
 		size="lg"
-		class="min-h-12 rounded-full px-5 shadow-lift"
+		class="min-h-12 rounded-full px-5 shadow-lift {open ? 'invisible' : ''}"
 		onclick={() => (open = !open)}
 		aria-expanded={open}
 	>
