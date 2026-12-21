@@ -16,7 +16,14 @@ const clinic = {
 		currency: 'EGP'
 	},
 	services: [
-		{ id: 'svc-1', name: 'كشف وتشخيص', nameEn: 'Checkup', description: null, durationMin: 30, price: 400 }
+		{
+			id: 'svc-1',
+			name: 'كشف وتشخيص',
+			nameEn: 'Checkup',
+			description: null,
+			durationMin: 30,
+			price: 400
+		}
 	],
 	staff: [{ id: 'staff-1', name: 'د. سارة النجار', title: 'استشاري' }]
 };
@@ -99,13 +106,15 @@ describe('WebMCP tools', () => {
 		expect(await run(byName('navigate'), { destination: 'https://evil.example' })).toMatchObject({
 			error: 'unknown_destination'
 		});
-		expect(navigate.mock.calls.map((c) => c[0])).toEqual(['/book/noor-clinic', '/login', '/#pricing']);
+		expect(navigate.mock.calls.map((c) => c[0])).toEqual([
+			'/book/noor-clinic',
+			'/login',
+			'/#pricing'
+		]);
 	});
 
 	it('registerWebMcpTools is a no-op without a WebMCP surface', () => {
 		// Node test env: no document.modelContext / navigator.modelContext.
-		expect(
-			registerWebMcpTools({ navigate: () => {} }, new AbortController().signal)
-		).toBe(false);
+		expect(registerWebMcpTools({ navigate: () => {} }, new AbortController().signal)).toBe(false);
 	});
 });

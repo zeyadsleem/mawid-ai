@@ -171,7 +171,11 @@ export function createWebMcpTools(deps: WebMcpDeps): WebMCP.ModelContextTool[] {
 			inputSchema: {
 				type: 'object',
 				properties: {
-					date: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Date, YYYY-MM-DD' },
+					date: {
+						type: 'string',
+						pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+						description: 'Date, YYYY-MM-DD'
+					},
 					serviceId: { type: 'string', description: 'Optional, from list_services' },
 					staffId: { type: 'string', description: 'Optional, from list_services' }
 				},
@@ -225,11 +229,17 @@ export function createWebMcpTools(deps: WebMcpDeps): WebMCP.ModelContextTool[] {
 		{
 			name: 'get_faq',
 			title: 'Get Mawid FAQ',
-			description: 'Frequently asked questions about Mawid, exactly as shown on the landing page (Arabic and English).',
+			description:
+				'Frequently asked questions about Mawid, exactly as shown on the landing page (Arabic and English).',
 			inputSchema: emptyInput,
 			annotations: { readOnlyHint: true },
 			execute: async () => ({
-				faqs: faqs.map((f) => ({ question: f.en.q, answer: f.en.a, questionAr: f.ar.q, answerAr: f.ar.a }))
+				faqs: faqs.map((f) => ({
+					question: f.en.q,
+					answer: f.en.a,
+					questionAr: f.ar.q,
+					answerAr: f.ar.a
+				}))
 			})
 		},
 		{

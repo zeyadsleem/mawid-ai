@@ -35,6 +35,12 @@ Cloudflare's free tier.
 - **Auth & onboarding** — email/password (Better Auth), one-click demo login,
   workspace creation.
 - **Arabic RTL + English LTR**, dark/light themes, fully responsive.
+- **WebMCP tools** (`src/lib/webmcp.ts`) — safe agent-callable tools registered via
+  `document.modelContext.registerTool` (with `navigator.modelContext` fallback and
+  feature detection): `list_services`, `get_pricing`, `check_availability`,
+  `get_faq`, `get_contact_info` (all `readOnlyHint`), plus navigation-only
+  `navigate`, `book_demo`, and `open_demo_login`. No tool submits a booking or
+  signs anyone in; the user always confirms on the page.
 
 ## Architecture
 
