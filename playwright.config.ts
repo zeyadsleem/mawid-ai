@@ -9,7 +9,7 @@ export default defineConfig({
 	testMatch: '**/*.e2e.ts',
 	timeout: 60_000,
 	workers: 1,
-	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+	reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : [['list']],
 	use: {
 		baseURL: 'http://localhost:5173',
 		trace: 'retain-on-failure',
