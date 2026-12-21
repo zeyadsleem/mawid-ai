@@ -48,5 +48,7 @@ export default defineConfig({
 	// Alchemy deploys (adapter-cloudflare stubs it for dev/manual builds).
 	build: process.env.ALCHEMY_DEPLOY
 		? { rolldownOptions: { external: ['cloudflare:workers'] } }
-		: undefined
+		: undefined,
+	// Unit tests via `vp test` (was vitest.config.ts; Vite+ owns test config).
+	test: { include: ['tests/**/*.test.ts'] }
 });

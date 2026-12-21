@@ -13,6 +13,9 @@ export default defineConfig({
 	use: {
 		baseURL: 'http://localhost:5173',
 		trace: 'retain-on-failure',
+		// Deterministic rendering: entrance animations (fade-up) otherwise
+		// race axe's contrast sampling on fast CI runners.
+		reducedMotion: 'reduce',
 		// Local runs may point at a system Chrome instead of downloading
 		// Playwright's bundled Chromium (CI installs the bundled one).
 		launchOptions: process.env.PW_CHROME_PATH
