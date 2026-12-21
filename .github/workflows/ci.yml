@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      # Throwaway values: CI never talks to production. The app falls back
+      # to a local SQLite file (local.db) and seeds the demo clinic.
       BETTER_AUTH_SECRET: ci-only-secret-not-used-in-production-0123456789
       BETTER_AUTH_URL: http://localhost:5173
       DATABASE_URL: file:./local.db
@@ -33,7 +35,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Vite+ format + lint + typecheck (oxfmt/oxlint/tsrs).
       - run: pnpm exec vp check
+      # Svelte-specific diagnostics vp cannot do.
       - run: pnpm run check
       - run: pnpm run test
       - run: pnpm run build
@@ -53,3 +57,18 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 14
+
+      # Desloppify codebase-health scan (mechanical detectors only in CI
+      # profile). Non-blocking: SvelteKit routes/.svelte imports are not
+      # resolved by the TypeScript plugin, so orphaned/test-health findings
+      # include known false positives; the step is for visibility.
+      - name: Setup Python for Desloppify
+        continue-on-error: true
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Desloppify scan (non-blocking)
+        continue-on-error: true
+        run: |
+          python -m pip install "git+https://github.com/peteromallet/desloppify@3a7735d531a96b6a226bfbdc9fd662b14195f857"
+          python -m desloppify --lang typescript scan --profile ci --no-badge
