@@ -5,6 +5,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { getDb } from '#lib/server/db/index.ts';
 import * as s from '#lib/server/db/schema.ts';
 import { audit, getBusinessForUser } from '#lib/server/domain.ts';
+import { safeTags } from '#lib/shared/tags.ts';
 
 async function requireBusiness(locals: App.Locals, platform: App.Platform | undefined) {
 	if (!locals.user) redirect(303, '/login');
@@ -12,15 +13,6 @@ async function requireBusiness(locals: App.Locals, platform: App.Platform | unde
 	const membership = await getBusinessForUser(db, locals.user.id);
 	if (!membership) redirect(303, '/onboarding');
 	return { db, user: locals.user, business: membership.business, role: membership.role };
-}
-
-function safeTags(raw: string): string[] {
-	try {
-		const parsed = JSON.parse(raw) as unknown;
-		return Array.isArray(parsed) ? parsed.filter((t): t is string => typeof t === 'string') : [];
-	} catch {
-		return [];
-	}
 }
 
 function parseTagsInput(raw: string): string[] {

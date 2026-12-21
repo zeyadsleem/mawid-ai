@@ -21,3 +21,7 @@ dist
 test-results
 playwright-report
 playwright/.cache
+
+# Desloppify local state
+.desloppify/
+scorecard.png

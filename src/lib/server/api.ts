@@ -16,6 +16,7 @@ import {
 	upcomingAppointments
 } from './domain';
 import { seedDemo } from './seed';
+import { safeTags } from '#lib/shared/tags.ts';
 
 /**
  * Typed Hono API mounted inside SvelteKit at /api/*.
@@ -290,15 +291,6 @@ export function createApi(platform?: App.Platform | null) {
 }
 
 export type Api = ReturnType<typeof createApi>;
-
-function safeTags(tags: string): string[] {
-	try {
-		const parsed = JSON.parse(tags);
-		return Array.isArray(parsed) ? parsed : [];
-	} catch {
-		return [];
-	}
-}
 
 async function fireWebhooks(db: Db, businessId: string, event: string, payload: unknown) {
 	const hooks = await db
