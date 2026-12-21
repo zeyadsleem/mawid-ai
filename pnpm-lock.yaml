@@ -144,6 +144,9 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(svelte@5.62.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
+      webmcp-types:
+        specifier: ^0.2.1
+        version: 0.2.1
       wrangler:
         specifier: ^4.176.0
         version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
@@ -3268,6 +3271,9 @@ packages:
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
 
+  webmcp-types@0.2.1:
+    resolution: {integrity: sha512-KhOslVjfP4Oy8QvRPrsSppxiBTs3NyLU2qFPR/IWdwtsxol/o5eOj5TZQf+DXLwmz1bTQ7AliRBAVxZS0MrJWg==}
+
   whatwg-url@5.0.0:
     resolution: {integrity: sha512-saE57nupxk6v3HY35+jzBwYa0rKSy0XR8JSxZPwgLr7ys0IBzhGviA1/TUGJLmSVqs8pb9AnvICXEuOHLprYTw==}
 
@@ -5782,6 +5788,8 @@ snapshots:
   webdriver-bidi-protocol@1.0.2: {}
 
   webidl-conversions@3.0.1: {}
+
+  webmcp-types@0.2.1: {}
 
   whatwg-url@5.0.0:
     dependencies:
