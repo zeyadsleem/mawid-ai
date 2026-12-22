@@ -351,28 +351,27 @@
 						{@const mutating = isMutating(appt.id)}
 						{@const source = sourceMeta[appt.source] ?? sourceMeta.public}
 						{@const expanded = expandedId === appt.id}
-						<div class="px-4 py-3.5 even:bg-muted/20 sm:px-5">
-							<div class="flex items-center gap-3 sm:gap-4">
-								<div class="w-16 shrink-0 text-center sm:w-20">
+						<div class="px-4 py-3 even:bg-muted/20 sm:px-5 lg:py-2">
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-4 lg:flex-nowrap lg:gap-x-5">
+								<div class="w-16 shrink-0 text-center sm:w-20 lg:flex lg:w-auto lg:items-baseline lg:gap-1.5 lg:text-start">
 									<p class="text-[15px] font-extrabold leading-tight">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
-									<p class="mt-0.5 text-[11px] text-muted-foreground">{Math.round((+new Date(appt.endsAt) - +new Date(appt.startsAt)) / 60000)} {L('دقيقة', 'min')}</p>
+									<p class="mt-0.5 text-[11px] text-muted-foreground lg:mt-0 lg:whitespace-nowrap">{Math.round((+new Date(appt.endsAt) - +new Date(appt.startsAt)) / 60000)} {L('دقيقة', 'min')}</p>
 								</div>
-								<div class="min-w-0 flex-1">
+								<div class="min-w-0 flex-1 lg:flex lg:items-baseline lg:gap-2">
 									{#if appt.clientId}
-										<a href="/dashboard/clients/{appt.clientId}" class="block truncate text-base font-bold hover:text-primary">{appt.clientName}</a>
+										<a href="/dashboard/clients/{appt.clientId}" class="block truncate text-base font-bold hover:text-primary lg:shrink-0">{appt.clientName}</a>
 									{:else}
-										<p class="truncate text-base font-bold">{appt.clientName}</p>
+										<p class="truncate text-base font-bold lg:shrink-0">{appt.clientName}</p>
 									{/if}
-									<p class="mt-0.5 truncate text-[13px] text-muted-foreground">{appt.serviceName} · {appt.staffName}</p>
+									<p class="mt-0.5 truncate text-[13px] text-muted-foreground lg:mt-0">{appt.serviceName} · {appt.staffName}</p>
 								</div>
-								<div class="flex shrink-0 flex-col items-end gap-1">
+								<div class="flex shrink-0 flex-col items-end gap-1 lg:flex-row lg:items-center lg:gap-4">
 									<StatusBadge status={appt.status} />
 									<p class="font-display text-[15px] font-extrabold">{money(appt.price, currency, i18n.locale)}</p>
 								</div>
-							</div>
 
 							{#if appt.status === 'pending' || appt.status === 'confirmed'}
-								<div class="mt-3 flex items-center gap-2 ps-[4.75rem] sm:ps-24">
+								<div class="flex w-full items-center gap-2 ps-[4.75rem] sm:ps-24 lg:w-auto lg:shrink-0 lg:ps-0">
 									{#if appt.status === 'pending'}
 										<Button size="sm" disabled={mutating} onclick={() => statusMutation.mutate({ id: appt.id, status: 'confirmed' })}>
 											{#if mutating}<LoaderCircle class="animate-spin" />{:else}<Check />{/if}
@@ -389,13 +388,14 @@
 									</Button>
 								</div>
 							{:else}
-								<div class="mt-2 flex ps-[4.75rem] sm:ps-24">
+								<div class="flex w-full ps-[4.75rem] sm:ps-24 lg:w-auto lg:shrink-0 lg:ps-0">
 									<Button size="sm" variant="ghost" aria-expanded={expanded} onclick={() => (expandedId = expanded ? null : appt.id)}>
 										{L('التفاصيل', 'Details')}
 										<ChevronDown class="transition {expanded ? 'rotate-180' : ''}" />
 									</Button>
 								</div>
 							{/if}
+							</div>
 
 							{#if expanded}
 								<div class="mt-3 space-y-3 rounded-2xl bg-muted/50 p-3.5 text-[13px] sm:ms-24">
