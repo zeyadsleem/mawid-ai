@@ -177,12 +177,15 @@
 			</form>
 	</Dialog>
 
-	<!-- launcher pill -->
+	<!-- launcher: small circle on mobile, pill on desktop -->
 	<Button
 		size="lg"
-		class="min-h-12 rounded-full px-5 shadow-lift {open ? 'invisible' : ''}"
+		class="size-12 min-h-12 rounded-full px-0 py-0 shadow-lift sm:size-auto sm:px-5 sm:py-3 {open
+			? 'invisible'
+			: ''}"
 		onclick={() => (open = !open)}
 		aria-expanded={open}
+		aria-label={i18n.t('ai_assistant')}
 	>
 		{#if open}
 			<X class="h-5 w-5" />
@@ -195,6 +198,6 @@
 				></span>
 			</span>
 		{/if}
-		{i18n.t('ai_assistant')}
+		<span class="hidden sm:inline">{i18n.t('ai_assistant')}</span>
 	</Button>
 </div>
