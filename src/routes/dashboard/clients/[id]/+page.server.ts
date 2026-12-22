@@ -1,54 +1,23 @@
-import { error, fail, redirect } from '@sveltejs/kit';
-import { and, desc, eq, ne } from 'drizzle-orm';
+import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
-import { getDb } from '#lib/server/db/index.ts';
-import * as s from '#lib/server/db/schema.ts';
-import { audit, getBusinessForUser } from '#lib/server/domain.ts';
+import { requireBusiness } from '#lib/server/api/context.ts';
+import {
+	clientHistory,
+	getClient,
+	parseTagsInput,
+	updateClientContact,
+	updateClientNotes,
+	updateClientTags
+} from '#lib/server/services/clients.ts';
 import { safeTags } from '#lib/shared/tags.ts';
-
-async function requireBusiness(locals: App.Locals, platform: App.Platform | undefined) {
-	if (!locals.user) redirect(303, '/login');
-	const db = getDb(platform);
-	const membership = await getBusinessForUser(db, locals.user.id);
-	if (!membership) redirect(303, '/onboarding');
-	return { db, user: locals.user, business: membership.business, role: membership.role };
-}
-
-function parseTagsInput(raw: string): string[] {
-	return [
-		...new Set(
-			raw
-				.split(/[,،\n]/)
-				.map((t) => t.trim().slice(0, 30))
-				.filter(Boolean)
-				.slice(0, 10)
-		)
-	];
-}
-
-async function requireClient(db: ReturnType<typeof getDb>, businessId: string, clientId: string) {
-	const [client] = await db
-		.select()
-		.from(s.clients)
-		.where(and(eq(s.clients.id, clientId), eq(s.clients.businessId, businessId)))
-		.limit(1);
-	return client ?? null;
-}
 
 export const load: PageServerLoad = async ({ locals, platform, params }) => {
 	const { db, business, role } = await requireBusiness(locals, platform);
-	const client = await requireClient(db, business.id, params.id);
+	const client = await getClient(db, business.id, params.id);
 	if (!client) error(404, 'العميل غير موجود');
 
-	const rows = await db
-		.select({ appointment: s.appointments, service: s.services, staff: s.staff })
-		.from(s.appointments)
-		.innerJoin(s.services, eq(s.appointments.serviceId, s.services.id))
-		.innerJoin(s.staff, eq(s.appointments.staffId, s.staff.id))
-		.where(and(eq(s.appointments.businessId, business.id), eq(s.appointments.clientId, client.id)))
-		.orderBy(desc(s.appointments.startsAt))
-		.limit(100);
+	const rows = await clientHistory(db, business.id, client.id);
 
 	const appts = rows.map((r) => r.appointment);
 	const completed = appts.filter((a) => a.status === 'completed');
@@ -128,7 +97,7 @@ const contactSchema = z.object({
 export const actions: Actions = {
 	updateNotes: async ({ request, locals, platform, params }) => {
 		const { db, user, business } = await requireBusiness(locals, platform);
-		const client = await requireClient(db, business.id, params.id);
+		const client = await getClient(db, business.id, params.id);
 		if (!client) return fail(404, { success: false, error: 'العميل غير موجود', message: null });
 		const formData = await request.formData();
 		const parsed = notesSchema.safeParse({ notes: String(formData.get('notes') ?? '') });
@@ -139,40 +108,27 @@ export const actions: Actions = {
 				message: null
 			});
 		}
-		await db.update(s.clients).set({ notes: parsed.data.notes }).where(eq(s.clients.id, client.id));
-		await audit(db, business.id, user.id, 'client.notes_updated', 'client', client.id, client.name);
+		await updateClientNotes(db, business.id, user.id, client, parsed.data.notes);
 		return { success: true, error: null, message: 'تم حفظ الملاحظات' };
 	},
 
 	updateTags: async ({ request, locals, platform, params }) => {
 		const { db, user, business } = await requireBusiness(locals, platform);
-		const client = await requireClient(db, business.id, params.id);
+		const client = await getClient(db, business.id, params.id);
 		if (!client) return fail(404, { success: false, error: 'العميل غير موجود', message: null });
 		const formData = await request.formData();
 		const parsed = tagsSchema.safeParse({ tags: String(formData.get('tags') ?? '') });
 		if (!parsed.success) {
 			return fail(400, { success: false, error: 'الوسوم طويلة جدًا', message: null });
 		}
-		const tags = parseTagsInput(parsed.data.tags);
-		await db
-			.update(s.clients)
-			.set({ tags: JSON.stringify(tags) })
-			.where(eq(s.clients.id, client.id));
-		await audit(
-			db,
-			business.id,
-			user.id,
-			'client.tags_updated',
-			'client',
-			client.id,
-			tags.join(', ')
-		);
+		const tags = parseTagsInput(parsed.data.tags, 30);
+		await updateClientTags(db, business.id, user.id, client.id, tags);
 		return { success: true, error: null, message: 'تم حفظ الوسوم' };
 	},
 
 	updateContact: async ({ request, locals, platform, params }) => {
 		const { db, user, business } = await requireBusiness(locals, platform);
-		const client = await requireClient(db, business.id, params.id);
+		const client = await getClient(db, business.id, params.id);
 		if (!client) return fail(404, { success: false, error: 'العميل غير موجود', message: null });
 		const formData = await request.formData();
 		const parsed = contactSchema.safeParse({
@@ -187,29 +143,14 @@ export const actions: Actions = {
 				message: null
 			});
 		}
-		const [duplicate] = await db
-			.select({ id: s.clients.id })
-			.from(s.clients)
-			.where(
-				and(
-					eq(s.clients.businessId, business.id),
-					eq(s.clients.phone, parsed.data.phone),
-					ne(s.clients.id, client.id)
-				)
-			)
-			.limit(1);
-		if (duplicate) {
+		const updated = await updateClientContact(db, business.id, user.id, client.id, parsed.data);
+		if (!updated) {
 			return fail(409, {
 				success: false,
 				error: 'يوجد عميل آخر مسجل بهذا الرقم',
 				message: null
 			});
 		}
-		await db
-			.update(s.clients)
-			.set({ name: parsed.data.name, phone: parsed.data.phone, email: parsed.data.email })
-			.where(eq(s.clients.id, client.id));
-		await audit(db, business.id, user.id, 'client.updated', 'client', client.id, parsed.data.name);
 		return { success: true, error: null, message: 'تم حفظ بيانات التواصل' };
 	}
 };

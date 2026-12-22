@@ -12,9 +12,10 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import X from '@lucide/svelte/icons/x';
-	import Logo from '#lib/components/Logo.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
-	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
+	import Logo from '#lib/features/brand/Logo.svelte';
+	import { DEFAULT_BRAND_COLOR } from '#lib/shared/brand.ts';
+	import ThemeToggle from '#lib/features/brand/ThemeToggle.svelte';
+	import LocaleToggle from '#lib/features/brand/LocaleToggle.svelte';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
 	import { Dialog } from '#lib/components/ui/dialog/index.ts';
 	import { signOut } from '#lib/auth-client.ts';
@@ -54,7 +55,7 @@
 	}
 </script>
 
-<div class="brand-scope mesh-bg flex min-h-dvh" style="--brand-user: {data.businessFull.brandColor || '#0d9488'}">
+<div class="brand-scope mesh-bg flex min-h-dvh" style="--brand-user: {data.businessFull.brandColor || DEFAULT_BRAND_COLOR}">
 	<!-- Sidebar (desktop) -->
 	<aside
 		class="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-5 overflow-y-auto border-e bg-card/70 p-5 backdrop-blur-xl lg:flex"

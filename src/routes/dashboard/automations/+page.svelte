@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '$app/forms';
 	import { createQuery } from '@tanstack/svelte-query';
 	import { toast } from 'svelte-sonner';
+	import { toastEnhance } from '#lib/features/forms/toast-enhance.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Card } from '#lib/components/ui/card/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
@@ -35,27 +35,6 @@
 
 	const timezone = $derived(data.business?.timezone ?? 'Africa/Cairo');
 
-	function toastEnhance(confirmMsg?: string): SubmitFunction {
-		return ({ cancel }) => {
-			if (confirmMsg && !confirm(confirmMsg)) {
-				cancel();
-				return;
-			}
-			return async ({ result, update }) => {
-				if (result.type === 'success') {
-					const d = result.data as { message?: string } | undefined;
-					if (d?.message) toast.success(d.message);
-					await update();
-				} else if (result.type === 'failure') {
-					const d = result.data as { error?: string } | undefined;
-					toast.error(d?.error ?? 'حدث خطأ، حاول مرة أخرى');
-					await update({ reset: false });
-				} else {
-					await update();
-				}
-			};
-		};
-	}
 
 	/* ---------------- Outbox (TanStack Query) ---------------- */
 	type OutboxRow = (typeof data.outbox)[number];

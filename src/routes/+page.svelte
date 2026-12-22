@@ -3,9 +3,9 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Card } from '#lib/components/ui/card/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
-	import Logo from '#lib/components/Logo.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
-	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
+	import Logo from '#lib/features/brand/Logo.svelte';
+	import ThemeToggle from '#lib/features/brand/ThemeToggle.svelte';
+	import LocaleToggle from '#lib/features/brand/LocaleToggle.svelte';
 	import { plans, faqs } from '#lib/shared/site-content.ts';
 
 	import Bot from '@lucide/svelte/icons/bot';

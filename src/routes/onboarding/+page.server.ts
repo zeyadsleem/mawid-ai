@@ -1,8 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { getDb } from '#lib/server/db/index.ts';
-import { getBusinessBySlug, getBusinessForUser } from '#lib/server/domain.ts';
-import * as schema from '#lib/server/db/schema.ts';
+import { getBusinessBySlug, getBusinessForUser } from '#lib/server/services/booking.ts';
+import { createWorkspace } from '#lib/server/services/onboarding.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const onboardingSchema = z.object({
@@ -192,23 +192,14 @@ export const actions: Actions = {
 			});
 		}
 
-		let businessId: string;
 		try {
-			const [business] = await db
-				.insert(schema.businesses)
-				.values({
-					ownerId: locals.user.id,
-					name: input.name,
-					nameEn: input.nameEn,
-					slug: input.slug,
-					type: input.type,
-					phone: input.phone,
-					whatsapp: input.phone,
-					email: locals.user.email,
-					city: input.city
-				})
-				.returning();
-			businessId = business.id;
+			await createWorkspace(
+				db,
+				locals.user,
+				input,
+				SAMPLE_SERVICES[input.type] ?? SAMPLE_SERVICES.other,
+				OWNER_TITLES[input.type] ?? 'صاحب المنشأة'
+			);
 		} catch {
 			return fail(400, {
 				error: 'هذا الرابط مستخدم بالفعل، جرّب رابطًا آخر.',
@@ -219,33 +210,6 @@ export const actions: Actions = {
 				values: raw
 			});
 		}
-
-		await db.insert(schema.members).values({ businessId, userId: locals.user.id, role: 'owner' });
-
-		// Default working hours: Sat–Thu 10:00–22:00, Friday closed.
-		await db.insert(schema.workingHours).values(
-			[0, 1, 2, 3, 4, 5, 6].map((day) => ({
-				businessId,
-				dayOfWeek: day,
-				startMin: 10 * 60,
-				endMin: 22 * 60,
-				isOpen: day !== 5
-			}))
-		);
-
-		await db
-			.insert(schema.services)
-			.values(
-				(SAMPLE_SERVICES[input.type] ?? SAMPLE_SERVICES.other).map((s) => ({ businessId, ...s }))
-			);
-
-		// The owner is bookable staff from day one.
-		await db.insert(schema.staff).values({
-			businessId,
-			name: locals.user.name,
-			title: OWNER_TITLES[input.type] ?? 'صاحب المنشأة',
-			color: '#0d9488'
-		});
 
 		redirect(303, '/dashboard');
 	}

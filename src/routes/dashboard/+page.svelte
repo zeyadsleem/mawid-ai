@@ -4,8 +4,8 @@
 	import { Card } from '#lib/components/ui/card/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
-	import StatusBadge from '#lib/components/StatusBadge.svelte';
-	import BarChart from '#lib/components/BarChart.svelte';
+	import StatusBadge from '#lib/features/appointments/StatusBadge.svelte';
+	import BarChart from '#lib/features/dashboard/BarChart.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { money, fmtDate, fmtTime } from '#lib/shared/format.ts';
 	import { localDateStr } from '#lib/shared/slots.ts';

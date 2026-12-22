@@ -11,7 +11,7 @@
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Select } from '#lib/components/ui/select/index.ts';
 	import { Tabs } from '#lib/components/ui/tabs/index.ts';
-	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import StatusBadge from '#lib/features/appointments/StatusBadge.svelte';
 	import { i18n, type DictKey } from '#lib/i18n.svelte.ts';
 	import { money, fmtDate, fmtTime } from '#lib/shared/format.ts';
 	import { addDays, localDateStr } from '#lib/shared/slots.ts';

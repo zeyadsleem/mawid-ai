@@ -1,8 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { and, asc, eq } from 'drizzle-orm';
 import { getDb } from '#lib/server/db/index.ts';
-import { getBusinessBySlug } from '#lib/server/domain.ts';
-import * as schema from '#lib/server/db/schema.ts';
+import { getBusinessBySlug } from '#lib/server/services/booking.ts';
+import { publicCatalog } from '#lib/server/services/catalog.ts';
 import type { PageServerLoad } from './$types';
 
 /**
@@ -15,19 +14,7 @@ export const load: PageServerLoad = async ({ params, platform }) => {
 	const business = await getBusinessBySlug(db, params.slug);
 	if (!business) error(404, 'لم نجد هذه المنشأة. تأكد من رابط الحجز وحاول مرة أخرى.');
 
-	const [services, staff] = await Promise.all([
-		db
-			.select()
-			.from(schema.services)
-			.where(and(eq(schema.services.businessId, business.id), eq(schema.services.active, true)))
-			.orderBy(asc(schema.services.createdAt)),
-		db
-			.select()
-			.from(schema.staff)
-			.where(and(eq(schema.staff.businessId, business.id), eq(schema.staff.active, true)))
-			.orderBy(asc(schema.staff.createdAt))
-	]);
-
+	const { services, staff } = await publicCatalog(db, business.id);
 	return {
 		business: {
 			id: business.id,

@@ -32,3 +32,20 @@ Conventions in this repo:
   CSS properties (`ps-`/`pe-`, `start-`/`end-`) in wrapper classes.
 - Fonts stay local Fontsource (Cairo headings, Tajawal/Inter body); no
   Google Fonts. Hero second line «ركّز على شغلك» is approved copy.
+
+## Architecture (2026-12-22, enforced by tests/architecture.test.ts in CI)
+
+- `src/lib/domain/` — pure booking rules (statuses, windows, reminders,
+  dashboard math). Knows nobody: no DB/server/Svelte imports.
+- `src/lib/server/services/` — booking, appointments, clients, catalog,
+  inbox, automations, settings, onboarding, ai. Depend on domain + db;
+  every DB query lives here (audit included).
+- `src/lib/server/api/` — Hono app + `requireBusiness` context (single copy).
+  Routes (`src/routes/**/+page.server.ts`) are api layer too: validation +
+  HTTP mapping only, never schema/drizzle.
+- Frontend: `src/lib/components/ui/*` (UI SDK wrappers) -> `src/lib/features/*`
+  (chat, brand, appointments, dashboard, forms) -> route pages.
+- Tokens single source: `src/app.css`; `--brand-user` drives primary/brand/
+  ring/accent/secondary in light+dark (brand-scope). Default fallback color:
+  `DEFAULT_BRAND_COLOR` in `src/lib/shared/brand.ts`.
+- Webhooks are fail-closed (`isSafeWebhookUrl`: https, public hosts only).

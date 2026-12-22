@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from './$types';
 import { getDb } from '#lib/server/db/index.ts';
-import { getBusinessForUser } from '#lib/server/domain.ts';
+import { getBusinessForUser } from '#lib/server/services/booking.ts';
 
 export const load: LayoutServerLoad = async ({ locals, platform }) => {
 	let business = null;

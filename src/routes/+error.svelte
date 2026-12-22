@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import CalendarX from '@lucide/svelte/icons/calendar-x';
 	import { Button } from '#lib/components/ui/button/index.ts';
-	import Logo from '#lib/components/Logo.svelte';
+	import Logo from '#lib/features/brand/Logo.svelte';
 </script>
 
 <div class="mesh-bg flex min-h-screen flex-col items-center justify-center gap-6 px-4 text-center">

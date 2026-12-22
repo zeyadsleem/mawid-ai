@@ -1,7 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { getDb } from '#lib/server/db/index.ts';
-import { dashboardStats, getBusinessForUser, upcomingAppointments } from '#lib/server/domain.ts';
+import {
+	dashboardStats,
+	getBusinessForUser,
+	upcomingAppointments
+} from '#lib/server/services/booking.ts';
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	if (!locals.user) redirect(303, '/login');

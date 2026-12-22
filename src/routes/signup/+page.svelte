@@ -20,9 +20,9 @@
 	import { Card } from '#lib/components/ui/card/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import Logo from '#lib/components/Logo.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
-	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
+	import Logo from '#lib/features/brand/Logo.svelte';
+	import ThemeToggle from '#lib/features/brand/ThemeToggle.svelte';
+	import LocaleToggle from '#lib/features/brand/LocaleToggle.svelte';
 	import { signUp } from '#lib/auth-client.ts';
 	import { cn } from '#lib/utils.ts';
 

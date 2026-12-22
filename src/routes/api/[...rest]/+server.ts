@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { createApi } from '#lib/server/api.ts';
+import { createApi } from '#lib/server/api/app.ts';
 
 const handler: RequestHandler = ({ request, platform }) => createApi(platform).fetch(request);
 

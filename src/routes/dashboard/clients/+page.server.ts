@@ -1,31 +1,14 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { and, desc, eq } from 'drizzle-orm';
+import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
-import { getDb } from '#lib/server/db/index.ts';
-import * as s from '#lib/server/db/schema.ts';
-import { audit, getBusinessForUser } from '#lib/server/domain.ts';
+import { requireBusiness } from '#lib/server/api/context.ts';
+import { clientsWithAppointments, createClient } from '#lib/server/services/clients.ts';
 import { safeTags } from '#lib/shared/tags.ts';
-
-async function requireBusiness(locals: App.Locals, platform: App.Platform | undefined) {
-	if (!locals.user) redirect(303, '/login');
-	const db = getDb(platform);
-	const membership = await getBusinessForUser(db, locals.user.id);
-	if (!membership) redirect(303, '/onboarding');
-	return { db, user: locals.user, business: membership.business, role: membership.role };
-}
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { db, business, role } = await requireBusiness(locals, platform);
 
-	const [clientRows, appts] = await Promise.all([
-		db
-			.select()
-			.from(s.clients)
-			.where(eq(s.clients.businessId, business.id))
-			.orderBy(desc(s.clients.createdAt)),
-		db.select().from(s.appointments).where(eq(s.appointments.businessId, business.id))
-	]);
+	const { clientRows, appts } = await clientsWithAppointments(db, business.id);
 
 	return {
 		business: {
@@ -88,12 +71,8 @@ export const actions: Actions = {
 			});
 		}
 
-		const [existing] = await db
-			.select({ id: s.clients.id })
-			.from(s.clients)
-			.where(and(eq(s.clients.businessId, business.id), eq(s.clients.phone, parsed.data.phone)))
-			.limit(1);
-		if (existing) {
+		const client = await createClient(db, business.id, user.id, parsed.data);
+		if (!client) {
 			return fail(409, {
 				success: false,
 				error: 'يوجد عميل مسجل بهذا الرقم بالفعل',
@@ -101,28 +80,6 @@ export const actions: Actions = {
 				values
 			});
 		}
-
-		const tags = [
-			...new Set(
-				parsed.data.tags
-					.split(/[,،\n]/)
-					.map((t) => t.trim())
-					.filter(Boolean)
-					.slice(0, 10)
-			)
-		];
-		const [client] = await db
-			.insert(s.clients)
-			.values({
-				businessId: business.id,
-				name: parsed.data.name,
-				phone: parsed.data.phone,
-				email: parsed.data.email,
-				tags: JSON.stringify(tags.length ? tags : ['جديد']),
-				notes: parsed.data.notes
-			})
-			.returning();
-		await audit(db, business.id, user.id, 'client.created', 'client', client.id, client.name);
 		return { success: true, error: null, message: `تمت إضافة العميل ${client.name}`, values: null };
 	}
 };

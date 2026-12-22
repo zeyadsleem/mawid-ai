@@ -19,6 +19,7 @@
 	import Ticket from '@lucide/svelte/icons/ticket';
 	import User from '@lucide/svelte/icons/user';
 		import { Button } from '#lib/components/ui/button/index.ts';
+	import { DEFAULT_BRAND_COLOR } from '#lib/shared/brand.ts';
 	import { Card } from '#lib/components/ui/card/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -26,10 +27,10 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { Avatar } from '#lib/components/ui/avatar/index.ts';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
-	import Logo from '#lib/components/Logo.svelte';
-	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
-	import LocaleToggle from '#lib/components/LocaleToggle.svelte';
-	import ChatWidget from '#lib/components/ChatWidget.svelte';
+	import Logo from '#lib/features/brand/Logo.svelte';
+	import ThemeToggle from '#lib/features/brand/ThemeToggle.svelte';
+	import LocaleToggle from '#lib/features/brand/LocaleToggle.svelte';
+	import ChatWidget from '#lib/features/chat/ChatWidget.svelte';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { cn, initials } from '#lib/utils.ts';
 	import { fmtDate, fmtTime, money } from '#lib/shared/format.ts';
@@ -37,7 +38,7 @@
 
 	let { data }: PageProps = $props();
 	const business = $derived(data.business);
-	const brand = $derived(business.brandColor || '#0d9488');
+	const brand = $derived(business.brandColor || DEFAULT_BRAND_COLOR);
 
 	const typeLabels: Record<string, string> = {
 		clinic: 'عيادة طبية',

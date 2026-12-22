@@ -1,42 +1,24 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
-import { getDb } from '#lib/server/db/index.ts';
-import * as s from '#lib/server/db/schema.ts';
-import { audit, getBusinessForUser } from '#lib/server/domain.ts';
+import { requireBusiness } from '#lib/server/api/context.ts';
+import {
+	automationsData,
+	createRule,
+	createWebhook,
+	deleteRule,
+	deleteWebhook,
+	isSafeWebhookUrl,
+	toggleRule,
+	toggleWebhook
+} from '#lib/server/services/automations.ts';
 import type { Actions, PageServerLoad } from './$types';
-
-async function requireBusiness(locals: App.Locals, platform: App.Platform | undefined) {
-	if (!locals.user) redirect(303, '/login');
-	const db = getDb(platform);
-	const membership = await getBusinessForUser(db, locals.user.id);
-	if (!membership) redirect(303, '/onboarding');
-	return { db, business: membership.business, role: membership.role, user: locals.user };
-}
 
 const ok = (message: string) => ({ success: true, error: null as string | null, message });
 const bad = (error: string) => fail(400, { success: false, error, message: null as string | null });
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { db, business } = await requireBusiness(locals, platform);
-	const [ruleRows, webhookRows, outboxRows] = await Promise.all([
-		db
-			.select()
-			.from(s.reminderRules)
-			.where(eq(s.reminderRules.businessId, business.id))
-			.orderBy(asc(s.reminderRules.createdAt)),
-		db
-			.select()
-			.from(s.webhooks)
-			.where(eq(s.webhooks.businessId, business.id))
-			.orderBy(asc(s.webhooks.createdAt)),
-		db
-			.select()
-			.from(s.outbox)
-			.where(eq(s.outbox.businessId, business.id))
-			.orderBy(desc(s.outbox.createdAt))
-			.limit(50)
-	]);
+	const { ruleRows, webhookRows, outboxRows } = await automationsData(db, business.id);
 	return {
 		rules: ruleRows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
 		webhooks: webhookRows.map((r) => ({
@@ -78,45 +60,23 @@ export const actions: Actions = {
 		const { db, business, user } = await requireBusiness(locals, platform);
 		const parsed = ruleSchema.safeParse(Object.fromEntries((await request.formData()).entries()));
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
-		const [row] = await db
-			.insert(s.reminderRules)
-			.values({ businessId: business.id, ...parsed.data })
-			.returning();
-		await audit(db, business.id, user.email, 'rule.created', 'reminder_rule', row.id, row.name);
+		await createRule(db, business.id, user.email, parsed.data);
 		return ok('تمت إضافة قاعدة التذكير');
 	},
 
 	toggleRule: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
 		const id = String((await request.formData()).get('id') ?? '');
-		const [row] = await db
-			.select()
-			.from(s.reminderRules)
-			.where(and(eq(s.reminderRules.id, id), eq(s.reminderRules.businessId, business.id)))
-			.limit(1);
+		const row = await toggleRule(db, business.id, user.email, id);
 		if (!row) return bad('القاعدة غير موجودة');
-		await db.update(s.reminderRules).set({ active: !row.active }).where(eq(s.reminderRules.id, id));
-		await audit(
-			db,
-			business.id,
-			user.email,
-			row.active ? 'rule.deactivated' : 'rule.activated',
-			'reminder_rule',
-			id,
-			row.name
-		);
 		return ok(row.active ? 'تم إيقاف القاعدة' : 'تم تفعيل القاعدة');
 	},
 
 	deleteRule: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
 		const id = String((await request.formData()).get('id') ?? '');
-		const deleted = await db
-			.delete(s.reminderRules)
-			.where(and(eq(s.reminderRules.id, id), eq(s.reminderRules.businessId, business.id)))
-			.returning();
-		if (!deleted.length) return bad('القاعدة غير موجودة');
-		await audit(db, business.id, user.email, 'rule.deleted', 'reminder_rule', id, deleted[0].name);
+		const deleted = await deleteRule(db, business.id, user.email, id);
+		if (!deleted) return bad('القاعدة غير موجودة');
 		return ok('تم حذف القاعدة');
 	},
 
@@ -126,45 +86,25 @@ export const actions: Actions = {
 			Object.fromEntries((await request.formData()).entries())
 		);
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
-		const [row] = await db
-			.insert(s.webhooks)
-			.values({ businessId: business.id, url: parsed.data.url, events: parsed.data.events })
-			.returning();
-		await audit(db, business.id, user.email, 'webhook.created', 'webhook', row.id, row.url);
+		if (!isSafeWebhookUrl(parsed.data.url))
+			return bad('رابط الـ Webhook يجب أن يكون https عامًا وآمنًا');
+		await createWebhook(db, business.id, user.email, parsed.data.url, parsed.data.events);
 		return ok('تمت إضافة الـ Webhook');
 	},
 
 	toggleWebhook: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
 		const id = String((await request.formData()).get('id') ?? '');
-		const [row] = await db
-			.select()
-			.from(s.webhooks)
-			.where(and(eq(s.webhooks.id, id), eq(s.webhooks.businessId, business.id)))
-			.limit(1);
+		const row = await toggleWebhook(db, business.id, user.email, id);
 		if (!row) return bad('الـ Webhook غير موجود');
-		await db.update(s.webhooks).set({ active: !row.active }).where(eq(s.webhooks.id, id));
-		await audit(
-			db,
-			business.id,
-			user.email,
-			row.active ? 'webhook.deactivated' : 'webhook.activated',
-			'webhook',
-			id,
-			row.url
-		);
 		return ok(row.active ? 'تم إيقاف الـ Webhook' : 'تم تفعيل الـ Webhook');
 	},
 
 	deleteWebhook: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
 		const id = String((await request.formData()).get('id') ?? '');
-		const deleted = await db
-			.delete(s.webhooks)
-			.where(and(eq(s.webhooks.id, id), eq(s.webhooks.businessId, business.id)))
-			.returning();
-		if (!deleted.length) return bad('الـ Webhook غير موجود');
-		await audit(db, business.id, user.email, 'webhook.deleted', 'webhook', id, deleted[0].url);
+		const deleted = await deleteWebhook(db, business.id, user.email, id);
+		if (!deleted) return bad('الـ Webhook غير موجود');
 		return ok('تم حذف الـ Webhook');
 	}
 };
