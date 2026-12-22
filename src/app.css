@@ -134,6 +134,32 @@
 	--shadow-lift: 0 2px 4px oklch(0 0 0 / 0.35), 0 20px 44px -16px oklch(0 0 0 / 0.6);
 }
 
+/* Business identity color: one --brand-user drives every token below, so
+   changing لون الهوية in settings recolors buttons, badges, charts, chat
+   and panels everywhere the scope is applied (dashboard + booking page). */
+.brand-scope {
+	--primary: var(--brand-user, oklch(0.46 0.1 178));
+	--primary-foreground: oklch(0.99 0.01 120);
+	--brand: var(--brand-user, oklch(0.48 0.11 178));
+	--brand-2: color-mix(in oklab, var(--brand-user, oklch(0.48 0.11 178)) 62%, black);
+	--ring: var(--brand-user, oklch(0.55 0.11 178));
+	--accent: color-mix(in oklab, var(--brand-user, oklch(0.48 0.11 178)) 14%, var(--card));
+	--accent-foreground: color-mix(in oklab, var(--brand-user, oklch(0.48 0.11 178)) 72%, black);
+	--secondary: color-mix(in oklab, var(--brand-user, oklch(0.48 0.11 178)) 10%, var(--card));
+	--secondary-foreground: color-mix(in oklab, var(--brand-user, oklch(0.48 0.11 178)) 68%, black);
+}
+.dark .brand-scope {
+	--primary: color-mix(in oklab, var(--brand-user, oklch(0.66 0.12 172)) 72%, white);
+	--primary-foreground: oklch(0.16 0.03 200);
+	--brand: color-mix(in oklab, var(--brand-user, oklch(0.68 0.13 172)) 78%, white);
+	--brand-2: color-mix(in oklab, var(--brand-user, oklch(0.68 0.13 172)) 55%, black);
+	--ring: color-mix(in oklab, var(--brand-user, oklch(0.66 0.12 172)) 72%, white);
+	--accent: color-mix(in oklab, var(--brand-user, oklch(0.68 0.13 172)) 26%, var(--card));
+	--accent-foreground: color-mix(in oklab, var(--brand-user, oklch(0.68 0.13 172)) 55%, white);
+	--secondary: color-mix(in oklab, var(--brand-user, oklch(0.68 0.13 172)) 18%, var(--card));
+	--secondary-foreground: color-mix(in oklab, var(--brand-user, oklch(0.68 0.13 172)) 45%, white);
+}
+
 @layer base {
 	* {
 		border-color: var(--color-border);
@@ -168,7 +194,7 @@
 		line-height: 1.42 !important;
 	}
 	::selection {
-		background: oklch(0.72 0.12 172 / 0.35);
+		background: color-mix(in oklab, var(--brand) 35%, transparent);
 	}
 	:focus-visible {
 		outline: 2px solid var(--color-ring);
@@ -237,7 +263,7 @@
 
 @utility pattern-bg {
 	background-image:
-		radial-gradient(oklch(0.55 0.1 178 / 0.14) 1.2px, transparent 1.3px),
+		radial-gradient(color-mix(in oklab, var(--brand) 16%, transparent) 1.2px, transparent 1.3px),
 		radial-gradient(oklch(0.76 0.14 78 / 0.12) 1.2px, transparent 1.3px);
 	background-size:
 		34px 34px,
@@ -249,17 +275,33 @@
 
 @utility mesh-bg {
 	background:
-		radial-gradient(62rem 32rem at 88% -12%, oklch(0.68 0.13 172 / 0.26), transparent 62%),
+		radial-gradient(
+			62rem 32rem at 88% -12%,
+			color-mix(in oklab, var(--brand) 26%, transparent),
+			transparent 62%
+		),
 		radial-gradient(46rem 26rem at 2% -4%, oklch(0.8 0.13 82 / 0.22), transparent 58%),
-		radial-gradient(42rem 26rem at 55% 112%, oklch(0.55 0.1 200 / 0.16), transparent 62%),
+		radial-gradient(
+			42rem 26rem at 55% 112%,
+			color-mix(in oklab, var(--brand-2) 18%, transparent),
+			transparent 62%
+		),
 		var(--background);
 }
 
 @utility brand-panel {
 	background:
 		radial-gradient(36rem 20rem at 110% -20%, oklch(0.78 0.13 82 / 0.35), transparent 60%),
-		radial-gradient(30rem 22rem at -10% 115%, oklch(0.62 0.13 165 / 0.5), transparent 62%),
-		linear-gradient(150deg, oklch(0.42 0.1 180), oklch(0.3 0.085 198));
+		radial-gradient(
+			30rem 22rem at -10% 115%,
+			color-mix(in oklab, var(--brand) 55%, transparent),
+			transparent 62%
+		),
+		linear-gradient(
+			150deg,
+			color-mix(in oklab, var(--brand) 82%, black),
+			color-mix(in oklab, var(--brand-2) 78%, black)
+		);
 	color: oklch(0.98 0.01 140);
 }
 

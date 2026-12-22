@@ -12,7 +12,7 @@
 		outline: 'border text-muted-foreground',
 		gold: 'bg-gold/20 text-amber-700 dark:text-amber-300',
 		danger: 'bg-destructive/10 text-destructive',
-		success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+		success: 'bg-primary/10 text-primary'
 	};
 </script>
 

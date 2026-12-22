@@ -54,7 +54,7 @@
 	}
 </script>
 
-<div class="mesh-bg flex min-h-dvh">
+<div class="brand-scope mesh-bg flex min-h-dvh" style="--brand-user: {data.businessFull.brandColor || '#0d9488'}">
 	<!-- Sidebar (desktop) -->
 	<aside
 		class="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-5 overflow-y-auto border-e bg-card/70 p-5 backdrop-blur-xl lg:flex"
@@ -111,7 +111,7 @@
 
 		<!-- User footer -->
 		<div class="flex items-center gap-3 rounded-3xl border bg-card p-3 shadow-soft">
-			<Avatar name={data.user?.name ?? 'M'} class="h-11 w-11 text-sm ring-2 ring-primary/15" />
+			<Avatar name={data.user?.name ?? 'M'} color={data.businessFull.brandColor} class="h-11 w-11 text-sm ring-2 ring-primary/15" />
 			<div class="min-w-0 flex-1 leading-tight">
 				<p class="truncate text-sm font-bold">{data.user?.name}</p>
 				<p class="truncate text-xs text-muted-foreground" dir="ltr">{data.user?.email}</p>
@@ -166,7 +166,7 @@
 		class="glass fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-50 rounded-3xl p-3 shadow-lift outline-none lg:hidden"
 	>
 			<div class="mb-2 flex items-center gap-3 px-2 pt-1">
-				<Avatar name={data.user?.name ?? 'M'} class="h-10 w-10 text-sm ring-2 ring-primary/15" />
+				<Avatar name={data.user?.name ?? 'M'} color={data.businessFull.brandColor} class="h-10 w-10 text-sm ring-2 ring-primary/15" />
 				<div class="min-w-0 flex-1 leading-tight">
 					<p class="truncate text-sm font-bold">{data.user?.name}</p>
 					<p class="truncate text-xs text-muted-foreground">{data.businessFull.name}</p>

@@ -273,7 +273,7 @@
 	<div class="mb-4 flex items-start gap-3">
 		<span
 			class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-soft"
-			style="background: {done ? '#059669' : brand}"
+			style="background: var(--brand)"
 		>
 			{#if done}<Check class="h-[18px] w-[18px]" />{:else}{n}{/if}
 		</span>
@@ -284,7 +284,7 @@
 	</div>
 {/snippet}
 
-<div class="mesh-bg min-h-dvh">
+<div class="brand-scope mesh-bg min-h-dvh" style="--brand-user: {brand}">
 	<!-- top bar -->
 	<header
 		class="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5"
@@ -300,7 +300,6 @@
 		<!-- business hero: compact on mobile so services stay near the fold -->
 		<section
 			class="brand-panel animate-fade-up relative overflow-hidden rounded-[1.75rem] p-5 shadow-lift sm:rounded-[2rem] sm:p-8"
-			style="background: linear-gradient(135deg, {brand}, color-mix(in oklab, {brand} 50%, #0b2e2a))"
 		>
 			<div class="pattern-bg pointer-events-none absolute inset-0 opacity-40"></div>
 			<div
@@ -369,7 +368,7 @@
 				<Card class="overflow-hidden rounded-3xl text-center shadow-lift">
 					<div class="p-6 sm:p-10">
 						<span
-							class="mx-auto flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 sm:h-20 sm:w-20"
+							class="mx-auto flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-primary/15 text-primary sm:h-20 sm:w-20"
 						>
 							<CircleCheck class="h-10 w-10 sm:h-11 sm:w-11" />
 						</span>
@@ -381,7 +380,7 @@
 
 						<div
 							class="mx-auto mt-7 max-w-sm rounded-3xl border-2 border-dashed bg-muted/40 p-5"
-							style="border-color: {brand}"
+							style="border-color: var(--brand)"
 						>
 							<p
 								class="flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground"
@@ -455,7 +454,7 @@
 									target="_blank"
 									rel="noopener noreferrer"
 									size="lg"
-									class="min-h-12 w-full bg-emerald-600 text-white hover:bg-emerald-500 sm:w-auto"
+									class="min-h-12 w-full bg-primary text-primary-foreground hover:brightness-110 sm:w-auto"
 								>
 									<MessageCircle class="h-5 w-5" />
 									تأكيد عبر واتساب
@@ -480,7 +479,7 @@
 							aria-hidden="true"
 							class={cn(
 								'mx-1 mt-[1.125rem] h-0.5 min-w-3 flex-1 rounded-full sm:mx-2',
-								stepsDone[i - 1] ? 'bg-emerald-500' : 'bg-border'
+								stepsDone[i - 1] ? 'bg-primary' : 'bg-border'
 							)}
 						></li>
 					{/if}
@@ -489,12 +488,12 @@
 							class={cn(
 								'flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition',
 								done
-									? 'bg-emerald-500 text-white'
+									? 'bg-primary text-primary-foreground'
 									: current
 										? 'text-white shadow-lift ring-4 ring-primary/15'
 										: 'border-2 border-border bg-card text-muted-foreground'
 							)}
-							style={current ? `background: ${brand}` : ''}
+							style={current ? `background: var(--brand)` : ''}
 							aria-current={current ? 'step' : undefined}
 						>
 							{#if done}<Check class="h-[18px] w-[18px]" />{:else}{i + 1}{/if}
@@ -671,7 +670,7 @@
 												? 'text-white shadow-lift'
 												: 'border-border bg-card hover:border-primary/40'
 										)}
-										style={active ? `background: ${brand}; border-color: ${brand}` : ''}
+										style={active ? `background: var(--brand); border-color: var(--brand)` : ''}
 									>
 										<span
 											class={cn(
@@ -761,7 +760,7 @@
 															? 'border-border bg-card hover:border-primary/50 sm:hover:-translate-y-0.5 sm:hover:shadow-soft'
 															: 'cursor-not-allowed border-transparent bg-muted/60 text-muted-foreground/50 line-through'
 												)}
-												style={active ? `background: ${brand}; border-color: ${brand}` : ''}
+												style={active ? `background: var(--brand); border-color: var(--brand)` : ''}
 											>
 												{#if active}<Check class="h-4 w-4 shrink-0" />{/if}
 												{slot.label}
@@ -876,7 +875,7 @@
 									type="submit"
 									size="lg"
 									class="min-h-12 w-full text-base shadow-lift"
-									style="background: {brand}"
+									style="background: var(--brand)"
 									disabled={booking.isPending}
 								>
 									{#if booking.isPending}
@@ -903,7 +902,6 @@
 					<Card class="glass overflow-hidden rounded-3xl shadow-lift">
 						<div
 							class="brand-panel relative overflow-hidden p-5"
-							style="background: linear-gradient(135deg, {brand}, color-mix(in oklab, {brand} 50%, #0b2e2a))"
 						>
 							<div class="pattern-bg pointer-events-none absolute inset-0 opacity-40"></div>
 							<p class="relative flex items-center gap-2 font-display font-bold">
@@ -917,7 +915,7 @@
 									class={cn(
 										'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
 										selectedService
-											? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+											? 'bg-primary/15 text-primary'
 											: 'bg-muted text-muted-foreground'
 									)}
 								>
@@ -940,7 +938,7 @@
 									class={cn(
 										'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
 										selectedStaff
-											? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+											? 'bg-primary/15 text-primary'
 											: 'bg-muted text-muted-foreground'
 									)}
 								>
@@ -961,7 +959,7 @@
 									class={cn(
 										'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
 										selectedSlot
-											? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+											? 'bg-primary/15 text-primary'
 											: 'bg-muted text-muted-foreground'
 									)}
 								>
@@ -987,7 +985,7 @@
 									<span class="flex items-center gap-1.5 text-muted-foreground">
 										<Banknote class="h-[18px] w-[18px]" /> الإجمالي
 									</span>
-									<span class="font-display text-xl font-bold" style="color: {brand}">
+									<span class="font-display text-xl font-bold" style="color: var(--brand)">
 										{selectedService
 											? money(selectedService.price, business.currency, i18n.locale)
 											: '—'}
@@ -1029,7 +1027,7 @@
 							{#if selectedSlot}· {fmtDate(`${date}T12:00:00Z`, i18n.locale, 'UTC')} · {selectedSlot.label}{:else if selectedStaff}· اختر اليوم والوقت{:else if selectedService}· اختر الموظف{/if}
 						</p>
 						{#if selectedService}
-							<p class="mt-0.5 font-display text-sm font-bold" style="color: {brand}">
+							<p class="mt-0.5 font-display text-sm font-bold" style="color: var(--brand)">
 								{money(selectedService.price, business.currency, i18n.locale)}
 							</p>
 						{/if}
@@ -1038,7 +1036,7 @@
 						type="button"
 						size="lg"
 						class="min-h-12 shrink-0 rounded-2xl px-5 text-base shadow-lift"
-						style="background: {brand}"
+						style="background: var(--brand)"
 						disabled={booking.isPending}
 						onclick={submitBooking}
 					>

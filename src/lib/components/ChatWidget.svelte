@@ -87,7 +87,7 @@
 						<Bot class="h-5 w-5" />
 					</span>
 					<span
-						class="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-emerald-950/50"
+						class="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full bg-gold ring-2 ring-black/30"
 						aria-hidden="true"
 					></span>
 				</span>
@@ -190,7 +190,7 @@
 			<span class="relative shrink-0">
 				<Bot class="h-5 w-5" />
 				<span
-					class="absolute -top-1 -end-1 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-primary"
+					class="absolute -top-1 -end-1 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-primary"
 					aria-hidden="true"
 				></span>
 			</span>

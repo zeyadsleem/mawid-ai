@@ -9,7 +9,6 @@
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import { Avatar } from '#lib/components/ui/avatar/index.ts';
 	import { Select } from '#lib/components/ui/select/index.ts';
 	import { Tabs } from '#lib/components/ui/tabs/index.ts';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
@@ -31,6 +30,7 @@
 	import Bot from '@lucide/svelte/icons/bot';
 	import Globe from '@lucide/svelte/icons/globe';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -203,6 +203,7 @@
 	});
 
 	/* ---------- Reschedule inline form ---------- */
+	let expandedId = $state<string | null>(null);
 	let reschedulingId = $state<string | null>(null);
 	let reschedulePending = $state(false);
 
@@ -346,108 +347,97 @@
 					<span class="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{group.rows.length}</span>
 				</h2>
 				<Card class="divide-y divide-border overflow-hidden">
-					<div class="hidden bg-muted/60 px-5 py-2.5 text-[13px] font-bold text-muted-foreground lg:grid lg:grid-cols-[6rem_minmax(0,1fr)_11rem_7rem] lg:items-center lg:gap-4" aria-hidden="true">
-						<span>{L('الوقت', 'Time')}</span><span>{L('العميل والخدمة', 'Client & service')}</span><span>{L('الحالة والمصدر', 'Status & source')}</span><span class="text-end">{L('السعر', 'Price')}</span>
-					</div>
 					{#each group.rows as appt (appt.id)}
 						{@const mutating = isMutating(appt.id)}
 						{@const source = sourceMeta[appt.source] ?? sourceMeta.public}
-						<div class="p-4 even:bg-muted/25 sm:p-5">
-							<div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 lg:grid lg:grid-cols-[6rem_minmax(0,1fr)_11rem_7rem] lg:gap-4">
-								<div class="w-[4.5rem] shrink-0 rounded-2xl bg-muted/70 px-1 py-2.5 text-center lg:w-full">
-									<p class="text-base font-extrabold leading-tight">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
-									<p class="mt-0.5 inline-flex items-center gap-0.5 text-[11px] text-muted-foreground">
-										<Clock class="size-4" strokeWidth={2.1} />
-										{Math.round((+new Date(appt.endsAt) - +new Date(appt.startsAt)) / 60000)}
-										{L('دقيقة', 'min')}
-									</p>
+						{@const expanded = expandedId === appt.id}
+						<div class="px-4 py-3.5 even:bg-muted/20 sm:px-5">
+							<div class="flex items-center gap-3 sm:gap-4">
+								<div class="w-16 shrink-0 text-center sm:w-20">
+									<p class="text-[15px] font-extrabold leading-tight">{fmtTime(appt.startsAt, i18n.locale, tz)}</p>
+									<p class="mt-0.5 text-[11px] text-muted-foreground">{Math.round((+new Date(appt.endsAt) - +new Date(appt.startsAt)) / 60000)} {L('دقيقة', 'min')}</p>
 								</div>
-								<Avatar name={appt.clientName} color={appt.staffColor} class="h-11 w-11 text-sm ring-2 ring-primary/10 lg:hidden" />
-								<div class="min-w-36 flex-1">
+								<div class="min-w-0 flex-1">
 									{#if appt.clientId}
-										<a href="/dashboard/clients/{appt.clientId}" class="text-[17px] font-bold hover:text-primary">{appt.clientName}</a>
+										<a href="/dashboard/clients/{appt.clientId}" class="block truncate text-base font-bold hover:text-primary">{appt.clientName}</a>
 									{:else}
-										<span class="text-[17px] font-bold">{appt.clientName}</span>
+										<p class="truncate text-base font-bold">{appt.clientName}</p>
 									{/if}
-									<p class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-6 text-foreground/75">
-										<span>{appt.serviceName}</span>
-										<span class="inline-flex items-center gap-1">
-											<Avatar name={appt.staffName} color={appt.staffColor} class="h-5 w-5 text-[9px]" />
-											{appt.staffName}
-										</span>
-										<a href="tel:{appt.clientPhone}" class="inline-flex min-h-7 items-center gap-1 font-semibold hover:text-primary" dir="ltr">
-											<Phone class="size-4" strokeWidth={2.1} />{appt.clientPhone}
-										</a>
-									</p>
-									{#if appt.notes}
-										<p class="mt-1 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-											<NotebookPen class="size-4 shrink-0 text-primary/70" strokeWidth={2.1} />
-											<span class="truncate">{appt.notes}</span>
-										</p>
-									{/if}
+									<p class="mt-0.5 truncate text-[13px] text-muted-foreground">{appt.serviceName} · {appt.staffName}</p>
 								</div>
-								<div class="ms-auto flex flex-col items-end gap-1.5 sm:ms-0">
+								<div class="flex shrink-0 flex-col items-end gap-1">
 									<StatusBadge status={appt.status} />
-									<span class="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-										<source.icon class="size-4" strokeWidth={2.1} />{source.label} · <span dir="ltr">{appt.referenceCode}</span>
-									</span>
+									<p class="font-display text-[15px] font-extrabold">{money(appt.price, currency, i18n.locale)}</p>
 								</div>
-								<p class="font-display w-full border-t border-dashed pt-2 text-end text-lg font-extrabold sm:w-24 sm:border-0 sm:pt-0 lg:w-full">{money(appt.price, currency, i18n.locale)}</p>
 							</div>
 
 							{#if appt.status === 'pending' || appt.status === 'confirmed'}
-								<div class="mt-3 flex flex-wrap gap-2 sm:ps-[5.25rem] [&>*]:grow sm:[&>*]:grow-0">
+								<div class="mt-3 flex items-center gap-2 ps-[4.75rem] sm:ps-24">
 									{#if appt.status === 'pending'}
-										<Button
-											size="sm"
-											disabled={mutating}
-											onclick={() => statusMutation.mutate({ id: appt.id, status: 'confirmed' })}
-										>
+										<Button size="sm" disabled={mutating} onclick={() => statusMutation.mutate({ id: appt.id, status: 'confirmed' })}>
 											{#if mutating}<LoaderCircle class="animate-spin" />{:else}<Check />{/if}
 											{L('تأكيد', 'Confirm')}
 										</Button>
+									{:else}
+										<Button size="sm" variant="secondary" disabled={mutating} onclick={() => statusMutation.mutate({ id: appt.id, status: 'completed' })}>
+											<CircleCheck /> {L('إكمال', 'Complete')}
+										</Button>
 									{/if}
-									<Button
-										size="sm"
-										variant="secondary"
-										disabled={mutating}
-										onclick={() => statusMutation.mutate({ id: appt.id, status: 'completed' })}
-									>
-										<CircleCheck /> {L('إكمال', 'Complete')}
-									</Button>
-									<Button
-										size="sm"
-										variant="outline"
-										disabled={mutating}
-										onclick={() => (reschedulingId = reschedulingId === appt.id ? null : appt.id)}
-									>
-										<CalendarClock /> {L('إعادة جدولة', 'Reschedule')}
-									</Button>
-									<Button
-										size="sm"
-										variant="ghost"
-										disabled={mutating}
-										onclick={() => statusMutation.mutate({ id: appt.id, status: 'no_show' })}
-									>
-										<UserX /> {i18n.t('status_no_show')}
-									</Button>
-									<Button
-										size="sm"
-										variant="ghost"
-										class="text-destructive hover:bg-destructive/10"
-										disabled={mutating}
-										onclick={() => statusMutation.mutate({ id: appt.id, status: 'cancelled' })}
-									>
-										<X /> {L('إلغاء الموعد', 'Cancel')}
+									<Button size="sm" variant="ghost" aria-expanded={expanded} onclick={() => (expandedId = expanded ? null : appt.id)}>
+										{L('التفاصيل', 'Details')}
+										<ChevronDown class="transition {expanded ? 'rotate-180' : ''}" />
 									</Button>
 								</div>
+							{:else}
+								<div class="mt-2 flex ps-[4.75rem] sm:ps-24">
+									<Button size="sm" variant="ghost" aria-expanded={expanded} onclick={() => (expandedId = expanded ? null : appt.id)}>
+										{L('التفاصيل', 'Details')}
+										<ChevronDown class="transition {expanded ? 'rotate-180' : ''}" />
+									</Button>
+								</div>
+							{/if}
+
+							{#if expanded}
+								<div class="mt-3 space-y-3 rounded-2xl bg-muted/50 p-3.5 text-[13px] sm:ms-24">
+									<div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-muted-foreground">
+										<a href="tel:{appt.clientPhone}" class="inline-flex min-h-7 items-center gap-1.5 font-semibold text-foreground hover:text-primary" dir="ltr">
+											<Phone class="size-4" strokeWidth={2.1} />{appt.clientPhone}
+										</a>
+										<span class="inline-flex items-center gap-1.5"><source.icon class="size-4" strokeWidth={2.1} />{source.label}</span>
+										<span dir="ltr">{appt.referenceCode}</span>
+									</div>
+									{#if appt.notes}
+										<p class="flex items-center gap-1.5 text-muted-foreground">
+											<NotebookPen class="size-4 shrink-0 text-primary/70" strokeWidth={2.1} />{appt.notes}
+										</p>
+									{/if}
+									{#if appt.status === 'pending' || appt.status === 'confirmed'}
+										<div class="flex flex-wrap gap-2 border-t border-border pt-3">
+											{#if appt.status === 'pending'}
+												<Button size="sm" variant="secondary" disabled={mutating} onclick={() => statusMutation.mutate({ id: appt.id, status: 'completed' })}>
+													<CircleCheck /> {L('إكمال', 'Complete')}
+												</Button>
+											{/if}
+											<Button size="sm" variant="outline" disabled={mutating} onclick={() => (reschedulingId = reschedulingId === appt.id ? null : appt.id)}>
+												<CalendarClock /> {L('إعادة جدولة', 'Reschedule')}
+											</Button>
+											<Button size="sm" variant="ghost" disabled={mutating} onclick={() => statusMutation.mutate({ id: appt.id, status: 'no_show' })}>
+												<UserX /> {i18n.t('status_no_show')}
+											</Button>
+											<Button size="sm" variant="ghost" class="text-destructive hover:bg-destructive/10" disabled={mutating} onclick={() => statusMutation.mutate({ id: appt.id, status: 'cancelled' })}>
+												<X /> {L('إلغاء الموعد', 'Cancel')}
+											</Button>
+										</div>
+									{/if}
+								</div>
+							{/if}
 
 								{#if reschedulingId === appt.id}
 									<form
 										method="POST"
 										action="?/reschedule"
 										use:enhance={rescheduleEnhance}
-										class="mt-3 flex flex-wrap items-end gap-3 rounded-3xl bg-muted/60 p-4 sm:ms-[5.25rem]"
+										class="mt-3 flex flex-wrap items-end gap-3 rounded-3xl bg-muted/60 p-4 sm:ms-24"
 									>
 										<input type="hidden" name="id" value={appt.id} />
 										<div class="min-w-36 flex-1 space-y-1.5 sm:flex-none">
@@ -482,7 +472,6 @@
 										{/if}
 									</form>
 								{/if}
-							{/if}
 						</div>
 					{/each}
 				</Card>

@@ -354,7 +354,7 @@
 									type="color"
 									class="h-11 w-16 shrink-0 cursor-pointer rounded-xl border border-input bg-card p-1"
 									value={field.state.value}
-									oninput={(e) => field.handleChange(e.currentTarget.value)}
+									oninput={(e) => { field.handleChange(e.currentTarget.value); document.querySelector<HTMLElement>('.brand-scope')?.style.setProperty('--brand-user', e.currentTarget.value); }}
 									onblur={field.handleBlur}
 								/>
 								<span class="text-sm text-muted-foreground" dir="ltr">{field.state.value}</span>

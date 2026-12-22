@@ -120,7 +120,7 @@
 			}).format(new Date(`${busiest.date}T12:00:00Z`));
 			list.push({
 				icon: TrendingUp,
-				tone: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
+				tone: 'bg-primary/10 text-primary',
 				text: L(
 					`أكثر أيام الأسبوع ازدحامًا كان ${dayName} بـ ${busiest.bookings} حجز — فكّر في زيادة الطاقة الاستيعابية في هذا اليوم.`,
 					`Your busiest day was ${dayName} with ${busiest.bookings} bookings — consider adding capacity that day.`
@@ -140,7 +140,7 @@
 		} else if (stats.clients > 0) {
 			list.push({
 				icon: Repeat,
-				tone: 'bg-teal-500/10 text-teal-600 dark:text-teal-300',
+				tone: 'bg-primary/10 text-primary',
 				text: L(
 					`نسبة عدم الحضور ${stats.noShowRate}٪ فقط، و${stats.repeatClients} عميل حجز أكثر من مرة — قاعدة عملاء وفية تتكوّن.`,
 					`Only ${stats.noShowRate}% no-shows and ${stats.repeatClients} repeat clients — loyalty is building.`
@@ -162,7 +162,7 @@
 		if (!list.length) {
 			list.push({
 				icon: Sparkles,
-				tone: 'bg-teal-500/10 text-teal-600 dark:text-teal-300',
+				tone: 'bg-primary/10 text-primary',
 				text: L(
 					'شارك رابط الحجز لبدء استقبال الحجوزات.',
 					'Share your public booking link and smart insights about your bookings will appear here.'
