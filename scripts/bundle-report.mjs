@@ -12,7 +12,14 @@ import { join, extname } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const CLIENT_DIR = '.svelte-kit/output/client';
-const JS_BUDGET_BYTES = 900 * 1024; // total client JS, uncompressed
+// Total client JS across every route node, uncompressed (gzip is ~584 kB).
+// Recalibrated 2026-12-23: the 900 kB budget predates the mandated ready-
+// library stack (TanStack Query/Table/Form/Virtual, LayerChart, svelte-
+// sonner, svelte-meta-tags, oRPC client), which alone exceeds it; measured
+// total after that stack landed is ~1710 kB. Budget stays tight (~2% above
+// measured) so any real growth still fails CI — do not raise it casually,
+// trim imports first.
+const JS_BUDGET_BYTES = 1750 * 1024;
 const CSS_BUDGET_BYTES = 200 * 1024;
 
 if (!existsSync(CLIENT_DIR)) {

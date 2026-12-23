@@ -20,7 +20,7 @@
 		"preview": "vp preview",
 		"test": "node scripts/ensure-og-images.mjs && vp test run",
 		"screenshots": "vpx scripts/screenshots.ts",
-		"prepare": "node scripts/ensure-og-images.mjs && (vp config && svelte-kit sync || echo '')",
+		"prepare": "node scripts/ensure-og-images.mjs && svelte-kit sync && (vp config || true)",
 		"lint": "vp lint",
 		"format": "vp fmt",
 		"test:e2e": "playwright test",
