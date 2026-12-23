@@ -76,18 +76,18 @@ whole product ships as **one Worker** — no separate API server to pay for.
 
 ## Stack & why
 
-| Layer             | Choice                                                                  | Why                                                                               |
-| ----------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Framework         | **SvelteKit 3 + Svelte 5 (runes)**                                      | Full-stack in one deployable; tiny client bundles; first-class Cloudflare support |
+| Layer             | Choice                                                                  | Why                                                                                          |
+| ----------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Framework         | **SvelteKit 3 + Svelte 5 (runes)**                                      | Full-stack in one deployable; tiny client bundles; first-class Cloudflare support            |
 | API               | **oRPC + Hono** (`/api/rpc/*`, shared Zod contract)                     | End-to-end typed client (`rpc.*`, zero hand-written fetch); REST `/api/*` kept as public API |
-| Auth              | **Better Auth** + Drizzle adapter                                       | Self-hosted sessions in D1, no per-MAU pricing                                    |
-| Database          | **Drizzle ORM + Cloudflare D1**                                         | SQLite at the edge, free tier, typed schema + migrations                          |
-| Data/forms/tables | **TanStack Svelte Query / Table / Form / Virtual**                      | Cache-aware oRPC calls, CRM grid, validated forms, virtualized AI inbox           |
-| Charts            | **LayerChart**                                                          | Dashboard bookings chart in brand color — no hand-drawn SVG                       |
-| SEO               | **svelte-meta-tags** + dynamic sitemap/robots                           | Canonical/OG/Twitter/JSON-LD per page; `/book/<slug>` pages in sitemap from DB    |
-| UI                | **shadcn-svelte-style components on Bits UI + Lucide**, Tailwind CSS v4 | Owned components (no black-box library), accessible primitives, teal/gold theme   |
-| Infra as code     | **Alchemy v2** (exact-pinned beta)                                      | D1 + Worker + bindings declared in `alchemy.run.ts`, one-command deploy           |
-| Fallback deploy   | **`cf` + `cloudflare.config.ts`** (adapter-cloudflare 10)               | The adapter's native config if you prefer not to use Alchemy                      |
+| Auth              | **Better Auth** + Drizzle adapter                                       | Self-hosted sessions in D1, no per-MAU pricing                                               |
+| Database          | **Drizzle ORM + Cloudflare D1**                                         | SQLite at the edge, free tier, typed schema + migrations                                     |
+| Data/forms/tables | **TanStack Svelte Query / Table / Form / Virtual**                      | Cache-aware oRPC calls, CRM grid, validated forms, virtualized AI inbox                      |
+| Charts            | **LayerChart**                                                          | Dashboard bookings chart in brand color — no hand-drawn SVG                                  |
+| SEO               | **svelte-meta-tags** + dynamic sitemap/robots                           | Canonical/OG/Twitter/JSON-LD per page; `/book/<slug>` pages in sitemap from DB               |
+| UI                | **shadcn-svelte-style components on Bits UI + Lucide**, Tailwind CSS v4 | Owned components (no black-box library), accessible primitives, teal/gold theme              |
+| Infra as code     | **Alchemy v2** (exact-pinned beta)                                      | D1 + Worker + bindings declared in `alchemy.run.ts`, one-command deploy                      |
+| Fallback deploy   | **`cf` + `cloudflare.config.ts`** (adapter-cloudflare 10)               | The adapter's native config if you prefer not to use Alchemy                                 |
 
 > **Note on 21st.dev:** its registry is React-first, so those components can't be
 > dropped into Svelte. Mawid uses the Svelte-native equivalent of the same idea —
