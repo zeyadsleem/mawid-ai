@@ -40,7 +40,12 @@ Conventions in this repo:
 - `src/lib/server/services/` — booking, appointments, clients, catalog,
   inbox, automations, settings, onboarding, ai. Depend on domain + db;
   every DB query lives here (audit included).
-- `src/lib/server/api/` — Hono app + `requireBusiness` context (single copy).
+- `src/lib/server/api/` — Hono app + oRPC router (`router.ts`, contract in
+  `src/lib/shared/contract.ts`, client `src/lib/rpc-client.ts`) +
+  `requireBusiness` context (single copy). No hand-written `fetch` in
+  `.svelte` files — app data goes through `rpc.*` (guarded by
+  `tests/stack.test.ts`, which also proves TanStack Virtual, LayerChart and
+  svelte-meta-tags are actually imported). Full stack: `ARCHITECTURE.md`.
   Routes (`src/routes/**/+page.server.ts`) are api layer too: validation +
   HTTP mapping only, never schema/drizzle.
 - Frontend: `src/lib/components/ui/*` (UI SDK wrappers) -> `src/lib/features/*`

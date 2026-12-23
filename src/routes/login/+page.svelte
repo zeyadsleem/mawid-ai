@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/features/seo/Seo.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -79,10 +80,7 @@
 	const busy = $derived(loading || demoLoading);
 </script>
 
-<svelte:head>
-	<title>تسجيل الدخول — موعد | Mawid AI</title>
-	<meta name="description" content="سجّل دخولك إلى لوحة تحكم موعد لإدارة حجوزاتك وعملائك." />
-</svelte:head>
+<Seo title="تسجيل الدخول — موعد | Mawid" description="سجّل دخولك إلى لوحة تحكم موعد لإدارة حجوزاتك وعملائك." path="/login" noindex />
 
 <div class="mesh-bg grid min-h-dvh grid-cols-1 lg:grid-cols-2">
 	<!-- form side -->

@@ -13,6 +13,7 @@
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import X from '@lucide/svelte/icons/x';
 	import Logo from '#lib/features/brand/Logo.svelte';
+	import Seo from '#lib/features/seo/Seo.svelte';
 	import { DEFAULT_BRAND_COLOR } from '#lib/shared/brand.ts';
 	import ThemeToggle from '#lib/features/brand/ThemeToggle.svelte';
 	import LocaleToggle from '#lib/features/brand/LocaleToggle.svelte';
@@ -54,6 +55,8 @@
 		await goto('/');
 	}
 </script>
+
+<Seo title="لوحة التحكم — موعد | Mawid" path="/dashboard" noindex />
 
 <div class="brand-scope mesh-bg flex min-h-dvh" style="--brand-user: {data.businessFull.brandColor || DEFAULT_BRAND_COLOR}">
 	<!-- Sidebar (desktop) -->

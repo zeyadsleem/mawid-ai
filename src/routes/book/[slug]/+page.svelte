@@ -34,6 +34,10 @@
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { cn, initials } from '#lib/utils.ts';
 	import { fmtDate, fmtTime, money } from '#lib/shared/format.ts';
+	import { rpc } from '#lib/rpc-client.ts';
+	import Seo from '#lib/features/seo/Seo.svelte';
+	import { BOOKING_OG_IMAGE, SITE_URL } from '#lib/shared/seo.ts';
+	import { ORPCError } from '@orpc/client';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -104,27 +108,14 @@
 	type Slot = { startMin: number; label: string; available: boolean; startsAt: string };
 	const slotsQuery = createQuery(() => ({
 		queryKey: ['slots', serviceId, staffId, date],
-		queryFn: async (): Promise<Slot[]> => {
-			const qs = new URLSearchParams({ serviceId, staffId, date });
-			const res = await fetch(`/api/public/${business.slug}/availability?${qs}`);
-			if (!res.ok) throw new Error('تعذّر تحميل المواعيد المتاحة');
-			const json = (await res.json()) as { slots: Slot[] };
-			return json.slots;
-		},
+		queryFn: async (): Promise<Slot[]> =>
+			(await rpc.public.availability({ slug: business.slug, serviceId, staffId, date })).slots,
 		enabled: !!serviceId && !!staffId && !!date
 	}));
 	const slots = $derived(slotsQuery.data ?? []);
 	const availableCount = $derived(slots.filter((s) => s.available).length);
 
 	/* ---------------- booking mutation ---------------- */
-	class BookingError extends Error {
-		status: number;
-		constructor(status: number, message: string) {
-			super(message);
-			this.status = status;
-		}
-	}
-
 	type BookingPayload = {
 		serviceId: string;
 		staffId: string;
@@ -137,37 +128,15 @@
 	};
 
 	const booking = createMutation(() => ({
-		mutationFn: async (payload: BookingPayload) => {
-			const res = await fetch(`/api/public/${business.slug}/bookings`, {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify(payload)
-			});
-			const json = (await res.json().catch(() => ({}))) as {
-				referenceCode?: string;
-				startsAt?: string;
-				status?: string;
-				message?: string;
-			};
-			if (!res.ok) {
-				throw new BookingError(
-					res.status,
-					json.message ?? 'حدث خطأ أثناء الحجز، حاول مرة أخرى.'
-				);
-			}
-			return {
-				referenceCode: json.referenceCode ?? '',
-				startsAt: json.startsAt ?? '',
-				status: json.status ?? 'pending'
-			};
-		},
+		mutationFn: (payload: BookingPayload) =>
+			rpc.public.createBooking({ slug: business.slug, ...payload }),
 		onSuccess: (result) => {
 			success = result;
 			toast.success('تم استلام حجزك بنجاح');
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 		},
 		onError: (err) => {
-			if (err instanceof BookingError && err.status === 409) {
+			if (err instanceof ORPCError && (err.code === 'CONFLICT' || err.status === 409)) {
 				toast.error(err.message || 'هذا الموعد لم يعد متاحًا، اختر وقتًا آخر.');
 				selectedSlot = null;
 				slotsQuery.refetch();
@@ -262,13 +231,48 @@
 	]);
 </script>
 
-<svelte:head>
-	<title>احجز موعدك — {business.name} | موعد</title>
-	<meta
-		name="description"
-		content={business.description || `احجز موعدك أونلاين في ${business.name} خلال أقل من دقيقة.`}
-	/>
-</svelte:head>
+<Seo
+	title={`احجز موعدك — ${business.name} | موعد`}
+	description={business.description ||
+		`احجز موعدك أونلاين في ${business.name} خلال أقل من دقيقة — اختر الخدمة والوقت المتاح واحجز فورًا بدون حساب.`}
+	path={`/book/${business.slug}`}
+	image={BOOKING_OG_IMAGE}
+	imageAlt={`صفحة حجز ${business.name} على موعد`}
+	schema={{
+		'@type':
+			business.type === 'clinic'
+				? 'MedicalClinic'
+				: business.type === 'salon'
+					? 'HealthAndBeautyBusiness'
+					: 'LocalBusiness',
+		'@id': `${SITE_URL}/book/${business.slug}#business`,
+		name: business.name,
+		...(business.nameEn ? { alternateName: business.nameEn } : {}),
+		...(business.description ? { description: business.description } : {}),
+		url: `${SITE_URL}/book/${business.slug}`,
+		...(business.phone ? { telephone: business.phone } : {}),
+		...(business.email ? { email: business.email } : {}),
+		...(business.city || business.address
+			? {
+					address: {
+						'@type': 'PostalAddress',
+						...(business.address ? { streetAddress: business.address } : {}),
+						...(business.city ? { addressLocality: business.city } : {})
+					}
+				}
+			: {}),
+		makesOffer: data.services.map((svc) => ({
+			'@type': 'Offer',
+			price: svc.price,
+			priceCurrency: business.currency,
+			itemOffered: { '@type': 'Service', name: svc.name }
+		})),
+		potentialAction: {
+			'@type': 'ReserveAction',
+			target: `${SITE_URL}/book/${business.slug}`
+		}
+	}}
+/>
 
 {#snippet stepHeader(n: number, title: string, hint: string, done: boolean)}
 	<div class="mb-4 flex items-start gap-3">

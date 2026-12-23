@@ -12,6 +12,7 @@
 	import { Dialog } from '#lib/components/ui/dialog/index.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import { cn } from '#lib/utils.ts';
+	import { rpc } from '#lib/rpc-client.ts';
 
 	let { slug, businessName }: { slug: string; businessName: string } = $props();
 	let open = $state(false);
@@ -25,15 +26,7 @@
 	]);
 
 	const send = createMutation(() => ({
-		mutationFn: async (message: string) => {
-			const res = await fetch(`/api/public/${slug}/chat`, {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ message, conversationId })
-			});
-			if (!res.ok) throw new Error('chat failed');
-			return res.json() as Promise<{ conversationId: string; reply: string }>;
-		},
+		mutationFn: (message: string) => rpc.public.chat({ slug, message, conversationId }),
 		onSuccess: (data) => {
 			conversationId = data.conversationId;
 			messages = [...messages, { role: 'assistant', content: data.reply }];

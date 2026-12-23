@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { deserialize, enhance } from '$app/forms';
+	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { createForm } from '@tanstack/svelte-form';
 	import { z } from 'zod';
@@ -33,6 +33,7 @@
 	import ShieldAlert from '@lucide/svelte/icons/shield-alert';
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import { rpc } from '#lib/rpc-client.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -124,23 +125,12 @@
 		defaultValues: initialProfile,
 		validators: { onChange: profileSchema, onSubmit: profileSchema },
 		onSubmit: async ({ value }) => {
-			const body = new FormData();
-			for (const [k, v] of Object.entries(value)) body.set(k, String(v));
-			const res = await fetch('?/updateProfile', {
-				method: 'POST',
-				body,
-				headers: { 'x-sveltekit-action': 'true' }
-			});
-			const result = deserialize(await res.text());
-			if (result.type === 'success') {
-				const d = result.data as { message?: string } | undefined;
-				toast.success(d?.message ?? 'تم حفظ بيانات المنشأة');
+			try {
+				const { message } = await rpc.dashboard.updateProfile(value);
+				toast.success(message);
 				await invalidateAll();
-			} else if (result.type === 'failure') {
-				const d = result.data as { error?: string } | undefined;
-				toast.error(d?.error ?? 'تعذّر حفظ البيانات');
-			} else {
-				toast.error('تعذّر حفظ البيانات');
+			} catch (err) {
+				toast.error(err instanceof Error ? err.message : 'تعذّر حفظ البيانات');
 			}
 		}
 	}));
@@ -166,8 +156,7 @@
 		if (!confirm('إعادة تعيين بيانات الديمو؟ سيتم استبدال بيانات المنشأة الحالية ببيانات تجريبية جديدة.')) return;
 		resetting = true;
 		try {
-			const res = await fetch('/api/dashboard/reset-demo', { method: 'POST' });
-			if (!res.ok) throw new Error();
+			await rpc.dashboard.resetDemo();
 			toast.success('تمت إعادة تعيين بيانات الديمو');
 			newKey = null;
 			await invalidateAll();

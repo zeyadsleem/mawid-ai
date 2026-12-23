@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/features/seo/Seo.svelte';
 	import { untrack } from 'svelte';
 	import { enhance } from '$app/forms';
 	import Briefcase from '@lucide/svelte/icons/briefcase';
@@ -64,10 +65,7 @@
 	];
 </script>
 
-<svelte:head>
-	<title>إعداد منشأتك — موعد | Mawid AI</title>
-	<meta name="description" content="أكمل إعداد منشأتك في موعد واحصل على صفحة حجز جاهزة خلال دقيقتين." />
-</svelte:head>
+<Seo title="إعداد منشأتك — موعد | Mawid" description="أكمل إعداد منشأتك في موعد واحصل على صفحة حجز جاهزة خلال دقيقتين." path="/onboarding" noindex />
 
 {#snippet fieldError(key: string)}
 	{#if form?.errors?.[key]}

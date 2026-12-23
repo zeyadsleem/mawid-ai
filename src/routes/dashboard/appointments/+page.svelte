@@ -31,6 +31,7 @@
 	import Globe from '@lucide/svelte/icons/globe';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import { rpc } from '#lib/rpc-client.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -52,12 +53,7 @@
 		// The API returns upcoming appointments only; keep the richer SSR set
 		// (incl. completed/cancelled history for the tabs) fresh for a while.
 		staleTime: 5 * 60_000,
-		queryFn: async (): Promise<Appt[]> => {
-			const res = await fetch('/api/dashboard/appointments');
-			if (!res.ok) throw new Error('failed to load appointments');
-			const json = (await res.json()) as { appointments: Omit<Appt, 'clientId' | 'notes'>[] };
-			return json.appointments.map((a) => ({ ...a, clientId: '', notes: '' }));
-		}
+		queryFn: async (): Promise<Appt[]> => (await rpc.dashboard.appointments()).appointments
 	}));
 	const appointments = $derived(appointmentsQuery.data ?? data.appointments);
 
@@ -72,15 +68,8 @@
 	});
 
 	const statusMutation = createMutation(() => ({
-		mutationFn: async ({ id, status }: { id: string; status: Status }) => {
-			const res = await fetch(`/api/dashboard/appointments/${id}/status`, {
-				method: 'PATCH',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ status })
-			});
-			if (!res.ok) throw new Error('status update failed');
-			return { id, status };
-		},
+		mutationFn: ({ id, status }: { id: string; status: Status }) =>
+			rpc.dashboard.setAppointmentStatus({ id, status }),
 		onSuccess: ({ id, status }) => {
 			// Patch the cache in place so completed/cancelled rows stay visible
 			// under their tabs (the list API only returns upcoming rows).

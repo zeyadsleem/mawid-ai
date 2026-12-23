@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { untrack } from 'svelte';
+	import { get } from 'svelte/store';
+	import { createVirtualizer } from '@tanstack/svelte-virtual';
 	import { toast } from 'svelte-sonner';
 	import { toastEnhance } from '#lib/features/forms/toast-enhance.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -30,6 +33,22 @@
 	const timezone = $derived(data.business?.timezone ?? 'Africa/Cairo');
 	const selected = $derived(data.conversations.find((c) => c.id === data.selectedId) ?? null);
 	let replying = $state(false);
+
+	/* TanStack Virtual: conversation list is unbounded — render only the
+	   visible window inside a scrollable column (dynamic row measurement). */
+	let convScrollEl = $state<HTMLDivElement | null>(null);
+	const convVirtualizer = createVirtualizer({
+		count: untrack(() => data.conversations.length),
+		getScrollElement: () => convScrollEl,
+		estimateSize: () => 124,
+		overscan: 6,
+		// SSR/first paint: render the first window before the scroll element measures.
+		initialRect: { width: 352, height: 608 }
+	});
+	$effect(() => {
+		const count = data.conversations.length;
+		untrack(() => get(convVirtualizer).setOptions({ count }));
+	});
 
 
 	const statusMeta: Record<string, { label: string; variant: 'success' | 'danger' | 'outline' }> = {
@@ -119,9 +138,16 @@
 		<div class="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
 			<!-- Conversation list -->
 			<Card class="h-fit min-w-0 overflow-hidden">
-				<ul class="divide-y">
-					{#each data.conversations as conv (conv.id)}
-						<li>
+				<div bind:this={convScrollEl} class="max-h-[38rem] overflow-y-auto">
+				<ul class="relative w-full" style="height: {$convVirtualizer.getTotalSize()}px">
+					{#each $convVirtualizer.getVirtualItems() as vRow (vRow.index)}
+						{@const conv = data.conversations[vRow.index]}
+						<li
+							data-index={vRow.index}
+							use:$convVirtualizer.measureElement
+							class="absolute start-0 top-0 w-full border-b"
+							style="transform: translateY({vRow.start}px)"
+						>
 							<a
 								href="?c={conv.id}"
 								class="block min-h-11 px-4 py-3.5 transition hover:bg-muted/60 active:bg-muted {conv.id === data.selectedId
@@ -153,6 +179,7 @@
 						</li>
 					{/each}
 				</ul>
+				</div>
 			</Card>
 
 			<!-- Thread -->

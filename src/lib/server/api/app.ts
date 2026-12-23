@@ -20,16 +20,32 @@ import { publicChat } from '../services/inbox';
 import { fireWebhooks, listOutbox, testWebhook } from '../services/automations';
 import { seedDemo } from '../seed';
 import { safeTags } from '#lib/shared/tags.ts';
+import { RPCHandler } from '@orpc/server/fetch';
+import { rpcRouter } from './router.ts';
+
+const rpcHandler = new RPCHandler(rpcRouter);
 
 /**
  * Typed Hono API mounted inside SvelteKit at /api/*.
  * The same app can be lifted into a standalone Cloudflare Worker unchanged —
  * it only depends on the D1 binding + env, never on SvelteKit internals.
+ *
+ * The Svelte app calls the oRPC typed contract at `/api/rpc/*`
+ * (`src/lib/shared/contract.ts` + `src/lib/rpc-client.ts`); the REST routes
+ * below remain as the public/external API surface.
  */
 export function createApi(platform?: App.Platform | null) {
 	const db = getDb(platform);
 	const app = new Hono()
 		.basePath('/api')
+		.use('/rpc/*', async (c, next) => {
+			const { matched, response } = await rpcHandler.handle(c.req.raw, {
+				prefix: '/api/rpc',
+				context: { db, platform, headers: c.req.raw.headers }
+			});
+			if (matched) return c.newResponse(response.body, response);
+			await next();
+		})
 		.get('/health', (c) =>
 			c.json({ ok: true, service: 'mawid-api', time: new Date().toISOString() })
 		)

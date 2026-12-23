@@ -35,6 +35,14 @@ export async function getBusinessBySlug(db: Db, slug: string) {
 	return rows[0] ?? null;
 }
 
+/** Public booking pages for sitemap.xml (slug + lastmod only, capped). */
+export async function listPublicBusinesses(db: Db, limit = 1000) {
+	return db
+		.select({ slug: s.businesses.slug, createdAt: s.businesses.createdAt })
+		.from(s.businesses)
+		.limit(limit);
+}
+
 export async function audit(
 	db: Db,
 	businessId: string,

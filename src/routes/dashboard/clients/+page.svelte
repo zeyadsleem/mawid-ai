@@ -50,6 +50,7 @@
 	import Mail from '@lucide/svelte/icons/mail';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import ArrowUpLeft from '@lucide/svelte/icons/arrow-up-left';
+	import { rpc } from '#lib/rpc-client.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -65,12 +66,7 @@
 	const clientsQuery = createQuery(() => ({
 		queryKey: ['dashboard', 'clients'],
 		initialData: data.clients,
-		queryFn: async (): Promise<ClientRow[]> => {
-			const res = await fetch('/api/dashboard/clients');
-			if (!res.ok) throw new Error('failed to load clients');
-			const json = (await res.json()) as { clients: ClientRow[] };
-			return json.clients;
-		}
+		queryFn: async (): Promise<ClientRow[]> => (await rpc.dashboard.clients()).clients
 	}));
 	const rows = $derived(clientsQuery.data ?? data.clients);
 

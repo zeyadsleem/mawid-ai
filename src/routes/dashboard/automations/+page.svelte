@@ -29,6 +29,7 @@
 	import Inbox from '@lucide/svelte/icons/inbox';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import Power from '@lucide/svelte/icons/power';
+	import { rpc } from '#lib/rpc-client.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -40,12 +41,7 @@
 	type OutboxRow = (typeof data.outbox)[number];
 	const outboxQuery = createQuery(() => ({
 		queryKey: ['dashboard', 'outbox'],
-		queryFn: async (): Promise<OutboxRow[]> => {
-			const res = await fetch('/api/dashboard/outbox');
-			if (!res.ok) throw new Error('تعذّر جلب سجل الإرسال');
-			const json = (await res.json()) as { outbox: OutboxRow[] };
-			return json.outbox;
-		},
+		queryFn: async (): Promise<OutboxRow[]> => (await rpc.dashboard.outbox()).outbox,
 		initialData: data.outbox
 	}));
 
@@ -67,12 +63,7 @@
 	async function testWebhook(id: string, url: string) {
 		testingId = id;
 		try {
-			const res = await fetch('/api/dashboard/webhooks/test', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ url })
-			});
-			const json = (await res.json().catch(() => ({}))) as { ok?: boolean; status?: number; error?: string };
+			const json = await rpc.dashboard.testWebhook({ url });
 			if (json.ok) toast.success(`نجح اختبار الـ Webhook — رد الخادم ${json.status}`);
 			else toast.error(`فشل الاختبار${json.status ? ` — رد الخادم ${json.status}` : ''}${json.error ? `: ${json.error}` : ''}`);
 		} catch {

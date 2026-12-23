@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/features/seo/Seo.svelte';
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import Bell from '@lucide/svelte/icons/bell';
@@ -85,13 +86,7 @@
 	}
 </script>
 
-<svelte:head>
-	<title>إنشاء حساب مجاني — موعد | Mawid AI</title>
-	<meta
-		name="description"
-		content="أنشئ حسابك في موعد واحصل على صفحة حجز ذكية ومساعد ذكاء اصطناعي لمنشأتك خلال دقائق."
-	/>
-</svelte:head>
+<Seo title="إنشاء حساب مجاني — موعد | Mawid" description="أنشئ حسابك في موعد واحصل على صفحة حجز ذكية ومساعد ذكاء اصطناعي لمنشأتك خلال دقائق." path="/signup" />
 
 <div class="mesh-bg grid min-h-dvh grid-cols-1 lg:grid-cols-2">
 	<!-- form side -->

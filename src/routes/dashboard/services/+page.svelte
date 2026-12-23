@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { deserialize, enhance } from '$app/forms';
+	import { enhance } from '$app/forms';
+	import { rpc } from '#lib/rpc-client.ts';
 	import { invalidateAll } from '$app/navigation';
 	import { createForm } from '@tanstack/svelte-form';
 	import { z } from 'zod';
@@ -65,27 +66,18 @@
 		defaultValues: emptyService,
 		validators: { onChange: serviceSchema, onSubmit: serviceSchema },
 		onSubmit: async ({ value }) => {
-			const body = new FormData();
-			for (const [k, v] of Object.entries(value)) body.set(k, String(v));
-			if (editingId) body.set('id', editingId);
-			const res = await fetch(editingId ? '?/updateService' : '?/createService', {
-				method: 'POST',
-				body,
-				headers: { 'x-sveltekit-action': 'true' }
-			});
-			const result = deserialize(await res.text());
-			if (result.type === 'success') {
-				const d = result.data as { message?: string } | undefined;
-				toast.success(d?.message ?? 'تم الحفظ');
+			try {
+				const { message } = await rpc.dashboard.saveService({
+					...value,
+					id: editingId ?? undefined
+				});
+				toast.success(message);
 				panelOpen = false;
 				editingId = null;
 				serviceForm.reset(emptyService);
 				await invalidateAll();
-			} else if (result.type === 'failure') {
-				const d = result.data as { error?: string } | undefined;
-				toast.error(d?.error ?? 'تعذّر حفظ الخدمة');
-			} else {
-				toast.error('تعذّر حفظ الخدمة');
+			} catch (err) {
+				toast.error(err instanceof Error ? err.message : 'تعذّر حفظ الخدمة');
 			}
 		}
 	}));

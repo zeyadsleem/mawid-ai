@@ -7,6 +7,8 @@
 	import ThemeToggle from '#lib/features/brand/ThemeToggle.svelte';
 	import LocaleToggle from '#lib/features/brand/LocaleToggle.svelte';
 	import { plans, faqs } from '#lib/shared/site-content.ts';
+	import Seo from '#lib/features/seo/Seo.svelte';
+	import { SITE_URL } from '#lib/shared/seo.ts';
 
 	import Bot from '@lucide/svelte/icons/bot';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
@@ -182,10 +184,47 @@
 	const bars = [38, 55, 44, 70, 62, 88, 76];
 </script>
 
-<svelte:head>
-	<title>{c.title}</title>
-	<meta name="description" content={c.description} />
-</svelte:head>
+<Seo
+	title={c.title}
+	description={c.description}
+	path="/"
+	locale={isAr ? 'ar_EG' : 'en_US'}
+	schema={{
+		'@graph': [
+			{
+				'@type': 'WebSite',
+				'@id': `${SITE_URL}/#website`,
+				url: SITE_URL,
+				name: 'موعد | Mawid',
+				inLanguage: ['ar', 'en']
+			},
+			{
+				'@type': 'SoftwareApplication',
+				'@id': `${SITE_URL}/#app`,
+				name: 'موعد | Mawid',
+				applicationCategory: 'BusinessApplication',
+				operatingSystem: 'Web',
+				url: SITE_URL,
+				description: c.description,
+				inLanguage: ['ar', 'en'],
+				offers: plans.map((plan) => ({
+					'@type': 'Offer',
+					name: plan.name[isAr ? 'ar' : 'en'],
+					price: plan.price,
+					priceCurrency: 'EGP'
+				}))
+			},
+			{
+				'@type': 'FAQPage',
+				mainEntity: faqs.map((faq) => ({
+					'@type': 'Question',
+					name: faq[isAr ? 'ar' : 'en'].q,
+					acceptedAnswer: { '@type': 'Answer', text: faq[isAr ? 'ar' : 'en'].a }
+				}))
+			}
+		]
+	}}
+/>
 
 <div class="min-h-screen bg-background text-foreground">
 	<!-- ══════════ Nav ══════════ -->
