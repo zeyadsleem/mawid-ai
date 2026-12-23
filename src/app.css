@@ -332,9 +332,54 @@
 	animation: fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Page transitions — fast but beautiful (280ms ease-out enter, 180ms exit):
+   a soft crossfade with a gentle slide + rise, Android-app style, instead of
+   an instant swap. Driven by onNavigate + document.startViewTransition in
+   the root layout (src/lib/page-transition.ts holds the fallback for
+   browsers without View Transitions). Only opacity/transform animate, so it
+   stays compositor-cheap on low-end phones.
+   RTL: the new page enters from the inline-end side (right in LTR, left in
+   RTL) via --page-enter-x; going back flips it via --nav-sign, stamped as
+   data-nav-direction on <html> by the root layout. */
+@view-transition {
+	navigation: auto;
+}
+:root {
+	--page-enter-x: 14px;
+	--nav-sign: 1;
+}
+[dir='rtl'] {
+	--page-enter-x: -14px;
+}
+[data-nav-direction='back'] {
+	--nav-sign: -1;
+}
+@keyframes mawid-page-out {
+	to {
+		opacity: 0;
+		transform: translate(calc(var(--page-enter-x) * var(--nav-sign) * -0.45), -4px);
+	}
+}
+@keyframes mawid-page-in {
+	from {
+		opacity: 0;
+		transform: translate(calc(var(--page-enter-x) * var(--nav-sign)), 10px);
+	}
+}
+::view-transition-old(root) {
+	animation: mawid-page-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(root) {
+	animation: mawid-page-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.animate-floaty,
 	.animate-fade-up {
+		animation: none;
+	}
+	::view-transition-old(root),
+	::view-transition-new(root) {
 		animation: none;
 	}
 	html {

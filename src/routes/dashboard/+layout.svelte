@@ -21,6 +21,9 @@
 	import { Dialog } from '#lib/components/ui/dialog/index.ts';
 	import { signOut } from '#lib/auth-client.ts';
 	import { i18n, type DictKey } from '#lib/i18n.svelte.ts';
+	import { pageEnter } from '#lib/page-transition.ts';
+	import { fly } from 'svelte/transition';
+	import { onMount } from 'svelte';
 	import { cn } from '#lib/utils.ts';
 
 	let { data, children } = $props();
@@ -42,6 +45,13 @@
 	const moreNav = $derived(nav.slice(5));
 
 	let showMore = $state(false);
+
+	// Fallback page enter (no View Transitions): only <main> animates, the
+	// sidebar/header/bottom-nav stay put. First paint stays still.
+	let entered = $state(false);
+	onMount(() => {
+		entered = true;
+	});
 
 	function isActive(href: string) {
 		return href === '/dashboard' ? page.url.pathname === href : page.url.pathname.startsWith(href);
@@ -157,9 +167,14 @@
 			</div>
 		</header>
 
-		<main class="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-5 sm:px-6 sm:pt-7 lg:pb-12">
-			{@render children()}
-		</main>
+		{#key page.url.pathname}
+			<main
+				in:fly={pageEnter(entered)}
+				class="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-5 sm:px-6 sm:pt-7 lg:pb-12"
+			>
+				{@render children()}
+			</main>
+		{/key}
 	</div>
 
 	<!-- "More" sheet (mobile) -->

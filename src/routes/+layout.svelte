@@ -21,14 +21,55 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from 'svelte-sonner';
 	import { i18n } from '#lib/i18n.svelte.ts';
-	import { goto } from '$app/navigation';
+	import { goto, onNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { fly } from 'svelte/transition';
+	import {
+		navDirection,
+		pageEnter,
+		prefersReducedMotion,
+		setNavDirection,
+		supportsViewTransitions
+	} from '#lib/page-transition.ts';
 	import { registerWebMcpTools } from '#lib/webmcp.ts';
 
 	let { children } = $props();
+
+	// Page transitions (fast but beautiful): native View Transitions
+	// crossfade + gentle slide, styled in app.css. Direction (forward/back)
+	// is stamped on <html> so CSS can flip the slide; RTL flipping lives in
+	// the --page-enter-x token. Same-path navigations (hash/query only) and
+	// prefers-reduced-motion skip it entirely. Browsers without View
+	// Transitions fall back to the keyed fly enter below / in the dashboard.
+	onNavigate((navigation) => {
+		const from = navigation.from?.url;
+		const to = navigation.to?.url;
+		if (!to || (from && from.pathname === to.pathname)) return;
+		const delta = navigation.type === 'popstate' ? navigation.delta : undefined;
+		const direction = navDirection(from?.pathname, to.pathname, navigation.type, delta);
+		setNavDirection(direction);
+		if (!supportsViewTransitions() || prefersReducedMotion()) return;
+		document.documentElement.dataset.navDirection = direction;
+		return new Promise<void>((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
+
+	// Fallback enter shell, keyed by top-level section only: switching
+	// sections (landing <-> login <-> dashboard <-> booking) animates, while
+	// moving inside the dashboard keeps its layout mounted (its <main> has
+	// its own keyed enter) and hash/query changes never remount the page.
+	// `entered` keeps the first paint still — no intro flash on load.
+	let entered = $state(false);
+	const section = $derived(page.url.pathname.split('/')[1] ?? '');
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { enabled: browser, staleTime: 30_000, retry: 1 } }
 	});
 	onMount(() => {
+		entered = true;
 		i18n.init();
 		// WebMCP: expose safe agent tools (feature-detected, no-op elsewhere);
 		// aborting unregisters them when the layout unmounts.
@@ -46,6 +87,10 @@
 
 <ModeWatcher />
 <QueryClientProvider client={queryClient}>
-	{@render children()}
+	{#key section}
+		<div in:fly={pageEnter(entered)}>
+			{@render children()}
+		</div>
+	{/key}
 </QueryClientProvider>
 <Toaster richColors position="top-center" dir={i18n.dir} />
