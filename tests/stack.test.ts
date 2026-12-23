@@ -57,8 +57,18 @@ describe('essential stack is actually imported', () => {
 	it('SEO surface exists: sitemap, robots, OG images, Seo component usage', () => {
 		expect(existsSync(join(src, 'routes/sitemap.xml/+server.ts'))).toBe(true);
 		expect(existsSync(join(src, 'routes/robots.txt/+server.ts'))).toBe(true);
-		expect(existsSync(join(root, 'static/og.png'))).toBe(true);
-		expect(existsSync(join(root, 'static/og-booking.png'))).toBe(true);
+		// OG PNGs are materialized from scripts/og-images.mjs (base64 text)
+		// by scripts/ensure-og-images.mjs before test/build, because the
+		// GitHub snapshot push is UTF-8-only and cannot carry binaries.
+		expect(existsSync(join(root, 'scripts/og-images.mjs'))).toBe(true);
+		expect(existsSync(join(root, 'scripts/ensure-og-images.mjs'))).toBe(true);
+		for (const rel of ['static/og.png', 'static/og-booking.png']) {
+			const png = readFileSync(join(root, rel));
+			// PNG signature + IHDR width/height must be exactly 1200x630.
+			expect(png.subarray(0, 8).toString('hex'), rel).toBe('89504e470d0a1a0a');
+			expect(png.readUInt32BE(16), rel).toBe(1200);
+			expect(png.readUInt32BE(20), rel).toBe(630);
+		}
 		for (const page of [
 			'routes/+page.svelte',
 			'routes/book/[slug]/+page.svelte',

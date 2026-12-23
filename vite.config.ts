@@ -25,7 +25,15 @@ export default defineConfig({
 		semi: true,
 		trailingComma: 'none',
 		printWidth: 100,
-		ignorePatterns: ['docs/**', 'migrations/**', 'pnpm-lock.yaml', '.svelte-kit/**']
+		// scripts/og-images.mjs is generated base64 (OG PNGs as text for the
+		// UTF-8-only GitHub snapshot push) — never hand/format-edit it.
+		ignorePatterns: [
+			'docs/**',
+			'migrations/**',
+			'pnpm-lock.yaml',
+			'.svelte-kit/**',
+			'scripts/og-images.mjs'
+		]
 	},
 	lint: {
 		jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],

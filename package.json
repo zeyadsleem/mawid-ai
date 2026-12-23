@@ -8,7 +8,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
-		"build": "vp build",
+		"build": "node scripts/ensure-og-images.mjs && vp build",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate:local": "vpx scripts/migrate-local.ts",
@@ -18,9 +18,9 @@
 		"destroy": "alchemy destroy",
 		"dev": "vp dev",
 		"preview": "vp preview",
-		"test": "vp test run",
+		"test": "node scripts/ensure-og-images.mjs && vp test run",
 		"screenshots": "vpx scripts/screenshots.ts",
-		"prepare": "vp config && svelte-kit sync || echo ''",
+		"prepare": "node scripts/ensure-og-images.mjs && (vp config && svelte-kit sync || echo '')",
 		"lint": "vp lint",
 		"format": "vp fmt",
 		"test:e2e": "playwright test",
