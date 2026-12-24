@@ -94,31 +94,48 @@ export function createApi(platform?: App.Platform | null) {
 					clientName: z.string().min(2).max(80),
 					clientPhone: z.string().min(8).max(20),
 					clientEmail: z.string().email().optional().or(z.literal('')),
-					notes: z.string().max(500).optional()
+					notes: z.string().max(500).optional(),
+					idempotencyKey: z.string().min(8).max(200).optional()
 				})
 			),
 			async (c) => {
 				const business = await getBusinessBySlug(db, c.req.param('slug'));
 				if (!business) return c.json({ error: 'not_found' }, 404);
 				const body = c.req.valid('json');
-				const result = await createBooking(db, { business, ...body, source: 'public' });
+				// Idempotency-Key header wins; body field is the fallback.
+				// Without either the server generates a key (no replay
+				// protection across retries — documented for API clients).
+				const idempotencyKey = c.req.header('Idempotency-Key') || body.idempotencyKey;
+				const result = await createBooking(db, {
+					business,
+					...body,
+					idempotencyKey,
+					source: 'public'
+				});
 				if (!result.ok) {
 					return c.json(
-						{ error: result.error, message: 'هذا الموعد لم يعد متاحًا، اختر وقتًا آخر.' },
+						{
+							error: result.error,
+							message:
+								result.error === 'idempotency_conflict'
+									? 'طلب مكرر ببيانات مختلفة.'
+									: 'هذا الموعد لم يعد متاحًا، اختر وقتًا آخر.'
+						},
 						409
 					);
 				}
-				await fireWebhooks(db, business.id, 'booking.created', {
-					referenceCode: result.appointment.referenceCode,
-					startsAt: result.appointment.startsAt.toISOString()
-				});
+				if (!result.replayed)
+					await fireWebhooks(db, business.id, 'booking.created', {
+						referenceCode: result.appointment.referenceCode,
+						startsAt: result.appointment.startsAt.toISOString()
+					});
 				return c.json(
 					{
 						referenceCode: result.appointment.referenceCode,
 						startsAt: result.appointment.startsAt.toISOString(),
 						status: result.appointment.status
 					},
-					201
+					result.replayed ? 200 : 201
 				);
 			}
 		)
@@ -140,7 +157,7 @@ export function createApi(platform?: App.Platform | null) {
 					db,
 					business,
 					{ message, conversationId, clientName },
-					(m) => aiReply(db, business, m)
+					(m, conversationId) => aiReply(db, business, m, undefined, conversationId)
 				);
 				return c.json(result);
 			}
@@ -190,15 +207,19 @@ export function createApi(platform?: App.Platform | null) {
 				const business = c.get('business' as never) as Business;
 				const userId = c.get('userId' as never) as string;
 				const { status } = c.req.valid('json');
-				const updated = await setAppointmentStatus(
+				const result = await setAppointmentStatus(
 					db,
 					business.id,
 					userId,
 					c.req.param('id'),
 					status
 				);
-				if (!updated) return c.json({ error: 'not_found' }, 404);
-				return c.json({ id: updated.id, status: updated.status });
+				if (!result.ok)
+					return c.json(
+						{ error: result.code === 404 ? 'not_found' : 'conflict', message: result.error },
+						result.code
+					);
+				return c.json({ id: result.appointment.id, status: result.appointment.status });
 			}
 		)
 		.get('/dashboard/clients', async (c) => {

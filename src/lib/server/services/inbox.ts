@@ -73,7 +73,10 @@ export async function publicChat(
 	db: Db,
 	business: s.Business,
 	input: { message: string; conversationId?: string; clientName?: string },
-	replyFn: (message: string) => Promise<{ reply: string; escalated?: boolean }>
+	replyFn: (
+		message: string,
+		conversationId: string
+	) => Promise<{ reply: string; escalated?: boolean }>
 ) {
 	let convId = input.conversationId;
 	if (!convId) {
@@ -86,7 +89,7 @@ export async function publicChat(
 	await db
 		.insert(s.messages)
 		.values({ conversationId: convId, role: 'user', content: input.message });
-	const reply = await replyFn(input.message);
+	const reply = await replyFn(input.message, convId);
 	await db
 		.insert(s.messages)
 		.values({ conversationId: convId, role: 'assistant', content: reply.reply });

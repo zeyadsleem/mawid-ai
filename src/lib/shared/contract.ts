@@ -101,7 +101,10 @@ export const contract = {
 					clientName: z.string().min(2).max(80),
 					clientPhone: z.string().min(8).max(20),
 					clientEmail: z.string().email().optional().or(z.literal('')),
-					notes: z.string().max(500).optional()
+					notes: z.string().max(500).optional(),
+					// Client-generated per attempt; retries of the same payload
+					// reuse it so the server replays instead of double-booking.
+					idempotencyKey: z.string().uuid()
 				})
 			)
 			.output(

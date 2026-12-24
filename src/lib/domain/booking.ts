@@ -22,6 +22,43 @@ export function isActiveStatus(status: string): boolean {
 	return (ACTIVE_STATUSES as readonly string[]).includes(status);
 }
 
+/**
+ * Appointment state machine. Terminal states (completed/cancelled/no_show)
+ * have no outgoing transitions, so a stale screen can never revive a
+ * cancelled appointment over a newer booking. Re-applying the current
+ * status is an idempotent no-op handled by the service claim.
+ */
+export const APPOINTMENT_TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
+	pending: ['confirmed', 'completed', 'cancelled', 'no_show'],
+	confirmed: ['completed', 'cancelled', 'no_show'],
+	completed: [],
+	cancelled: [],
+	no_show: []
+};
+
+export function allowedPreviousStatuses(target: AppointmentStatus): AppointmentStatus[] {
+	return APPOINTMENT_STATUSES.filter((status) => APPOINTMENT_TRANSITIONS[status].includes(target));
+}
+
+/**
+ * Canonical phone identity for the (businessId, phoneNormalized) unique
+ * constraint. Egyptian numbers collapse to local 01… form whether entered
+ * as 0100…, +20 100…, 0020100… or with Arabic-Indic digits/spaces/dashes;
+ * other international numbers keep their +country form.
+ */
+export function normalizePhone(raw: string): string {
+	const western = raw.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+	const trimmed = western.trim();
+	const hasPlus = trimmed.startsWith('+');
+	const digits = trimmed.replace(/\D/g, '');
+	if (!digits) return '';
+	if (digits.startsWith('0020') && digits.length === 14) return `0${digits.slice(4)}`;
+	if (hasPlus && digits.startsWith('20') && digits.length === 12) return `0${digits.slice(2)}`;
+	if (!hasPlus && digits.startsWith('20') && digits.length === 12) return `0${digits.slice(2)}`;
+	if (!hasPlus && digits.length === 10 && digits.startsWith('1')) return `0${digits}`;
+	return hasPlus ? `+${digits}` : digits;
+}
+
 /** Staff-specific windows override business-wide ones when present. */
 export function effectiveWindows<T extends { staffId: string | null }>(
 	windows: T[],

@@ -69,7 +69,7 @@ export const actions: Actions = {
 		const id = String((await request.formData()).get('id') ?? '');
 		const row = await toggleRule(db, business.id, user.email, id);
 		if (!row) return bad('القاعدة غير موجودة');
-		return ok(row.active ? 'تم إيقاف القاعدة' : 'تم تفعيل القاعدة');
+		return ok(row.active ? 'تم تفعيل القاعدة' : 'تم إيقاف القاعدة');
 	},
 
 	deleteRule: async ({ request, locals, platform }) => {
@@ -97,7 +97,7 @@ export const actions: Actions = {
 		const id = String((await request.formData()).get('id') ?? '');
 		const row = await toggleWebhook(db, business.id, user.email, id);
 		if (!row) return bad('الـ Webhook غير موجود');
-		return ok(row.active ? 'تم إيقاف الـ Webhook' : 'تم تفعيل الـ Webhook');
+		return ok(row.active ? 'تم تفعيل الـ Webhook' : 'تم إيقاف الـ Webhook');
 	},
 
 	deleteWebhook: async ({ request, locals, platform }) => {

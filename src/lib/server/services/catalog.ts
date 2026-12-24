@@ -1,6 +1,7 @@
 /** Catalog service: services, staff, working hours, public catalog. */
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db } from '../db';
+import { insertSelect } from '../db/batch';
 import * as s from '../db/schema';
 import { audit } from './booking';
 
@@ -75,23 +76,28 @@ export async function updateService(
 	return updated[0];
 }
 export async function toggleService(db: Db, businessId: string, actor: string, id: string) {
-	const [row] = await db
-		.select()
-		.from(s.services)
-		.where(and(eq(s.services.id, id), eq(s.services.businessId, businessId)))
-		.limit(1);
-	if (!row) return null;
-	await db.update(s.services).set({ active: !row.active }).where(eq(s.services.id, id));
-	await audit(
-		db,
-		businessId,
-		actor,
-		row.active ? 'service.deactivated' : 'service.activated',
-		'service',
-		id,
-		row.name
-	);
-	return row;
+	// Single-statement flip: two simultaneous toggles each flip once
+	// (net: back to original) instead of both writing the same stale value.
+	const results = (await db.batch([
+		db
+			.update(s.services)
+			.set({ active: sql`1 - active` })
+			.where(and(eq(s.services.id, id), eq(s.services.businessId, businessId)))
+			.returning({ id: s.services.id }),
+		insertSelect(
+			db,
+			s.auditLog,
+			sql`
+			SELECT ${crypto.randomUUID()}, ${businessId}, ${actor},
+				CASE WHEN services.active = 1 THEN 'service.activated' ELSE 'service.deactivated' END,
+				'service', services.id, services.name, ${Date.now()}
+			FROM services WHERE services.id = ${id} AND changes() > 0
+			`
+		)
+	] as never)) as unknown[];
+	if (!(results[0] as { id: string }[]).length) return null;
+	const [row] = await db.select().from(s.services).where(eq(s.services.id, id)).limit(1);
+	return row ?? null;
 }
 export async function deleteService(db: Db, businessId: string, actor: string, id: string) {
 	const deleted = await db
@@ -111,23 +117,26 @@ export async function createStaff(db: Db, businessId: string, actor: string, dat
 	return row;
 }
 export async function toggleStaff(db: Db, businessId: string, actor: string, id: string) {
-	const [row] = await db
-		.select()
-		.from(s.staff)
-		.where(and(eq(s.staff.id, id), eq(s.staff.businessId, businessId)))
-		.limit(1);
-	if (!row) return null;
-	await db.update(s.staff).set({ active: !row.active }).where(eq(s.staff.id, id));
-	await audit(
-		db,
-		businessId,
-		actor,
-		row.active ? 'staff.deactivated' : 'staff.activated',
-		'staff',
-		id,
-		row.name
-	);
-	return row;
+	const results = (await db.batch([
+		db
+			.update(s.staff)
+			.set({ active: sql`1 - active` })
+			.where(and(eq(s.staff.id, id), eq(s.staff.businessId, businessId)))
+			.returning({ id: s.staff.id }),
+		insertSelect(
+			db,
+			s.auditLog,
+			sql`
+			SELECT ${crypto.randomUUID()}, ${businessId}, ${actor},
+				CASE WHEN staff.active = 1 THEN 'staff.activated' ELSE 'staff.deactivated' END,
+				'staff', staff.id, staff.name, ${Date.now()}
+			FROM staff WHERE staff.id = ${id} AND changes() > 0
+			`
+		)
+	] as never)) as unknown[];
+	if (!(results[0] as { id: string }[]).length) return null;
+	const [row] = await db.select().from(s.staff).where(eq(s.staff.id, id)).limit(1);
+	return row ?? null;
 }
 export async function deleteStaff(db: Db, businessId: string, actor: string, id: string) {
 	const deleted = await db
@@ -144,17 +153,23 @@ export async function saveHours(
 	actor: string,
 	rows: { dayOfWeek: number; startMin: number; endMin: number; isOpen: boolean }[]
 ) {
-	await db
-		.delete(s.workingHours)
-		.where(and(eq(s.workingHours.businessId, businessId), isNull(s.workingHours.staffId)));
-	await db.insert(s.workingHours).values(rows.map((r) => ({ businessId, staffId: null, ...r })));
-	await audit(
-		db,
-		businessId,
-		actor,
-		'hours.updated',
-		'working_hours',
-		businessId,
-		`${rows.filter((r) => r.isOpen).length} أيام مفتوحة`
-	);
+	// One batch: delete + replacement set + audit commit together, so a
+	// concurrent save serializes as a complete set (last complete save
+	// wins) and the partial unique index forbids duplicate days.
+	const byDay = new Map(rows.map((r) => [r.dayOfWeek, r]));
+	const uniqueRows = [...byDay.values()];
+	await db.batch([
+		db
+			.delete(s.workingHours)
+			.where(and(eq(s.workingHours.businessId, businessId), isNull(s.workingHours.staffId))),
+		...uniqueRows.map((r) => db.insert(s.workingHours).values({ businessId, staffId: null, ...r })),
+		db.insert(s.auditLog).values({
+			businessId,
+			actor,
+			action: 'hours.updated',
+			entity: 'working_hours',
+			entityId: businessId,
+			details: `${uniqueRows.filter((r) => r.isOpen).length} أيام مفتوحة`
+		})
+	] as never);
 }

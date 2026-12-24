@@ -127,10 +127,24 @@
 		notes?: string;
 	};
 
+	// One idempotency key per attempt: retrying the exact same payload
+	// (timeout, double-tap, flaky network) reuses the key so the server
+	// replays the original booking; any payload change mints a new key.
+	let attempt: { key: string; payloadJson: string } | null = null;
+
 	const booking = createMutation(() => ({
-		mutationFn: (payload: BookingPayload) =>
-			rpc.public.createBooking({ slug: business.slug, ...payload }),
+		mutationFn: (payload: BookingPayload) => {
+			const payloadJson = JSON.stringify(payload);
+			if (!attempt || attempt.payloadJson !== payloadJson)
+				attempt = { key: crypto.randomUUID(), payloadJson };
+			return rpc.public.createBooking({
+				slug: business.slug,
+				...payload,
+				idempotencyKey: attempt.key
+			});
+		},
 		onSuccess: (result) => {
+			attempt = null;
 			success = result;
 			toast.success('تم استلام حجزك بنجاح');
 			window.scrollTo({ top: 0, behavior: 'smooth' });

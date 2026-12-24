@@ -1,10 +1,15 @@
 /** Appointments service: domain rules + db. Api layer maps results to HTTP. */
-import { and, asc, eq, gt, gte, inArray, lt, ne } from 'drizzle-orm';
+import { and, asc, eq, gte, sql } from 'drizzle-orm';
 import type { Db } from '../db';
+import { insertSelect } from '../db/batch';
 import * as s from '../db/schema';
-import { ACTIVE_STATUSES, isActiveStatus } from '../../domain/booking';
+import {
+	APPOINTMENT_STATUSES,
+	allowedPreviousStatuses,
+	isActiveStatus,
+	type AppointmentStatus
+} from '../../domain/booking';
 import { zonedToUtc } from '../../shared/slots';
-import { audit } from './booking';
 
 /** Wider window than upcoming-only so filter tabs have data. */
 export async function listAppointmentsWindow(db: Db, businessId: string, days = 30) {
@@ -22,7 +27,13 @@ export async function listAppointmentsWindow(db: Db, businessId: string, days = 
 
 export type RescheduleResult = { ok: true } | { ok: false; code: 404 | 400 | 409; error: string };
 
-/** Move keeping duration; 409 on overlap with another active appointment. */
+/**
+ * Move keeping duration. The preliminary read only derives duration and
+ * error mapping; the claim itself is one guarded UPDATE (active status +
+ * interval-overlap NOT EXISTS inside the statement) batched with its audit
+ * row, so a reschedule racing a new booking into the same interval has
+ * exactly one winner and a cancelled appointment can never be moved.
+ */
 export async function rescheduleAppointment(
 	db: Db,
 	business: s.Business,
@@ -46,63 +57,124 @@ export async function rescheduleAppointment(
 	const newEnd = new Date(newStart.getTime() + durationMs);
 	if (newStart.getTime() < Date.now() - 5 * 60_000)
 		return { ok: false, code: 400, error: 'لا يمكن نقل الموعد إلى وقت مضى' };
-	const clashes = await db
-		.select({ id: s.appointments.id })
-		.from(s.appointments)
-		.where(
-			and(
-				eq(s.appointments.businessId, business.id),
-				eq(s.appointments.staffId, appointment.staffId),
-				ne(s.appointments.id, appointment.id),
-				inArray(s.appointments.status, [...ACTIVE_STATUSES]),
-				lt(s.appointments.startsAt, newEnd),
-				gt(s.appointments.endsAt, newStart)
+
+	const results = (await db.batch([
+		db
+			.update(s.appointments)
+			.set({ startsAt: newStart, endsAt: newEnd })
+			.where(
+				sql`id = ${appointment.id} AND business_id = ${business.id}
+					AND status IN ('pending', 'confirmed')
+					AND NOT EXISTS (
+						SELECT 1 FROM appointments AS other
+						WHERE other.business_id = ${business.id}
+							AND other.staff_id = ${appointment.staffId}
+							AND other.id <> ${appointment.id}
+							AND other.status IN ('pending', 'confirmed', 'completed')
+							AND other.starts_at < ${newEnd.getTime()}
+							AND other.ends_at > ${newStart.getTime()}
+					)`
 			)
+			.returning({ id: s.appointments.id }),
+		insertSelect(
+			db,
+			s.auditLog,
+			sql`
+				SELECT ${crypto.randomUUID()}, ${business.id}, ${userId}, 'appointment.rescheduled',
+					'appointment', ${appointment.id},
+					${`${appointment.referenceCode} → ${date} ${time}`}, ${Date.now()}
+				WHERE changes() > 0
+			`
 		)
+	] as never)) as unknown[];
+	if ((results[0] as { id: string }[]).length) return { ok: true };
+
+	// Lost the claim: distinguish why from current state.
+	const [current] = await db
+		.select()
+		.from(s.appointments)
+		.where(and(eq(s.appointments.id, id), eq(s.appointments.businessId, business.id)))
 		.limit(1);
-	if (clashes.length)
-		return {
-			ok: false,
-			code: 409,
-			error: 'هذا الوقت متعارض مع موعد آخر لنفس الموظف، اختر وقتًا مختلفًا'
-		};
-	await db
-		.update(s.appointments)
-		.set({ startsAt: newStart, endsAt: newEnd })
-		.where(eq(s.appointments.id, appointment.id));
-	await audit(
-		db,
-		business.id,
-		userId,
-		'appointment.rescheduled',
-		'appointment',
-		appointment.id,
-		`${appointment.referenceCode} → ${date} ${time}`
-	);
-	return { ok: true };
+	if (!current) return { ok: false, code: 404, error: 'الموعد غير موجود' };
+	if (!isActiveStatus(current.status))
+		return { ok: false, code: 400, error: 'لا يمكن إعادة جدولة موعد مكتمل أو ملغي' };
+	return {
+		ok: false,
+		code: 409,
+		error: 'هذا الوقت متعارض مع موعد آخر لنفس الموظف، اختر وقتًا مختلفًا'
+	};
 }
 
+export type StatusResult =
+	| { ok: true; appointment: s.Appointment; changed: boolean }
+	| { ok: false; code: 404 | 409; error: string };
+
+/**
+ * Conditional state-machine claim: the UPDATE only fires from a status the
+ * domain allows into the target, batched with its audit row (changes()>0).
+ * Concurrent conflicting transitions have exactly one winner; the loser
+ * gets 409. Re-applying the current status is an idempotent success with
+ * no second audit row. Terminal states can never be revived.
+ */
 export async function setAppointmentStatus(
 	db: Db,
 	businessId: string,
 	userId: string,
 	id: string,
 	status: string
-) {
-	const [updated] = await db
-		.update(s.appointments)
-		.set({ status })
+): Promise<StatusResult> {
+	if (!(APPOINTMENT_STATUSES as readonly string[]).includes(status))
+		return { ok: false, code: 409, error: 'حالة غير صالحة' };
+	const target = status as AppointmentStatus;
+	const allowed = allowedPreviousStatuses(target);
+
+	// No transition leads into this status (e.g. back to pending): only the
+	// idempotent same-status case can succeed.
+	if (!allowed.length) {
+		const [current] = await db
+			.select()
+			.from(s.appointments)
+			.where(and(eq(s.appointments.id, id), eq(s.appointments.businessId, businessId)))
+			.limit(1);
+		if (!current) return { ok: false, code: 404, error: 'الموعد غير موجود' };
+		if (current.status === target) return { ok: true, appointment: current, changed: false };
+		return { ok: false, code: 409, error: 'لا يمكن إعادة الموعد إلى حالة الانتظار' };
+	}
+
+	const results = (await db.batch([
+		db
+			.update(s.appointments)
+			.set({ status: target })
+			.where(
+				sql`id = ${id} AND business_id = ${businessId}
+					AND status IN (${sql.join(
+						allowed.map((a) => sql`${a}`),
+						sql`, `
+					)})`
+			)
+			.returning({ id: s.appointments.id }),
+		insertSelect(
+			db,
+			s.auditLog,
+			sql`
+				SELECT ${crypto.randomUUID()}, ${businessId}, ${userId}, ${`appointment.${target}`},
+					'appointment', appointments.id, appointments.reference_code, ${Date.now()}
+				FROM appointments WHERE appointments.id = ${id} AND changes() > 0
+			`
+		)
+	] as never)) as unknown[];
+	const [current] = await db
+		.select()
+		.from(s.appointments)
 		.where(and(eq(s.appointments.id, id), eq(s.appointments.businessId, businessId)))
-		.returning();
-	if (!updated) return null;
-	await audit(
-		db,
-		businessId,
-		userId,
-		`appointment.${status}`,
-		'appointment',
-		updated.id,
-		updated.referenceCode
-	);
-	return updated;
+		.limit(1);
+	if (!current) return { ok: false, code: 404, error: 'الموعد غير موجود' };
+	if ((results[0] as { id: string }[]).length)
+		return { ok: true, appointment: current, changed: true };
+	if (current.status === target) return { ok: true, appointment: current, changed: false };
+	return {
+		ok: false,
+		code: 409,
+		error: 'تغيّرت حالة الموعد للتو، حدّث الصفحة وحاول مرة أخرى'
+	};
 }

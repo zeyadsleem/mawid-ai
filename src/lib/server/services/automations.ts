@@ -1,6 +1,7 @@
 /** Automations service: reminder rules, webhooks (SSRF-guarded), outbox. */
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { Db } from '../db';
+import { insertSelect } from '../db/batch';
 import * as s from '../db/schema';
 import { audit } from './booking';
 
@@ -73,23 +74,27 @@ export async function createRule(db: Db, businessId: string, actor: string, data
 	return row;
 }
 export async function toggleRule(db: Db, businessId: string, actor: string, id: string) {
-	const [row] = await db
-		.select()
-		.from(s.reminderRules)
-		.where(and(eq(s.reminderRules.id, id), eq(s.reminderRules.businessId, businessId)))
-		.limit(1);
-	if (!row) return null;
-	await db.update(s.reminderRules).set({ active: !row.active }).where(eq(s.reminderRules.id, id));
-	await audit(
-		db,
-		businessId,
-		actor,
-		row.active ? 'rule.deactivated' : 'rule.activated',
-		'reminder_rule',
-		id,
-		row.name
-	);
-	return row;
+	// Single-statement flip (see catalog toggles): no stale read-then-write.
+	const results = (await db.batch([
+		db
+			.update(s.reminderRules)
+			.set({ active: sql`1 - active` })
+			.where(and(eq(s.reminderRules.id, id), eq(s.reminderRules.businessId, businessId)))
+			.returning({ id: s.reminderRules.id }),
+		insertSelect(
+			db,
+			s.auditLog,
+			sql`
+			SELECT ${crypto.randomUUID()}, ${businessId}, ${actor},
+				CASE WHEN reminder_rules.active = 1 THEN 'rule.activated' ELSE 'rule.deactivated' END,
+				'reminder_rule', reminder_rules.id, reminder_rules.name, ${Date.now()}
+			FROM reminder_rules WHERE reminder_rules.id = ${id} AND changes() > 0
+			`
+		)
+	] as never)) as unknown[];
+	if (!(results[0] as { id: string }[]).length) return null;
+	const [row] = await db.select().from(s.reminderRules).where(eq(s.reminderRules.id, id)).limit(1);
+	return row ?? null;
 }
 export async function deleteRule(db: Db, businessId: string, actor: string, id: string) {
 	const deleted = await db
@@ -112,23 +117,27 @@ export async function createWebhook(
 	return row;
 }
 export async function toggleWebhook(db: Db, businessId: string, actor: string, id: string) {
-	const [row] = await db
-		.select()
-		.from(s.webhooks)
-		.where(and(eq(s.webhooks.id, id), eq(s.webhooks.businessId, businessId)))
-		.limit(1);
-	if (!row) return null;
-	await db.update(s.webhooks).set({ active: !row.active }).where(eq(s.webhooks.id, id));
-	await audit(
-		db,
-		businessId,
-		actor,
-		row.active ? 'webhook.deactivated' : 'webhook.activated',
-		'webhook',
-		id,
-		row.url
-	);
-	return row;
+	// Single-statement flip (see catalog toggles): no stale read-then-write.
+	const results = (await db.batch([
+		db
+			.update(s.webhooks)
+			.set({ active: sql`1 - active` })
+			.where(and(eq(s.webhooks.id, id), eq(s.webhooks.businessId, businessId)))
+			.returning({ id: s.webhooks.id }),
+		insertSelect(
+			db,
+			s.auditLog,
+			sql`
+			SELECT ${crypto.randomUUID()}, ${businessId}, ${actor},
+				CASE WHEN webhooks.active = 1 THEN 'webhook.activated' ELSE 'webhook.deactivated' END,
+				'webhook', webhooks.id, webhooks.url, ${Date.now()}
+			FROM webhooks WHERE webhooks.id = ${id} AND changes() > 0
+			`
+		)
+	] as never)) as unknown[];
+	if (!(results[0] as { id: string }[]).length) return null;
+	const [row] = await db.select().from(s.webhooks).where(eq(s.webhooks.id, id)).limit(1);
+	return row ?? null;
 }
 export async function deleteWebhook(db: Db, businessId: string, actor: string, id: string) {
 	const deleted = await db

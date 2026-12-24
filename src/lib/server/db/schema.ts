@@ -1,4 +1,5 @@
 import { integer, real, sqliteTable, text, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
 
 /* ------------------------------------------------------------------ */
 /* Better Auth core tables (generated shape, provider: sqlite)         */
@@ -134,17 +135,31 @@ export const staff = sqliteTable('staff', {
 	createdAt: createdAt()
 });
 
-export const workingHours = sqliteTable('working_hours', {
-	id: id(),
-	businessId: text('business_id')
-		.notNull()
-		.references(() => businesses.id, { onDelete: 'cascade' }),
-	staffId: text('staff_id').references(() => staff.id, { onDelete: 'cascade' }),
-	dayOfWeek: integer('day_of_week').notNull(), // 0=Sunday … 6=Saturday
-	startMin: integer('start_min').notNull(), // minutes from midnight, business local time
-	endMin: integer('end_min').notNull(),
-	isOpen: integer('is_open', { mode: 'boolean' }).notNull().default(true)
-});
+export const workingHours = sqliteTable(
+	'working_hours',
+	{
+		id: id(),
+		businessId: text('business_id')
+			.notNull()
+			.references(() => businesses.id, { onDelete: 'cascade' }),
+		staffId: text('staff_id').references(() => staff.id, { onDelete: 'cascade' }),
+		dayOfWeek: integer('day_of_week').notNull(), // 0=Sunday … 6=Saturday
+		startMin: integer('start_min').notNull(), // minutes from midnight, business local time
+		endMin: integer('end_min').notNull(),
+		isOpen: integer('is_open', { mode: 'boolean' }).notNull().default(true)
+	},
+	(t) => [
+		// One row per business-wide day and one per staff day: concurrent
+		// saveHours batches can never duplicate a day (NULL staff needs a
+		// partial index — a plain unique treats NULLs as distinct).
+		uniqueIndex('working_hours_business_day_idx')
+			.on(t.businessId, t.dayOfWeek)
+			.where(sql`${t.staffId} IS NULL`),
+		uniqueIndex('working_hours_staff_day_idx')
+			.on(t.businessId, t.staffId, t.dayOfWeek)
+			.where(sql`${t.staffId} IS NOT NULL`)
+	]
+);
 
 export const clients = sqliteTable(
 	'clients',
@@ -155,13 +170,16 @@ export const clients = sqliteTable(
 			.references(() => businesses.id, { onDelete: 'cascade' }),
 		name: text('name').notNull(),
 		phone: text('phone').notNull(),
+		// Canonical identity (domain normalizePhone); unique per business so
+		// concurrent bookings with the same number can never split a client.
+		phoneNormalized: text('phone_normalized').notNull().default(''),
 		email: text('email').notNull().default(''),
 		tags: text('tags').notNull().default('[]'), // JSON string[]
 		notes: text('notes').notNull().default(''),
 		lastVisitAt: integer('last_visit_at', { mode: 'timestamp_ms' }),
 		createdAt: createdAt()
 	},
-	(t) => [index('clients_business_phone_idx').on(t.businessId, t.phone)]
+	(t) => [uniqueIndex('clients_business_phone_normalized_idx').on(t.businessId, t.phoneNormalized)]
 );
 
 export const appointments = sqliteTable(
@@ -186,13 +204,19 @@ export const appointments = sqliteTable(
 		status: text('status').notNull().default('pending'),
 		source: text('source').notNull().default('public'), // public | ai | dashboard | api
 		referenceCode: text('reference_code').notNull().unique(),
+		// Client-generated idempotency key + request fingerprint: a retry
+		// after a lost response replays the original booking instead of
+		// creating a second one (unique per business below).
+		idempotencyKey: text('idempotency_key'),
+		idempotencyFingerprint: text('idempotency_fingerprint'),
 		notes: text('notes').notNull().default(''),
 		priceSnapshot: real('price_snapshot').notNull().default(0),
 		createdAt: createdAt()
 	},
 	(t) => [
 		index('appointments_business_start_idx').on(t.businessId, t.startsAt),
-		index('appointments_staff_start_idx').on(t.staffId, t.startsAt)
+		index('appointments_staff_start_idx').on(t.staffId, t.startsAt),
+		uniqueIndex('appointments_business_idempotency_idx').on(t.businessId, t.idempotencyKey)
 	]
 );
 

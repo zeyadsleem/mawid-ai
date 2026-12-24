@@ -3,6 +3,7 @@ import type { Db } from './db';
 import * as s from './db/schema';
 import { addDays, localDateStr, zonedToUtc } from '../shared/slots';
 import { referenceCode } from '../utils';
+import { normalizePhone } from '../domain/booking';
 
 export const DEMO_EMAIL = 'demo@mawid.app';
 export const DEMO_PASSWORD = 'demo1234';
@@ -161,6 +162,7 @@ export async function seedDemo(db: Db, ownerId: string, reset = false) {
 				businessId: business.id,
 				name,
 				phone,
+				phoneNormalized: normalizePhone(phone),
 				email: `client${i + 1}@example.com`,
 				tags: JSON.stringify(tags),
 				notes: i % 4 === 0 ? 'يفضّل المواعيد المسائية بعد العمل.' : ''

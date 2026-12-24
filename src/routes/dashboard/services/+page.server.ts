@@ -91,7 +91,7 @@ export const actions: Actions = {
 		const id = String((await request.formData()).get('id') ?? '');
 		const row = await toggleService(db, business.id, user.email, id);
 		if (!row) return bad('الخدمة غير موجودة');
-		return ok(row.active ? 'تم إيقاف الخدمة' : 'تم تفعيل الخدمة');
+		return ok(row.active ? 'تم تفعيل الخدمة' : 'تم إيقاف الخدمة');
 	},
 
 	deleteService: async ({ request, locals, platform }) => {
@@ -115,7 +115,7 @@ export const actions: Actions = {
 		const id = String((await request.formData()).get('id') ?? '');
 		const row = await toggleStaff(db, business.id, user.email, id);
 		if (!row) return bad('عضو الفريق غير موجود');
-		return ok(row.active ? 'تم إيقاف العضو' : 'تم تفعيل العضو');
+		return ok(row.active ? 'تم تفعيل العضو' : 'تم إيقاف العضو');
 	},
 
 	deleteStaff: async ({ request, locals, platform }) => {

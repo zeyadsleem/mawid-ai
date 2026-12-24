@@ -85,13 +85,18 @@ export const rpcRouter = os.router({
 			const result = await createBooking(context.db, { business, ...body, source: 'public' });
 			if (!result.ok) {
 				throw new ORPCError('CONFLICT', {
-					message: 'هذا الموعد لم يعد متاحًا، اختر وقتًا آخر.'
+					message:
+						result.error === 'idempotency_conflict'
+							? 'طلب مكرر ببيانات مختلفة، حدّث الصفحة وحاول مرة أخرى.'
+							: 'هذا الموعد لم يعد متاحًا، اختر وقتًا آخر.'
 				});
 			}
-			await fireWebhooks(context.db, business.id, 'booking.created', {
-				referenceCode: result.appointment.referenceCode,
-				startsAt: result.appointment.startsAt.toISOString()
-			});
+			// Replay of an earlier attempt: no duplicate webhook.
+			if (!result.replayed)
+				await fireWebhooks(context.db, business.id, 'booking.created', {
+					referenceCode: result.appointment.referenceCode,
+					startsAt: result.appointment.startsAt.toISOString()
+				});
 			return {
 				referenceCode: result.appointment.referenceCode,
 				startsAt: result.appointment.startsAt.toISOString(),
@@ -109,7 +114,7 @@ export const rpcRouter = os.router({
 					conversationId: input.conversationId,
 					clientName: input.clientName
 				},
-				(m) => aiReply(context.db, business, m)
+				(m, conversationId) => aiReply(context.db, business, m, undefined, conversationId)
 			);
 		})
 	},
@@ -145,15 +150,18 @@ export const rpcRouter = os.router({
 
 		setAppointmentStatus: os.dashboard.setAppointmentStatus.handler(async ({ input, context }) => {
 			const { business, userId } = await requireRpcBusiness(context);
-			const updated = await setAppointmentStatus(
+			const result = await setAppointmentStatus(
 				context.db,
 				business.id,
 				userId,
 				input.id,
 				input.status
 			);
-			if (!updated) throw new ORPCError('NOT_FOUND', { message: 'not_found' });
-			return { id: updated.id, status: updated.status };
+			if (!result.ok)
+				throw new ORPCError(result.code === 404 ? 'NOT_FOUND' : 'CONFLICT', {
+					message: result.error
+				});
+			return { id: result.appointment.id, status: result.appointment.status };
 		}),
 
 		clients: os.dashboard.clients.handler(async ({ context }) => {

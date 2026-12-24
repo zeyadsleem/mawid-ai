@@ -13,7 +13,7 @@ describe('utils', () => {
 		expect(initials('sara')).toBe('S');
 	});
 	it('referenceCode has the MWD- prefix', () => {
-		expect(referenceCode()).toMatch(/^MWD-[A-Z0-9]{4}$/);
+		expect(referenceCode()).toMatch(/^MWD-[A-Z0-9]{8}$/);
 	});
 	it('slugify normalizes and trims', () => {
 		expect(slugify('  Cairo Dental Clinic! ')).toBe('cairo-dental-clinic');

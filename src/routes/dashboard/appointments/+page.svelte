@@ -81,7 +81,12 @@
 				L(`تم تحديث حالة الموعد إلى «${i18n.t(`status_${status}` as DictKey)}»`, 'Appointment updated')
 			);
 		},
-		onError: () => toast.error(L('تعذّر تحديث حالة الموعد، حاول مرة أخرى', 'Could not update the appointment'))
+		onError: () => {
+			// A 409 means another screen won the transition — refetch so the
+			// row shows the server's current status, not our stale copy.
+			queryClient.invalidateQueries({ queryKey: ['dashboard', 'appointments'] });
+			toast.error(L('تغيّرت حالة الموعد للتو، تم تحديث القائمة', 'Appointment changed elsewhere — list refreshed'));
+		}
 	}));
 
 	function isMutating(id: string) {

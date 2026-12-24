@@ -16,7 +16,11 @@ export function initials(name: string): string {
 }
 
 export function referenceCode(): string {
-	const part = Math.random().toString(36).slice(2, 6).toUpperCase();
+	// 8 base36 chars from a CSPRNG (~2.8e12 codes); booking creation also
+	// retries on the unique constraint, so a collision never loses a booking.
+	const bytes = crypto.getRandomValues(new Uint8Array(8));
+	const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+	const part = [...bytes].map((b) => alphabet[b % 36]).join('');
 	return `MWD-${part}`;
 }
 

@@ -193,14 +193,17 @@ export const actions: Actions = {
 		}
 
 		try {
-			await createWorkspace(
+			const created = await createWorkspace(
 				db,
 				locals.user,
 				input,
 				SAMPLE_SERVICES[input.type] ?? SAMPLE_SERVICES.other,
 				OWNER_TITLES[input.type] ?? 'صاحب المنشأة'
 			);
-		} catch {
+			// A concurrent submit already created the workspace.
+			if (!created) redirect(303, '/dashboard');
+		} catch (error) {
+			if (error && typeof error === 'object' && 'status' in error) throw error;
 			return fail(400, {
 				error: 'هذا الرابط مستخدم بالفعل، جرّب رابطًا آخر.',
 				errors: { slug: 'هذا الرابط محجوز لمنشأة أخرى — جرّب إضافة المدينة أو رقمًا.' } as Record<

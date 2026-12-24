@@ -1,7 +1,8 @@
 import { and, asc, eq } from 'drizzle-orm';
 import type { Db } from '../db';
 import * as s from '../db/schema';
-import { availability, createBooking } from './booking';
+import { availability, createBooking, findBookingByIdempotencyKey } from './booking';
+import { normalizePhone } from '../../domain/booking';
 import { addDays, localDateStr, minutesLabel } from '../../shared/slots';
 import { money } from '../../shared/format';
 import { getEnv, type MawidEnv } from '../env';
@@ -59,7 +60,8 @@ export async function aiReply(
 	db: Db,
 	business: s.Business,
 	message: string,
-	env: MawidEnv = getEnv()
+	env: MawidEnv = getEnv(),
+	conversationId?: string
 ): Promise<AiReply> {
 	const kb = await knowledgeBase(db, business);
 	const apiKey = env.AI_API_KEY;
@@ -70,7 +72,7 @@ export async function aiReply(
 			// fall through to deterministic demo mode
 		}
 	}
-	return demoReply(db, business, kb, message);
+	return demoReply(db, business, kb, message, conversationId);
 }
 
 async function providerReply(
@@ -115,7 +117,8 @@ async function demoReply(
 	db: Db,
 	business: s.Business,
 	kb: Awaited<ReturnType<typeof knowledgeBase>>,
-	message: string
+	message: string,
+	conversationId?: string
 ): Promise<AiReply> {
 	const text = message.toLowerCase();
 	const has = (...words: string[]) => words.some((w) => text.includes(w));
@@ -130,6 +133,20 @@ async function demoReply(
 			) ?? kb.services[0];
 		const staffMember = kb.staff[0];
 		if (service && staffMember) {
+			// Idempotency per conversation+phone+service: repeating the same
+			// chat request replays the original booking instead of booking
+			// the next free slot. After a cancellation, a fresh attempt key
+			// is derived from the cancelled booking id.
+			let idempotencyKey = `ai:${conversationId ?? 'anon'}:${normalizePhone(phone ?? '')}:${service.id}`;
+			const prior = await findBookingByIdempotencyKey(db, business.id, idempotencyKey);
+			if (prior && prior.status !== 'cancelled') {
+				return {
+					reply: `حجزك موجود بالفعل لخدمة «${service.name}». كود الحجز: ${prior.referenceCode}.`,
+					bookingCode: prior.referenceCode,
+					mode: 'demo'
+				};
+			}
+			if (prior) idempotencyKey = `${idempotencyKey}:${prior.id}`;
 			const today = localDateStr(new Date(), business.timezone);
 			const startOffset = has('بكرة', 'غدًا', 'غدا', 'tomorrow') ? 1 : 0;
 			for (const date of [0, 1, 2].map((n) => addDays(today, startOffset + n))) {
@@ -148,8 +165,18 @@ async function demoReply(
 							'عميل من المساعد الذكي',
 						clientPhone: phone,
 						source: 'ai',
-						status: 'pending'
+						status: 'pending',
+						idempotencyKey
 					});
+					if (!result.ok && result.error === 'idempotency_conflict') {
+						const twin = await findBookingByIdempotencyKey(db, business.id, idempotencyKey);
+						if (twin)
+							return {
+								reply: `حجزك موجود بالفعل لخدمة «${service.name}». كود الحجز: ${twin.referenceCode}.`,
+								bookingCode: twin.referenceCode,
+								mode: 'demo'
+							};
+					}
 					if (result.ok) {
 						return {
 							reply: `تم إنشاء حجز مبدئي لخدمة «${service.name}» يوم ${date} الساعة ${free.label} مع ${staffMember.name}. كود الحجز: ${result.appointment.referenceCode}. سيصلك تأكيد قريبًا على واتساب.`,
@@ -188,6 +215,20 @@ async function demoReply(
 		const service = kb.services[0];
 		const staffMember = kb.staff[0];
 		if (service && staffMember) {
+			// Idempotency per conversation+phone+service: repeating the same
+			// chat request replays the original booking instead of booking
+			// the next free slot. After a cancellation, a fresh attempt key
+			// is derived from the cancelled booking id.
+			let idempotencyKey = `ai:${conversationId ?? 'anon'}:${normalizePhone(phone ?? '')}:${service.id}`;
+			const prior = await findBookingByIdempotencyKey(db, business.id, idempotencyKey);
+			if (prior && prior.status !== 'cancelled') {
+				return {
+					reply: `حجزك موجود بالفعل لخدمة «${service.name}». كود الحجز: ${prior.referenceCode}.`,
+					bookingCode: prior.referenceCode,
+					mode: 'demo'
+				};
+			}
+			if (prior) idempotencyKey = `${idempotencyKey}:${prior.id}`;
 			const today = localDateStr(new Date(), business.timezone);
 			const date = has('بكرة', 'غدًا', 'غدا', 'tomorrow') ? addDays(today, 1) : today;
 			const slots = (await availability(db, business, service.id, staffMember.id, date))

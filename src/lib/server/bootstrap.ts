@@ -4,6 +4,7 @@ import * as s from './db/schema';
 import { getEnv } from './env';
 import { getAuth } from './auth';
 import { seedDemo, DEMO_EMAIL, DEMO_PASSWORD, DEMO_SLUG } from './seed';
+import { upgradeConcurrencySchema } from './db/upgrade';
 // The generated Drizzle migration, bundled so a fresh database (local SQLite
 // file or a brand-new D1) can self-provision on first request. On Cloudflare,
 // Alchemy also applies migrations at deploy time; this is the safety net that
@@ -40,6 +41,8 @@ async function bootstrap() {
 			if (trimmed) await db.run(sql.raw(trimmed));
 		}
 	}
+
+	await upgradeConcurrencySchema(db);
 
 	if (getEnv().SEED_DEMO === 'false') return;
 
