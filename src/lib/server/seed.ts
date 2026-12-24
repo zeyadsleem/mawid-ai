@@ -155,20 +155,26 @@ export async function seedDemo(db: Db, ownerId: string, reset = false) {
 		['عمر فاروق', '01155667788', []],
 		['سلمى ناصر', '01022334455', ['جديد']]
 	] as const;
-	const clientRows = await db
-		.insert(s.clients)
-		.values(
-			clientNames.map(([name, phone, tags], i) => ({
-				businessId: business.id,
-				name,
-				phone,
-				phoneNormalized: normalizePhone(phone),
-				email: `client${i + 1}@example.com`,
-				tags: JSON.stringify(tags),
-				notes: i % 4 === 0 ? 'يفضّل المواعيد المسائية بعد العمل.' : ''
-			}))
-		)
-		.returning();
+	// D1 caps bound variables per statement (~100): 12 clients x 9 params
+	// (incl. phone_normalized) exceeds it, so insert in small chunks.
+	const clientValues = clientNames.map(([name, phone, tags], i) => ({
+		businessId: business.id,
+		name,
+		phone,
+		phoneNormalized: normalizePhone(phone),
+		email: `client${i + 1}@example.com`,
+		tags: JSON.stringify(tags),
+		notes: i % 4 === 0 ? 'يفضّل المواعيد المسائية بعد العمل.' : ''
+	}));
+	const clientRows: (typeof s.clients.$inferSelect)[] = [];
+	for (let i = 0; i < clientValues.length; i += 5) {
+		clientRows.push(
+			...(await db
+				.insert(s.clients)
+				.values(clientValues.slice(i, i + 5))
+				.returning())
+		);
+	}
 
 	const rand = rng(42);
 	const today = localDateStr(new Date(), business.timezone);
