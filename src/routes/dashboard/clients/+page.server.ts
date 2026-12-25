@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
-import { requireBusiness } from '#lib/server/api/context.ts';
+import { mutationOpts, requireBusiness } from '#lib/server/api/context.ts';
 import { clientsWithAppointments, createClient } from '#lib/server/services/clients.ts';
 import { safeTags } from '#lib/shared/tags.ts';
 
@@ -11,6 +11,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { clientRows, appts } = await clientsWithAppointments(db, business.id);
 
 	return {
+		addClientKey: crypto.randomUUID(),
 		business: {
 			id: business.id,
 			name: business.name,
@@ -71,15 +72,29 @@ export const actions: Actions = {
 			});
 		}
 
-		const client = await createClient(db, business.id, user.id, parsed.data);
-		if (!client) {
+		const created = await createClient(
+			db,
+			business.id,
+			user.id,
+			parsed.data,
+			mutationOpts(formData)
+		);
+		if (!created.ok) {
 			return fail(409, {
 				success: false,
-				error: 'يوجد عميل مسجل بهذا الرقم بالفعل',
+				error:
+					created.error === 'duplicate'
+						? 'يوجد عميل مسجل بهذا الرقم بالفعل'
+						: 'طلب مكرر ببيانات مختلفة، حدّث الصفحة وحاول مرة أخرى.',
 				message: null,
 				values
 			});
 		}
-		return { success: true, error: null, message: `تمت إضافة العميل ${client.name}`, values: null };
+		return {
+			success: true,
+			error: null,
+			message: `تمت إضافة العميل ${created.value.name}`,
+			values: null
+		};
 	}
 };

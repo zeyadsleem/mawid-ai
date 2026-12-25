@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireBusiness } from '#lib/server/api/context.ts';
+import { mutationErrorMessage, mutationOpts, requireBusiness } from '#lib/server/api/context.ts';
 import {
 	inboxData,
 	replyToConversation,
@@ -30,6 +30,8 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 				clientName: c.clientName,
 				channel: c.channel,
 				status: c.status,
+				version: c.version,
+				statusKey: crypto.randomUUID(),
 				createdAt: c.createdAt.toISOString(),
 				messageCount: msgs.length,
 				lastMessage: last ? last.content : '',
@@ -56,6 +58,7 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 		: [];
 
 	return {
+		replyKey: crypto.randomUUID(),
 		conversations,
 		selectedId: selected?.id ?? null,
 		thread,
@@ -71,7 +74,8 @@ export const load: PageServerLoad = async ({ locals, platform, url }) => {
 
 const replySchema = z.object({
 	conversationId: z.string().min(1),
-	content: z.string().trim().min(1, 'اكتب رسالة أولًا').max(2000)
+	content: z.string().trim().min(1, 'اكتب رسالة أولًا').max(2000),
+	idempotencyKey: z.string().uuid().optional()
 });
 
 const statusSchema = z.object({
@@ -89,24 +93,37 @@ export const actions: Actions = {
 			business.id,
 			user.email,
 			parsed.data.conversationId,
-			parsed.data.content
+			parsed.data.content,
+			parsed.data.idempotencyKey
 		);
-		if (!conv) return bad('المحادثة غير موجودة');
+		if (!conv.ok)
+			return fail(conv.error === 'not_found' ? 404 : 409, {
+				success: false,
+				error: mutationErrorMessage(conv.error, 'المحادثة غير موجودة'),
+				message: null as string | null
+			});
 		return ok('تم إرسال الرد');
 	},
 
 	setStatus: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const parsed = statusSchema.safeParse(Object.fromEntries((await request.formData()).entries()));
+		const formData = await request.formData();
+		const parsed = statusSchema.safeParse(Object.fromEntries(formData.entries()));
 		if (!parsed.success) return bad('حالة غير صالحة');
 		const updated = await setConversationStatus(
 			db,
 			business.id,
 			user.email,
 			parsed.data.conversationId,
-			parsed.data.status
+			parsed.data.status,
+			mutationOpts(formData)
 		);
-		if (!updated) return bad('المحادثة غير موجودة');
+		if (!updated.ok)
+			return fail(updated.error === 'not_found' ? 404 : 409, {
+				success: false,
+				error: mutationErrorMessage(updated.error, 'المحادثة غير موجودة'),
+				message: null as string | null
+			});
 		const labels: Record<string, string> = {
 			open: 'أُعيد فتح المحادثة',
 			escalated: 'تم تصعيد المحادثة لفريقك',

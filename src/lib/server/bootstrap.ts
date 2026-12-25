@@ -12,20 +12,37 @@ import { upgradeConcurrencySchema } from './db/upgrade';
 import migrationSql from '../../../migrations/0000_pale_leech.sql?raw';
 
 let ready: Promise<void> | null = null;
+let failures = 0;
+let retryNotBefore = 0;
+let lastError: unknown = null;
 
 /**
  * Idempotent first-request bootstrap:
  * 1. create tables if the database is empty,
  * 2. seed the demo workspace (unless SEED_DEMO=false).
- * Runs once per isolate/process; failures reset so the next request retries.
+ * Runs once per isolate/process. On failure a circuit-breaker applies:
+ * requests during the cooldown fail fast with the cached error instead of
+ * every request re-running the full bootstrap (retry-storm against a sick
+ * D1). Cooldown backs off exponentially with jitter, capped at 30s.
  */
 export function ensureReady(): Promise<void> {
 	if (!ready) {
-		ready = bootstrap().catch((error) => {
-			ready = null;
-			console.error('[mawid] bootstrap failed', error);
-			throw error;
-		});
+		if (Date.now() < retryNotBefore) return Promise.reject(lastError);
+		ready = bootstrap()
+			.then(() => {
+				failures = 0;
+				retryNotBefore = 0;
+				lastError = null;
+			})
+			.catch((error) => {
+				ready = null;
+				failures += 1;
+				lastError = error;
+				const backoff = Math.min(30_000, 1000 * 2 ** Math.min(failures - 1, 5));
+				retryNotBefore = Date.now() + backoff + Math.random() * 250;
+				console.error('[mawid] bootstrap failed', error);
+				throw error;
+			});
 	}
 	return ready;
 }

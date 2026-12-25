@@ -37,7 +37,7 @@ export async function createWorkspace(
 			sql`
 				SELECT ${businessId}, ${user.id}, ${input.name}, ${input.nameEn}, ${input.slug},
 					${input.type}, '', ${input.phone}, ${input.phone}, ${user.email}, ${input.city}, '',
-					'#0d9488', 'Africa/Cairo', 'EGP', 'ar', 30, ${nowMs}
+					'#0d9488', 'Africa/Cairo', 'EGP', 'ar', 30, ${nowMs}, 1, 1
 				WHERE NOT EXISTS (SELECT 1 FROM members WHERE user_id = ${user.id})
 			`
 		).returning({ id: s.businesses.id }),
@@ -68,7 +68,7 @@ export async function createWorkspace(
 				s.services,
 				sql`
 					SELECT ${crypto.randomUUID()}, businesses.id, ${svc.name}, ${svc.nameEn},
-						${svc.description}, ${svc.durationMin}, ${svc.price}, ${svc.color}, 1, ${nowMs}
+						${svc.description}, ${svc.durationMin}, ${svc.price}, ${svc.color}, 1, ${nowMs}, 1
 					FROM businesses WHERE businesses.id = ${businessId}
 				`
 			)
@@ -79,7 +79,7 @@ export async function createWorkspace(
 		dependent(
 			s.staff,
 			sql`
-				SELECT ${crypto.randomUUID()}, businesses.id, ${user.name}, ${ownerTitle}, '', '#0d9488', 1, ${nowMs}
+				SELECT ${crypto.randomUUID()}, businesses.id, ${user.name}, ${ownerTitle}, '', '#0d9488', 1, ${nowMs}, 1
 				FROM businesses WHERE businesses.id = ${businessId}
 			`
 		)

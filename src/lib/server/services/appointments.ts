@@ -40,7 +40,8 @@ export async function rescheduleAppointment(
 	userId: string,
 	id: string,
 	date: string,
-	time: string
+	time: string,
+	expectedStartsAtMs?: number
 ): Promise<RescheduleResult> {
 	const [appointment] = await db
 		.select()
@@ -96,8 +97,22 @@ export async function rescheduleAppointment(
 		.where(and(eq(s.appointments.id, id), eq(s.appointments.businessId, business.id)))
 		.limit(1);
 	if (!current) return { ok: false, code: 404, error: 'الموعد غير موجود' };
+	// Lost-response replay: already at the requested target = success,
+	// no second move and no second audit row.
+	if (
+		current.startsAt.getTime() === newStart.getTime() &&
+		current.endsAt.getTime() === newEnd.getTime() &&
+		isActiveStatus(current.status)
+	)
+		return { ok: true };
 	if (!isActiveStatus(current.status))
 		return { ok: false, code: 400, error: 'لا يمكن إعادة جدولة موعد مكتمل أو ملغي' };
+	if (expectedStartsAtMs !== undefined && current.startsAt.getTime() !== expectedStartsAtMs)
+		return {
+			ok: false,
+			code: 409,
+			error: 'تغيّر وقت الموعد للتو، حدّث الصفحة وحاول مرة أخرى'
+		};
 	return {
 		ok: false,
 		code: 409,

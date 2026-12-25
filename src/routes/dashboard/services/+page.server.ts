@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireBusiness } from '#lib/server/api/context.ts';
+import { mutationErrorMessage, mutationOpts, requireBusiness } from '#lib/server/api/context.ts';
 import {
 	catalogData,
 	createService,
@@ -8,22 +8,43 @@ import {
 	deleteService,
 	deleteStaff,
 	saveHours,
-	toggleService,
-	toggleStaff,
+	setServiceActive,
+	setStaffActive,
 	updateService
 } from '#lib/server/services/catalog.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const ok = (message: string) => ({ success: true, error: null as string | null, message });
 const bad = (error: string) => fail(400, { success: false, error, message: null as string | null });
+const conflict = (error: string) =>
+	fail(409, { success: false, error, message: null as string | null });
+
+function mutationError(error: string, notFound: string) {
+	return error === 'not_found' ? bad(notFound) : conflict(mutationErrorMessage(error, notFound));
+}
 
 export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { db, business } = await requireBusiness(locals, platform);
-	const { serviceRows, staffRows, hourRows } = await catalogData(db, business.id);
+	const { serviceRows, staffRows, hourRows, hoursVersion } = await catalogData(db, business.id);
 	const byDay = new Map(hourRows.map((h) => [h.dayOfWeek, h]));
 	return {
-		services: serviceRows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
-		staff: staffRows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
+		// Fresh per-intent idempotency keys on every load: a retry of the
+		// same rendered form replays, the next intent gets a new key.
+		createStaffKey: crypto.randomUUID(),
+		hoursKey: crypto.randomUUID(),
+		hoursVersion,
+		services: serviceRows.map((r) => ({
+			...r,
+			createdAt: r.createdAt.toISOString(),
+			toggleKey: crypto.randomUUID(),
+			deleteKey: crypto.randomUUID()
+		})),
+		staff: staffRows.map((r) => ({
+			...r,
+			createdAt: r.createdAt.toISOString(),
+			toggleKey: crypto.randomUUID(),
+			deleteKey: crypto.randomUUID()
+		})),
 		// Always hand the editor a full 7-day grid (0=Sunday … 6=Saturday).
 		hours: Array.from({ length: 7 }, (_, dayOfWeek) => {
 			const row = byDay.get(dayOfWeek);
@@ -66,63 +87,108 @@ function formObject(formData: FormData) {
 export const actions: Actions = {
 	createService: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const parsed = serviceSchema.safeParse(formObject(await request.formData()));
+		const formData = await request.formData();
+		const parsed = serviceSchema.safeParse(formObject(formData));
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
-		await createService(db, business.id, user.email, parsed.data);
+		const created = await createService(
+			db,
+			business.id,
+			user.email,
+			parsed.data,
+			mutationOpts(formData)
+		);
+		if (!created.ok) return mutationError(created.error, 'الخدمة غير موجودة');
 		return ok('تمت إضافة الخدمة');
 	},
 
 	updateService: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const data = formObject(await request.formData());
+		const formData = await request.formData();
+		const data = formObject(formData);
 		const id = String(data.id ?? '');
 		const parsed = serviceSchema.safeParse(data);
 		if (!id || !parsed.success)
 			return bad(
 				parsed.success ? 'خدمة غير محددة' : (parsed.error.issues[0]?.message ?? 'بيانات غير صالحة')
 			);
-		const updated = await updateService(db, business.id, user.email, id, parsed.data);
-		if (!updated) return bad('الخدمة غير موجودة');
+		const updated = await updateService(
+			db,
+			business.id,
+			user.email,
+			id,
+			parsed.data,
+			mutationOpts(formData)
+		);
+		if (!updated.ok) return mutationError(updated.error, 'الخدمة غير موجودة');
 		return ok('تم حفظ تعديلات الخدمة');
 	},
 
 	toggleService: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const id = String((await request.formData()).get('id') ?? '');
-		const row = await toggleService(db, business.id, user.email, id);
-		if (!row) return bad('الخدمة غير موجودة');
-		return ok(row.active ? 'تم تفعيل الخدمة' : 'تم إيقاف الخدمة');
+		const formData = await request.formData();
+		const id = String(formData.get('id') ?? '');
+		// Desired state, never a flip: retries converge instead of reversing.
+		const desired = String(formData.get('active') ?? '') === 'true';
+		const row = await setServiceActive(
+			db,
+			business.id,
+			user.email,
+			id,
+			desired,
+			mutationOpts(formData)
+		);
+		if (!row.ok) return mutationError(row.error, 'الخدمة غير موجودة');
+		return ok(row.value.active ? 'تم تفعيل الخدمة' : 'تم إيقاف الخدمة');
 	},
 
 	deleteService: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const id = String((await request.formData()).get('id') ?? '');
-		const deleted = await deleteService(db, business.id, user.email, id);
-		if (!deleted) return bad('الخدمة غير موجودة');
+		const formData = await request.formData();
+		const id = String(formData.get('id') ?? '');
+		const deleted = await deleteService(db, business.id, user.email, id, mutationOpts(formData));
+		if (!deleted.ok) return mutationError(deleted.error, 'الخدمة غير موجودة');
 		return ok('تم حذف الخدمة');
 	},
 
 	createStaff: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const parsed = staffSchema.safeParse(formObject(await request.formData()));
+		const formData = await request.formData();
+		const parsed = staffSchema.safeParse(formObject(formData));
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
-		await createStaff(db, business.id, user.email, parsed.data);
+		const created = await createStaff(
+			db,
+			business.id,
+			user.email,
+			parsed.data,
+			mutationOpts(formData)
+		);
+		if (!created.ok) return mutationError(created.error, 'عضو الفريق غير موجود');
 		return ok('تمت إضافة عضو الفريق');
 	},
 
 	toggleStaff: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const id = String((await request.formData()).get('id') ?? '');
-		const row = await toggleStaff(db, business.id, user.email, id);
-		if (!row) return bad('عضو الفريق غير موجود');
-		return ok(row.active ? 'تم تفعيل العضو' : 'تم إيقاف العضو');
+		const formData = await request.formData();
+		const id = String(formData.get('id') ?? '');
+		const desired = String(formData.get('active') ?? '') === 'true';
+		const row = await setStaffActive(
+			db,
+			business.id,
+			user.email,
+			id,
+			desired,
+			mutationOpts(formData)
+		);
+		if (!row.ok) return mutationError(row.error, 'عضو الفريق غير موجود');
+		return ok(row.value.active ? 'تم تفعيل العضو' : 'تم إيقاف العضو');
 	},
 
 	deleteStaff: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const id = String((await request.formData()).get('id') ?? '');
-		const deleted = await deleteStaff(db, business.id, user.email, id);
-		if (!deleted) return bad('عضو الفريق غير موجود');
+		const formData = await request.formData();
+		const id = String(formData.get('id') ?? '');
+		const deleted = await deleteStaff(db, business.id, user.email, id, mutationOpts(formData));
+		if (!deleted.ok) return mutationError(deleted.error, 'عضو الفريق غير موجود');
 		return ok('تم حذف عضو الفريق');
 	},
 
@@ -144,7 +210,8 @@ export const actions: Actions = {
 			if (isOpen && endMin <= startMin) return bad('وقت الإغلاق يجب أن يكون بعد وقت الفتح');
 			rows.push({ dayOfWeek: day, startMin, endMin, isOpen });
 		}
-		await saveHours(db, business.id, user.email, rows);
+		const saved = await saveHours(db, business.id, user.email, rows, mutationOpts(formData));
+		if (!saved.ok) return mutationError(saved.error, 'المنشأة غير موجودة');
 		return ok('تم حفظ ساعات العمل');
 	}
 };

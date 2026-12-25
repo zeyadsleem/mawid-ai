@@ -52,7 +52,11 @@ interface Fixture {
 }
 
 async function fixture(): Promise<Fixture> {
-	const db = await freshDb(['0000_pale_leech.sql', '0001_concurrency_invariants.sql']);
+	const db = await freshDb([
+		'0000_pale_leech.sql',
+		'0001_concurrency_invariants.sql',
+		'0002_extended_concurrency.sql'
+	]);
 	const userId = crypto.randomUUID();
 	await db.insert(s.user).values({
 		id: userId,
@@ -222,7 +226,8 @@ describe('concurrent booking claims', () => {
 			createClientRow(f.db, f.business.id, f.userId, { ...data, phone: '01001234567' }),
 			createClientRow(f.db, f.business.id, f.userId, { ...data, phone: '00201001234567' })
 		]);
-		expect([a, b].filter(Boolean)).toHaveLength(1);
+		expect([a, b].filter((r) => r.ok)).toHaveLength(1);
+		expect([a, b].filter((r) => !r.ok && r.error === 'duplicate')).toHaveLength(1);
 		expect((await counts(f.db, f.business.id)).clients).toHaveLength(1);
 	});
 });
@@ -464,6 +469,10 @@ describe('old-schema bootstrap upgrade', () => {
 		expect(names).toContain('clients_business_phone_normalized_idx');
 		expect(names).toContain('appointments_business_idempotency_idx');
 		expect(names).toContain('working_hours_business_day_idx');
+		expect(names).toContain('idempotency_keys_business_key_idx');
+		expect(names).toContain('messages_conversation_client_msg_idx');
+		const bizCols = await db.all<{ name: string }>(sql`PRAGMA table_info(businesses)`);
+		expect(bizCols.map((c) => c.name)).toContain('hours_version');
 	});
 });
 

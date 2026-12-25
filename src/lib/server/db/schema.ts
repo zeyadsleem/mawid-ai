@@ -88,7 +88,12 @@ export const businesses = sqliteTable('businesses', {
 	currency: text('currency').notNull().default('EGP'),
 	locale: text('locale').notNull().default('ar'),
 	slotStepMin: integer('slot_step_min').notNull().default(30),
-	createdAt: createdAt()
+	createdAt: createdAt(),
+	// Optimistic-concurrency version for profile edits (CAS: UPDATE …
+	// WHERE version = expected, bump in the same statement).
+	version: integer('version').notNull().default(1),
+	// Separate CAS version for the working-hours aggregate (replace-set).
+	hoursVersion: integer('hours_version').notNull().default(1)
 });
 
 export const members = sqliteTable(
@@ -119,7 +124,8 @@ export const services = sqliteTable('services', {
 	price: real('price').notNull().default(0),
 	color: text('color').notNull().default('#0d9488'),
 	active: integer('active', { mode: 'boolean' }).notNull().default(true),
-	createdAt: createdAt()
+	createdAt: createdAt(),
+	version: integer('version').notNull().default(1)
 });
 
 export const staff = sqliteTable('staff', {
@@ -132,7 +138,8 @@ export const staff = sqliteTable('staff', {
 	bio: text('bio').notNull().default(''),
 	color: text('color').notNull().default('#0f766e'),
 	active: integer('active', { mode: 'boolean' }).notNull().default(true),
-	createdAt: createdAt()
+	createdAt: createdAt(),
+	version: integer('version').notNull().default(1)
 });
 
 export const workingHours = sqliteTable(
@@ -177,7 +184,8 @@ export const clients = sqliteTable(
 		tags: text('tags').notNull().default('[]'), // JSON string[]
 		notes: text('notes').notNull().default(''),
 		lastVisitAt: integer('last_visit_at', { mode: 'timestamp_ms' }),
-		createdAt: createdAt()
+		createdAt: createdAt(),
+		version: integer('version').notNull().default(1)
 	},
 	(t) => [uniqueIndex('clients_business_phone_normalized_idx').on(t.businessId, t.phoneNormalized)]
 );
@@ -228,18 +236,29 @@ export const conversations = sqliteTable('conversations', {
 	clientName: text('client_name').notNull().default('زائر'),
 	channel: text('channel').notNull().default('web'), // web | whatsapp
 	status: text('status').notNull().default('open'), // open | escalated | closed
-	createdAt: createdAt()
+	createdAt: createdAt(),
+	version: integer('version').notNull().default(1)
 });
 
-export const messages = sqliteTable('messages', {
-	id: id(),
-	conversationId: text('conversation_id')
-		.notNull()
-		.references(() => conversations.id, { onDelete: 'cascade' }),
-	role: text('role').notNull(), // user | assistant | system
-	content: text('content').notNull(),
-	createdAt: createdAt()
-});
+export const messages = sqliteTable(
+	'messages',
+	{
+		id: id(),
+		conversationId: text('conversation_id')
+			.notNull()
+			.references(() => conversations.id, { onDelete: 'cascade' }),
+		role: text('role').notNull(), // user | assistant | system
+		content: text('content').notNull(),
+		createdAt: createdAt(),
+		// Client-generated per message intent: a retry after a lost response
+		// replays instead of duplicating the message (unique per conversation;
+		// NULLs stay distinct for server-generated rows).
+		clientMessageId: text('client_message_id')
+	},
+	(t) => [
+		uniqueIndex('messages_conversation_client_msg_idx').on(t.conversationId, t.clientMessageId)
+	]
+);
 
 export const reminderRules = sqliteTable('reminder_rules', {
 	id: id(),
@@ -252,7 +271,8 @@ export const reminderRules = sqliteTable('reminder_rules', {
 	channel: text('channel').notNull().default('whatsapp'), // whatsapp | email | sms
 	template: text('template').notNull().default(''),
 	active: integer('active', { mode: 'boolean' }).notNull().default(true),
-	createdAt: createdAt()
+	createdAt: createdAt(),
+	version: integer('version').notNull().default(1)
 });
 
 export const outbox = sqliteTable('outbox', {
@@ -306,8 +326,51 @@ export const webhooks = sqliteTable('webhooks', {
 	events: text('events').notNull().default('booking.created'),
 	secretHash: text('secret_hash').notNull().default(''),
 	active: integer('active', { mode: 'boolean' }).notNull().default(true),
-	createdAt: createdAt()
+	createdAt: createdAt(),
+	version: integer('version').notNull().default(1)
 });
+
+/**
+ * Idempotency records for dashboard mutations (creates, desired-state
+ * toggles, CAS updates, deletes): one row per (business, client key),
+ * written in the SAME batch as the mutation + audit row. A retry with the
+ * same key + same payload fingerprint replays the stored result; the same
+ * key with a different fingerprint is a 409, never a silent second effect.
+ */
+export const idempotencyKeys = sqliteTable(
+	'idempotency_keys',
+	{
+		id: id(),
+		businessId: text('business_id')
+			.notNull()
+			.references(() => businesses.id, { onDelete: 'cascade' }),
+		key: text('key').notNull(),
+		operation: text('operation').notNull(),
+		fingerprint: text('fingerprint').notNull(),
+		result: text('result').notNull().default('{}'), // JSON
+		createdAt: createdAt()
+	},
+	(t) => [
+		uniqueIndex('idempotency_keys_business_key_idx').on(t.businessId, t.key),
+		index('idempotency_keys_created_idx').on(t.createdAt)
+	]
+);
+
+/**
+ * Fixed-window rate-limit buckets for public endpoints. The counter only
+ * ever moves by one atomic INSERT … ON CONFLICT DO UPDATE … WHERE
+ * count < limit statement (services/rate-limit.ts) — no read-then-write.
+ * Bucket keys carry a hash of the client IP, never the raw address.
+ */
+export const rateLimits = sqliteTable(
+	'rate_limits',
+	{
+		bucket: text('bucket').primaryKey(),
+		count: integer('count').notNull().default(0),
+		expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull()
+	},
+	(t) => [index('rate_limits_expires_idx').on(t.expiresAt)]
+);
 
 export type Business = typeof businesses.$inferSelect;
 export type Service = typeof services.$inferSelect;

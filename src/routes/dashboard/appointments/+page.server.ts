@@ -43,7 +43,9 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 const rescheduleSchema = z.object({
 	id: z.string().min(1),
 	date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'اختر تاريخًا صحيحًا'),
-	time: z.string().regex(/^\d{2}:\d{2}$/, 'اختر وقتًا صحيحًا')
+	time: z.string().regex(/^\d{2}:\d{2}$/, 'اختر وقتًا صحيحًا'),
+	// CAS: the start time this tab saw; a concurrent move makes us stale.
+	expectedStartsAt: z.string().datetime().optional()
 });
 
 export const actions: Actions = {
@@ -58,7 +60,8 @@ export const actions: Actions = {
 		const raw = {
 			id: String(formData.get('id') ?? ''),
 			date: String(formData.get('date') ?? ''),
-			time: String(formData.get('time') ?? '')
+			time: String(formData.get('time') ?? ''),
+			expectedStartsAt: String(formData.get('expectedStartsAt') ?? '') || undefined
 		};
 		const parsed = rescheduleSchema.safeParse(raw);
 		if (!parsed.success) {
@@ -69,8 +72,16 @@ export const actions: Actions = {
 				rescheduleId: raw.id
 			});
 		}
-		const { id, date, time } = parsed.data;
-		const result = await rescheduleAppointment(db, business, user.id, id, date, time);
+		const { id, date, time, expectedStartsAt } = parsed.data;
+		const result = await rescheduleAppointment(
+			db,
+			business,
+			user.id,
+			id,
+			date,
+			time,
+			expectedStartsAt ? Date.parse(expectedStartsAt) : undefined
+		);
 		if (!result.ok) {
 			return fail(result.code, {
 				success: false,

@@ -259,7 +259,7 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 				s.clients,
 				sql`
 					SELECT ${clientId}, ${business.id}, ${input.clientName}, ${phoneNormalized},
-						${phoneNormalized}, ${input.clientEmail ?? ''}, ${JSON.stringify(['جديد'])}, '', NULL, ${nowMs}
+						${phoneNormalized}, ${input.clientEmail ?? ''}, ${JSON.stringify(['جديد'])}, '', NULL, ${nowMs}, 1
 					WHERE ${overlapGuard} AND ${keyGuard}
 				`
 			).onConflictDoNothing({ target: [s.clients.businessId, s.clients.phoneNormalized] }),
@@ -325,7 +325,12 @@ export async function createBooking(db: Db, input: BookingInput): Promise<Bookin
 			results = (await db.batch(statements as never)) as unknown[];
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
-			if (/reference_code/.test(message) && attempt < 4) continue;
+			if (/reference_code/.test(message) && attempt < 4) {
+				// Bounded retry with exponential backoff + jitter (never a
+				// hot loop against D1).
+				await new Promise((r) => setTimeout(r, 25 * 2 ** attempt + Math.random() * 25));
+				continue;
+			}
 			if (/idempotency/.test(message)) {
 				const twin = await findBookingByIdempotencyKey(db, business.id, idempotencyKey);
 				if (twin) return replayResult(db, twin, fingerprint);

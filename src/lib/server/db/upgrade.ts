@@ -98,4 +98,66 @@ export async function upgradeConcurrencySchema(db: Db): Promise<void> {
 			ON working_hours (business_id, staff_id, day_of_week) WHERE staff_id IS NOT NULL`
 	);
 	await db.run(sql`DROP INDEX IF EXISTS clients_business_phone_idx`);
+
+	// --- Extended concurrency (2026-12-25): version/CAS columns,
+	// idempotency records, rate-limit buckets, chat message dedupe. ---
+	const versioned: [string, string][] = [
+		['businesses', 'version'],
+		['businesses', 'hours_version'],
+		['services', 'version'],
+		['staff', 'version'],
+		['clients', 'version'],
+		['conversations', 'version'],
+		['reminder_rules', 'version'],
+		['webhooks', 'version']
+	];
+	const colsByTable = new Map<string, Set<string>>();
+	for (const [table, column] of versioned) {
+		if (!colsByTable.has(table)) colsByTable.set(table, await tableColumns(db, table));
+		if (!colsByTable.get(table)!.has(column)) {
+			await db.run(sql.raw(`ALTER TABLE ${table} ADD COLUMN ${column} integer NOT NULL DEFAULT 1`));
+			colsByTable.get(table)!.add(column);
+		}
+	}
+	const messageCols = await tableColumns(db, 'messages');
+	if (!messageCols.has('client_message_id')) {
+		await db.run(sql`ALTER TABLE messages ADD COLUMN client_message_id text`);
+	}
+	await db.run(
+		sql`CREATE UNIQUE INDEX IF NOT EXISTS messages_conversation_client_msg_idx
+			ON messages (conversation_id, client_message_id)`
+	);
+	await db.run(
+		sql`CREATE TABLE IF NOT EXISTS idempotency_keys (
+			id text PRIMARY KEY NOT NULL,
+			business_id text NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+			key text NOT NULL,
+			operation text NOT NULL,
+			fingerprint text NOT NULL,
+			result text NOT NULL DEFAULT '{}',
+			created_at integer NOT NULL
+		)`
+	);
+	await db.run(
+		sql`CREATE UNIQUE INDEX IF NOT EXISTS idempotency_keys_business_key_idx
+			ON idempotency_keys (business_id, key)`
+	);
+	await db.run(
+		sql`CREATE INDEX IF NOT EXISTS idempotency_keys_created_idx ON idempotency_keys (created_at)`
+	);
+	await db.run(
+		sql`CREATE TABLE IF NOT EXISTS rate_limits (
+			bucket text PRIMARY KEY NOT NULL,
+			count integer NOT NULL DEFAULT 0,
+			expires_at integer NOT NULL
+		)`
+	);
+	await db.run(sql`CREATE INDEX IF NOT EXISTS rate_limits_expires_idx ON rate_limits (expires_at)`);
+	// Bounded TTL cleanup on boot (once per isolate): idempotency records
+	// live 7 days — far beyond any legitimate retry window — and expired
+	// rate-limit buckets are dead weight.
+	await db.run(
+		sql`DELETE FROM idempotency_keys WHERE created_at < ${Date.now() - 7 * 24 * 3_600_000}`
+	);
+	await db.run(sql`DELETE FROM rate_limits WHERE expires_at < ${Date.now()}`);
 }

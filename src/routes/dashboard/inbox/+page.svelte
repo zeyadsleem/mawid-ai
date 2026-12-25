@@ -201,6 +201,12 @@
 								<form method="POST" action="?/setStatus" use:enhance={toastEnhance()}>
 									<input type="hidden" name="conversationId" value={selected.id} />
 									<input type="hidden" name="status" value="escalated" />
+									<input type="hidden" name="version" value={selected.version} />
+									<input
+										type="hidden"
+										name="idempotencyKey"
+										value={`${selected.statusKey}-escalated`}
+									/>
 									<Button variant="outline" class="w-full" type="submit"><TriangleAlert /> تصعيد</Button>
 								</form>
 							{/if}
@@ -208,12 +214,24 @@
 								<form method="POST" action="?/setStatus" use:enhance={toastEnhance()}>
 									<input type="hidden" name="conversationId" value={selected.id} />
 									<input type="hidden" name="status" value="closed" />
+									<input type="hidden" name="version" value={selected.version} />
+									<input
+										type="hidden"
+										name="idempotencyKey"
+										value={`${selected.statusKey}-closed`}
+									/>
 									<Button variant="secondary" class="w-full" type="submit"><Archive /> إغلاق</Button>
 								</form>
 							{:else}
 								<form method="POST" action="?/setStatus" use:enhance={toastEnhance()}>
 									<input type="hidden" name="conversationId" value={selected.id} />
 									<input type="hidden" name="status" value="open" />
+									<input type="hidden" name="version" value={selected.version} />
+									<input
+										type="hidden"
+										name="idempotencyKey"
+										value={`${selected.statusKey}-open`}
+									/>
 									<Button variant="secondary" class="w-full" type="submit"><CircleCheck /> إعادة فتح</Button>
 								</form>
 							{/if}
@@ -277,6 +295,7 @@
 						}}
 					>
 						<input type="hidden" name="conversationId" value={selected.id} />
+						<input type="hidden" name="idempotencyKey" value={data.replyKey} />
 						<Textarea
 							name="content"
 							required

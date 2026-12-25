@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireBusiness } from '#lib/server/api/context.ts';
+import { mutationErrorMessage, mutationOpts, requireBusiness } from '#lib/server/api/context.ts';
 import {
 	createApiKey,
 	deleteApiKey,
@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 	const { db, business, role } = await requireBusiness(locals, platform);
 	const { memberRows, keyRows, auditRows } = await settingsData(db, business.id);
 	return {
+		createKeyKey: crypto.randomUUID(),
 		role,
 		profile: { ...business, createdAt: business.createdAt.toISOString() },
 		members: memberRows.map(({ member, user }) => ({
@@ -41,6 +42,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 			id: k.id,
 			name: k.name,
 			prefix: k.prefix,
+			deleteKey: crypto.randomUUID(),
 			createdAt: k.createdAt.toISOString(),
 			lastUsedAt: k.lastUsedAt?.toISOString() ?? null
 		})),
@@ -82,30 +84,60 @@ const profileSchema = z.object({
 export const actions: Actions = {
 	updateProfile: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const parsed = profileSchema.safeParse(
-			Object.fromEntries((await request.formData()).entries())
-		);
+		const formData = await request.formData();
+		const parsed = profileSchema.safeParse(Object.fromEntries(formData.entries()));
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
-		await updateProfile(db, business.id, user.email, parsed.data);
+		const updated = await updateProfile(
+			db,
+			business.id,
+			user.email,
+			parsed.data,
+			mutationOpts(formData)
+		);
+		if (!updated.ok)
+			return fail(409, {
+				success: false,
+				error: mutationErrorMessage(updated.error, 'المنشأة غير موجودة'),
+				message: null,
+				apiKey: null
+			} satisfies ActionResult);
 		return ok('تم حفظ بيانات المنشأة');
 	},
 
 	createKey: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
+		const formData = await request.formData();
 		const parsed = z
 			.object({ name: z.string().trim().min(2, 'اسم المفتاح قصير جدًا').max(60) })
-			.safeParse(Object.fromEntries((await request.formData()).entries()));
+			.safeParse(Object.fromEntries(formData.entries()));
 		if (!parsed.success) return bad(parsed.error.issues[0]?.message ?? 'بيانات غير صالحة');
-		const plaintext = await createApiKey(db, business.id, user.email, parsed.data.name);
+		const created = await createApiKey(
+			db,
+			business.id,
+			user.email,
+			parsed.data.name,
+			mutationOpts(formData)
+		);
+		if (!created.ok)
+			return fail(409, {
+				success: false,
+				error: mutationErrorMessage(created.error, 'المفتاح غير موجود'),
+				message: null,
+				apiKey: null
+			} satisfies ActionResult);
 		// Plaintext is returned exactly once; only its SHA-256 hash is stored.
-		return ok('تم إنشاء مفتاح API — انسخه الآن، لن يظهر مرة أخرى', plaintext);
+		// A replayed create cannot show it again.
+		if (!created.value.plaintext)
+			return ok('تم إنشاء هذا المفتاح بالفعل — إن فقدته احذفه وأنشئ مفتاحًا جديدًا');
+		return ok('تم إنشاء مفتاح API — انسخه الآن، لن يظهر مرة أخرى', created.value.plaintext);
 	},
 
 	deleteKey: async ({ request, locals, platform }) => {
 		const { db, business, user } = await requireBusiness(locals, platform);
-		const id = String((await request.formData()).get('id') ?? '');
-		const deleted = await deleteApiKey(db, business.id, user.email, id);
-		if (!deleted) return bad('المفتاح غير موجود');
+		const formData = await request.formData();
+		const id = String(formData.get('id') ?? '');
+		const deleted = await deleteApiKey(db, business.id, user.email, id, mutationOpts(formData));
+		if (!deleted.ok) return bad(mutationErrorMessage(deleted.error, 'المفتاح غير موجود'));
 		return ok('تم حذف مفتاح API');
 	}
 };

@@ -4,6 +4,18 @@ import type { Db } from '../db';
 import { insertSelect } from '../db/batch';
 import * as s from '../db/schema';
 import { audit } from './booking';
+import { deleteEntity, setEntityActive, type CreatedRef } from './catalog';
+import {
+	auditInsert,
+	auditLanded,
+	checkReplay,
+	claimFor,
+	fingerprintOf,
+	keyRecordInsert,
+	keyUnused,
+	type MutationOpts,
+	type MutationResult
+} from './idempotency';
 
 /** Fail-closed webhook URL guard: https only, no local/private hosts. */
 export function isSafeWebhookUrl(raw: string): boolean {
@@ -65,88 +77,160 @@ type RuleInput = {
 	channel: string;
 	template: string;
 };
-export async function createRule(db: Db, businessId: string, actor: string, data: RuleInput) {
-	const [row] = await db
-		.insert(s.reminderRules)
-		.values({ businessId, ...data })
-		.returning();
-	await audit(db, businessId, actor, 'rule.created', 'reminder_rule', row.id, row.name);
-	return row;
-}
-export async function toggleRule(db: Db, businessId: string, actor: string, id: string) {
-	// Single-statement flip (see catalog toggles): no stale read-then-write.
+export async function createRule(
+	db: Db,
+	businessId: string,
+	actor: string,
+	data: RuleInput,
+	opts?: MutationOpts
+): Promise<MutationResult<CreatedRef>> {
+	const claim = await claimFor('rule.create', data, opts);
+	const prior = await checkReplay<CreatedRef>(db, businessId, claim);
+	if (prior.state !== 'none') return prior.result;
+	const id = crypto.randomUUID();
+	const audit = auditInsert(
+		db,
+		businessId,
+		actor,
+		'rule.created',
+		'reminder_rule',
+		id,
+		data.name,
+		sql`EXISTS (SELECT 1 FROM reminder_rules WHERE id = ${id})`
+	);
 	const results = (await db.batch([
-		db
-			.update(s.reminderRules)
-			.set({ active: sql`1 - active` })
-			.where(and(eq(s.reminderRules.id, id), eq(s.reminderRules.businessId, businessId)))
-			.returning({ id: s.reminderRules.id }),
 		insertSelect(
 			db,
-			s.auditLog,
+			s.reminderRules,
 			sql`
-			SELECT ${crypto.randomUUID()}, ${businessId}, ${actor},
-				CASE WHEN reminder_rules.active = 1 THEN 'rule.activated' ELSE 'rule.deactivated' END,
-				'reminder_rule', reminder_rules.id, reminder_rules.name, ${Date.now()}
-			FROM reminder_rules WHERE reminder_rules.id = ${id} AND changes() > 0
+				SELECT ${id}, ${businessId}, ${data.name}, ${data.trigger}, ${data.offsetHours},
+					${data.channel}, ${data.template}, 1, ${Date.now()}, 1
+				WHERE ${keyUnused(businessId, claim)}
 			`
-		)
+		).returning({ id: s.reminderRules.id }),
+		audit.statement,
+		keyRecordInsert(db, businessId, claim, { id }, auditLanded(audit.auditId))
 	] as never)) as unknown[];
-	if (!(results[0] as { id: string }[]).length) return null;
-	const [row] = await db.select().from(s.reminderRules).where(eq(s.reminderRules.id, id)).limit(1);
-	return row ?? null;
+	if ((results[0] as { id: string }[]).length) return { ok: true, value: { id }, replayed: false };
+	const twin = await checkReplay<CreatedRef>(db, businessId, claim);
+	if (twin.state !== 'none') return twin.result;
+	return { ok: false, error: 'idempotency_conflict' };
 }
-export async function deleteRule(db: Db, businessId: string, actor: string, id: string) {
-	const deleted = await db
-		.delete(s.reminderRules)
-		.where(and(eq(s.reminderRules.id, id), eq(s.reminderRules.businessId, businessId)))
-		.returning();
-	if (!deleted.length) return null;
-	await audit(db, businessId, actor, 'rule.deleted', 'reminder_rule', id, deleted[0].name);
-	return deleted[0];
+
+export function setRuleActive(
+	db: Db,
+	businessId: string,
+	actor: string,
+	id: string,
+	desired: boolean,
+	opts?: MutationOpts
+) {
+	return setEntityActive(
+		db,
+		businessId,
+		actor,
+		'rule',
+		s.reminderRules,
+		'reminder_rules',
+		'reminder_rule',
+		'name',
+		id,
+		desired,
+		opts
+	);
 }
+
+export function deleteRule(
+	db: Db,
+	businessId: string,
+	actor: string,
+	id: string,
+	opts?: MutationOpts
+) {
+	return deleteEntity(
+		db,
+		businessId,
+		actor,
+		'rule',
+		s.reminderRules,
+		'reminder_rule',
+		'name',
+		id,
+		opts
+	);
+}
+
 export async function createWebhook(
 	db: Db,
 	businessId: string,
 	actor: string,
 	url: string,
-	events: string
-) {
-	const [row] = await db.insert(s.webhooks).values({ businessId, url, events }).returning();
-	await audit(db, businessId, actor, 'webhook.created', 'webhook', row.id, row.url);
-	return row;
-}
-export async function toggleWebhook(db: Db, businessId: string, actor: string, id: string) {
-	// Single-statement flip (see catalog toggles): no stale read-then-write.
+	events: string,
+	opts?: MutationOpts
+): Promise<MutationResult<CreatedRef>> {
+	const claim = await claimFor('webhook.create', { url, events }, opts);
+	const prior = await checkReplay<CreatedRef>(db, businessId, claim);
+	if (prior.state !== 'none') return prior.result;
+	const id = crypto.randomUUID();
+	const audit = auditInsert(
+		db,
+		businessId,
+		actor,
+		'webhook.created',
+		'webhook',
+		id,
+		url,
+		sql`EXISTS (SELECT 1 FROM webhooks WHERE id = ${id})`
+	);
 	const results = (await db.batch([
-		db
-			.update(s.webhooks)
-			.set({ active: sql`1 - active` })
-			.where(and(eq(s.webhooks.id, id), eq(s.webhooks.businessId, businessId)))
-			.returning({ id: s.webhooks.id }),
 		insertSelect(
 			db,
-			s.auditLog,
+			s.webhooks,
 			sql`
-			SELECT ${crypto.randomUUID()}, ${businessId}, ${actor},
-				CASE WHEN webhooks.active = 1 THEN 'webhook.activated' ELSE 'webhook.deactivated' END,
-				'webhook', webhooks.id, webhooks.url, ${Date.now()}
-			FROM webhooks WHERE webhooks.id = ${id} AND changes() > 0
+				SELECT ${id}, ${businessId}, ${url}, ${events}, '', 1, ${Date.now()}, 1
+				WHERE ${keyUnused(businessId, claim)}
 			`
-		)
+		).returning({ id: s.webhooks.id }),
+		audit.statement,
+		keyRecordInsert(db, businessId, claim, { id }, auditLanded(audit.auditId))
 	] as never)) as unknown[];
-	if (!(results[0] as { id: string }[]).length) return null;
-	const [row] = await db.select().from(s.webhooks).where(eq(s.webhooks.id, id)).limit(1);
-	return row ?? null;
+	if ((results[0] as { id: string }[]).length) return { ok: true, value: { id }, replayed: false };
+	const twin = await checkReplay<CreatedRef>(db, businessId, claim);
+	if (twin.state !== 'none') return twin.result;
+	return { ok: false, error: 'idempotency_conflict' };
 }
-export async function deleteWebhook(db: Db, businessId: string, actor: string, id: string) {
-	const deleted = await db
-		.delete(s.webhooks)
-		.where(and(eq(s.webhooks.id, id), eq(s.webhooks.businessId, businessId)))
-		.returning();
-	if (!deleted.length) return null;
-	await audit(db, businessId, actor, 'webhook.deleted', 'webhook', id, deleted[0].url);
-	return deleted[0];
+
+export function setWebhookActive(
+	db: Db,
+	businessId: string,
+	actor: string,
+	id: string,
+	desired: boolean,
+	opts?: MutationOpts
+) {
+	return setEntityActive(
+		db,
+		businessId,
+		actor,
+		'webhook',
+		s.webhooks,
+		'webhooks',
+		'webhook',
+		'url',
+		id,
+		desired,
+		opts
+	);
+}
+
+export function deleteWebhook(
+	db: Db,
+	businessId: string,
+	actor: string,
+	id: string,
+	opts?: MutationOpts
+) {
+	return deleteEntity(db, businessId, actor, 'webhook', s.webhooks, 'webhook', 'url', id, opts);
 }
 
 export async function fireWebhooks(db: Db, businessId: string, event: string, payload: unknown) {
@@ -163,13 +247,37 @@ export async function fireWebhooks(db: Db, businessId: string, event: string, pa
 		)
 			continue;
 		if (!isSafeWebhookUrl(hook.url)) continue;
-		// Fire-and-forget; failures are logged in the audit trail, never block booking.
-		fetch(hook.url, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json', 'x-mawid-event': event },
-			body: JSON.stringify({ event, data: payload }),
-			signal: AbortSignal.timeout(5000)
-		}).catch(() => audit(db, businessId, 'system', 'webhook.failed', 'webhook', hook.id, hook.url));
+		// Stable event id (same event+payload+hook → same id) so receivers
+		// can dedupe our bounded retries: 3 attempts, exponential backoff
+		// with jitter, 5s timeout each. Fire-and-forget; never blocks booking.
+		const eventId = await fingerprintOf('webhook.event', {
+			hookId: hook.id,
+			event,
+			payload
+		});
+		void (async () => {
+			for (let attempt = 0; attempt < 3; attempt++) {
+				try {
+					const res = await fetch(hook.url, {
+						method: 'POST',
+						headers: {
+							'content-type': 'application/json',
+							'x-mawid-event': event,
+							'x-mawid-event-id': eventId
+						},
+						body: JSON.stringify({ event, eventId, data: payload }),
+						signal: AbortSignal.timeout(5000)
+					});
+					if (res.ok) return;
+					if (res.status < 500) break; // 4xx will not heal by retrying
+				} catch {
+					// network/timeout: retry below
+				}
+				if (attempt < 2)
+					await new Promise((r) => setTimeout(r, 500 * 2 ** attempt + Math.random() * 250));
+			}
+			await audit(db, businessId, 'system', 'webhook.failed', 'webhook', hook.id, hook.url);
+		})();
 	}
 }
 

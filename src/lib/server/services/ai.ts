@@ -104,7 +104,10 @@ async function providerReply(
 			],
 			temperature: 0.3,
 			max_tokens: 400
-		})
+		}),
+		// Bounded wait: a hung provider must not hang the chat request;
+		// aiReply falls back to the deterministic engine on timeout.
+		signal: AbortSignal.timeout(10_000)
 	});
 	if (!res.ok) throw new Error(`AI provider ${res.status}`);
 	const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };

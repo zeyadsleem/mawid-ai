@@ -434,6 +434,7 @@
 										class="mt-3 flex flex-wrap items-end gap-3 rounded-3xl bg-muted/60 p-4 sm:ms-24"
 									>
 										<input type="hidden" name="id" value={appt.id} />
+						<input type="hidden" name="expectedStartsAt" value={appt.startsAt} />
 										<div class="min-w-36 flex-1 space-y-1.5 sm:flex-none">
 											<Label for="date-{appt.id}">{L('التاريخ الجديد', 'New date')}</Label>
 											<Input id="date-{appt.id}" type="date" dir="ltr" name="date" required value={dayOf(appt)} min={todayStr} class="w-full sm:w-44" />

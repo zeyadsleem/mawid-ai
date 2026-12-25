@@ -120,8 +120,11 @@ export const contract = {
 				z.object({
 					slug,
 					message: z.string().min(1).max(1000),
-					conversationId: z.string().optional(),
-					clientName: z.string().max(80).optional()
+					conversationId: z.string().uuid().optional(),
+					clientName: z.string().max(80).optional(),
+					// Per-message intent key: retries replay the same exchange
+					// instead of duplicating messages / AI calls.
+					clientMessageId: z.string().uuid()
 				})
 			)
 			.output(
@@ -163,17 +166,24 @@ export const contract = {
 
 		saveService: oc
 			.input(
-				z.object({
-					id: z.string().min(1).optional(),
-					name: z.string().trim().min(2).max(80),
-					nameEn: z.string().trim().max(80),
-					description: z.string().trim().max(500),
-					durationMin: z.number().int().min(5).max(480),
-					price: z.number().min(0).max(1_000_000),
-					color: z.string().regex(/^#[0-9a-fA-F]{6}$/)
-				})
+				z
+					.object({
+						id: z.string().min(1).optional(),
+						name: z.string().trim().min(2).max(80),
+						nameEn: z.string().trim().max(80),
+						description: z.string().trim().max(500),
+						durationMin: z.number().int().min(5).max(480),
+						price: z.number().min(0).max(1_000_000),
+						color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+						// Per-intent key + CAS version (required when editing).
+						idempotencyKey: z.string().uuid(),
+						expectedVersion: z.number().int().min(1).optional()
+					})
+					.refine((v) => !v.id || v.expectedVersion !== undefined, {
+						message: 'expectedVersion is required when editing a service'
+					})
 			)
-			.output(z.object({ message: z.string() })),
+			.output(z.object({ message: z.string(), id: z.string(), version: z.number().int() })),
 
 		updateProfile: oc
 			.input(
@@ -203,10 +213,12 @@ export const contract = {
 					slotStepMin: z
 						.number()
 						.int()
-						.refine((v) => [15, 30, 45, 60].includes(v))
+						.refine((v) => [15, 30, 45, 60].includes(v)),
+					idempotencyKey: z.string().uuid(),
+					expectedVersion: z.number().int().min(1)
 				})
 			)
-			.output(z.object({ message: z.string() })),
+			.output(z.object({ message: z.string(), version: z.number().int() })),
 
 		testWebhook: oc.input(z.object({ url: z.string().url() })).output(
 			z.object({

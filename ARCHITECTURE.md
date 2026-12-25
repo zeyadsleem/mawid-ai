@@ -63,3 +63,17 @@ The two remaining server `fetch` calls are outbound integrations only
 - Webhooks fail-closed (`isSafeWebhookUrl`: https, public hosts only).
 - Canonical/OG/JSON-LD URLs are absolute against the production origin
   (`src/lib/shared/seo.ts`), never the request host.
+- Concurrency (2026-12-24 + extended 2026-12-25): booking claim + overlap
+  guard inside one SQL batch; every dashboard mutation (creates,
+  desired-state toggles — never flips — CAS updates, deletes) takes a
+  client idempotency key whose record commits in the same batch as the
+  mutation + audit row. Same key + same payload replays; same key +
+  different payload is 409. Editable aggregates (business profile, hours,
+  service, client, conversation, staff/rule/webhook toggles) carry a
+  `version` and update only `WHERE version = expected` (stale tab = 409).
+  Public chat verifies conversation tenant ownership inside the write and
+  dedupes by client message id. Public booking/chat/availability/catalog
+  and webhook-test are rate-limited by atomic fixed-window buckets in D1
+  (per hashed IP + per business). Release gates:
+  `tests/concurrency.test.ts` + `tests/concurrency-extended.test.ts`
+  (retry-storm, modified-payload replay, stale CAS, tenant isolation).

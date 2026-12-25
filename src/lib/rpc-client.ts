@@ -13,7 +13,13 @@ import type { Contract } from '#lib/shared/contract.ts';
 
 const link = new RPCLink({
 	url: () =>
-		typeof window === 'undefined' ? 'http://localhost/api/rpc' : `${window.location.origin}/api/rpc`
+		typeof window === 'undefined'
+			? 'http://localhost/api/rpc'
+			: `${window.location.origin}/api/rpc`,
+	// Bounded wait per request: a hung connection surfaces as an error the
+	// UI can retry (with the same idempotency key) instead of spinning
+	// forever in a pending mutation.
+	fetch: (request, init) => fetch(request, { ...init, signal: AbortSignal.timeout(20_000) })
 });
 
 export const rpc: ContractRouterClient<Contract> = createORPCClient(link);

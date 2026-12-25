@@ -28,6 +28,7 @@ import { publicChat } from '../services/inbox.ts';
 import { fireWebhooks, listOutbox, testWebhook } from '../services/automations.ts';
 import { seedDemo } from '../seed.ts';
 import { createService, updateService } from '../services/catalog.ts';
+import { enforceRateLimit, type RateLimitScope } from '../services/rate-limit.ts';
 import { updateProfile } from '../services/settings.ts';
 
 export interface RpcContext {
@@ -52,6 +53,14 @@ async function requirePublicBusiness(ctx: RpcContext, slug: string) {
 	return business;
 }
 
+async function rateLimit(ctx: RpcContext, scope: RateLimitScope, businessId: string) {
+	const verdict = await enforceRateLimit(ctx.db, scope, businessId, ctx.headers);
+	if (!verdict.allowed)
+		throw new ORPCError('TOO_MANY_REQUESTS', {
+			message: `طلبات كثيرة جدًا، حاول بعد ${verdict.retryAfterSec} ثانية.`
+		});
+}
+
 export const rpcRouter = os.router({
 	health: os.health.handler(() => ({
 		ok: true,
@@ -62,6 +71,7 @@ export const rpcRouter = os.router({
 	public: {
 		availability: os.public.availability.handler(async ({ input, context }) => {
 			const business = await requirePublicBusiness(context, input.slug);
+			await rateLimit(context, 'availability', business.id);
 			const slots = await availability(
 				context.db,
 				business,
@@ -81,6 +91,7 @@ export const rpcRouter = os.router({
 
 		createBooking: os.public.createBooking.handler(async ({ input, context }) => {
 			const business = await requirePublicBusiness(context, input.slug);
+			await rateLimit(context, 'booking', business.id);
 			const { slug: _slug, ...body } = input;
 			const result = await createBooking(context.db, { business, ...body, source: 'public' });
 			if (!result.ok) {
@@ -106,16 +117,30 @@ export const rpcRouter = os.router({
 
 		chat: os.public.chat.handler(async ({ input, context }) => {
 			const business = await requirePublicBusiness(context, input.slug);
-			return publicChat(
+			await rateLimit(context, 'chat', business.id);
+			const result = await publicChat(
 				context.db,
 				business,
 				{
 					message: input.message,
 					conversationId: input.conversationId,
-					clientName: input.clientName
+					clientName: input.clientName,
+					clientMessageId: input.clientMessageId
 				},
 				(m, conversationId) => aiReply(context.db, business, m, undefined, conversationId)
 			);
+			if (!result.ok)
+				throw new ORPCError(result.error === 'not_found' ? 'NOT_FOUND' : 'CONFLICT', {
+					message:
+						result.error === 'not_found'
+							? 'المحادثة غير موجودة'
+							: 'رسالة مكررة ببيانات مختلفة، حدّث الصفحة وحاول مرة أخرى.'
+				});
+			return {
+				conversationId: result.conversationId,
+				reply: result.reply,
+				escalated: result.escalated
+			};
 		})
 	},
 
@@ -216,24 +241,57 @@ export const rpcRouter = os.router({
 
 		saveService: os.dashboard.saveService.handler(async ({ input, context }) => {
 			const { business, email } = await requireRpcBusiness(context);
-			const { id, ...data } = input;
+			const { id, idempotencyKey, expectedVersion, ...data } = input;
 			if (id) {
-				const updated = await updateService(context.db, business.id, email, id, data);
-				if (!updated) throw new ORPCError('NOT_FOUND', { message: 'الخدمة غير موجودة' });
-				return { message: 'تم حفظ تعديلات الخدمة' };
+				const updated = await updateService(context.db, business.id, email, id, data, {
+					idempotencyKey,
+					expectedVersion
+				});
+				if (!updated.ok)
+					throw new ORPCError(updated.error === 'not_found' ? 'NOT_FOUND' : 'CONFLICT', {
+						message:
+							updated.error === 'not_found'
+								? 'الخدمة غير موجودة'
+								: updated.error === 'stale'
+									? 'عدّل شخص آخر الخدمة للتو، حدّث الصفحة وحاول مرة أخرى.'
+									: 'طلب مكرر ببيانات مختلفة، حدّث الصفحة وحاول مرة أخرى.'
+					});
+				return {
+					message: 'تم حفظ تعديلات الخدمة',
+					id: updated.value.id,
+					version: updated.value.version
+				};
 			}
-			await createService(context.db, business.id, email, data);
-			return { message: 'تمت إضافة الخدمة' };
+			const created = await createService(context.db, business.id, email, data, {
+				idempotencyKey
+			});
+			if (!created.ok)
+				throw new ORPCError('CONFLICT', {
+					message: 'طلب مكرر ببيانات مختلفة، حدّث الصفحة وحاول مرة أخرى.'
+				});
+			return { message: 'تمت إضافة الخدمة', id: created.value.id, version: 1 };
 		}),
 
 		updateProfile: os.dashboard.updateProfile.handler(async ({ input, context }) => {
 			const { business, email } = await requireRpcBusiness(context);
-			await updateProfile(context.db, business.id, email, input);
-			return { message: 'تم حفظ بيانات المنشأة' };
+			const { idempotencyKey, expectedVersion, ...data } = input;
+			const updated = await updateProfile(context.db, business.id, email, data, {
+				idempotencyKey,
+				expectedVersion
+			});
+			if (!updated.ok)
+				throw new ORPCError('CONFLICT', {
+					message:
+						updated.error === 'stale'
+							? 'عدّل شخص آخر بيانات المنشأة للتو، حدّث الصفحة وحاول مرة أخرى.'
+							: 'طلب مكرر ببيانات مختلفة، حدّث الصفحة وحاول مرة أخرى.'
+				});
+			return { message: 'تم حفظ بيانات المنشأة', version: updated.value.version };
 		}),
 
 		testWebhook: os.dashboard.testWebhook.handler(async ({ input, context }) => {
-			await requireRpcBusiness(context);
+			const { business } = await requireRpcBusiness(context);
+			await rateLimit(context, 'webhookTest', business.id);
 			return testWebhook(input.url);
 		})
 	}

@@ -1,7 +1,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { Actions, PageServerLoad } from './$types';
-import { requireBusiness } from '#lib/server/api/context.ts';
+import { mutationErrorMessage, mutationOpts, requireBusiness } from '#lib/server/api/context.ts';
 import {
 	clientHistory,
 	getClient,
@@ -33,6 +33,9 @@ export const load: PageServerLoad = async ({ locals, platform, params }) => {
 	};
 
 	return {
+		notesKey: crypto.randomUUID(),
+		tagsKey: crypto.randomUUID(),
+		contactKey: crypto.randomUUID(),
 		business: {
 			id: business.id,
 			name: business.name,
@@ -43,6 +46,7 @@ export const load: PageServerLoad = async ({ locals, platform, params }) => {
 		},
 		client: {
 			id: client.id,
+			version: client.version,
 			name: client.name,
 			phone: client.phone,
 			email: client.email,
@@ -108,7 +112,20 @@ export const actions: Actions = {
 				message: null
 			});
 		}
-		await updateClientNotes(db, business.id, user.id, client, parsed.data.notes);
+		const updated = await updateClientNotes(
+			db,
+			business.id,
+			user.id,
+			client,
+			parsed.data.notes,
+			mutationOpts(formData)
+		);
+		if (!updated.ok)
+			return fail(409, {
+				success: false,
+				error: mutationErrorMessage(updated.error, 'العميل غير موجود'),
+				message: null
+			});
 		return { success: true, error: null, message: 'تم حفظ الملاحظات' };
 	},
 
@@ -122,7 +139,20 @@ export const actions: Actions = {
 			return fail(400, { success: false, error: 'الوسوم طويلة جدًا', message: null });
 		}
 		const tags = parseTagsInput(parsed.data.tags, 30);
-		await updateClientTags(db, business.id, user.id, client.id, tags);
+		const updated = await updateClientTags(
+			db,
+			business.id,
+			user.id,
+			client.id,
+			tags,
+			mutationOpts(formData)
+		);
+		if (!updated.ok)
+			return fail(409, {
+				success: false,
+				error: mutationErrorMessage(updated.error, 'العميل غير موجود'),
+				message: null
+			});
 		return { success: true, error: null, message: 'تم حفظ الوسوم' };
 	},
 
@@ -143,11 +173,21 @@ export const actions: Actions = {
 				message: null
 			});
 		}
-		const updated = await updateClientContact(db, business.id, user.id, client.id, parsed.data);
-		if (!updated) {
+		const updated = await updateClientContact(
+			db,
+			business.id,
+			user.id,
+			client.id,
+			parsed.data,
+			mutationOpts(formData)
+		);
+		if (!updated.ok) {
 			return fail(409, {
 				success: false,
-				error: 'يوجد عميل آخر مسجل بهذا الرقم',
+				error:
+					updated.error === 'duplicate'
+						? 'يوجد عميل آخر مسجل بهذا الرقم'
+						: mutationErrorMessage(updated.error, 'العميل غير موجود'),
 				message: null
 			});
 		}

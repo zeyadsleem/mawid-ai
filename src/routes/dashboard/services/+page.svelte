@@ -60,6 +60,10 @@
 	};
 
 	let editingId = $state<string | null>(null);
+	let editingVersion = $state<number | undefined>(undefined);
+	// Per-intent idempotency key: rotated on any edit, kept across a
+	// lost-response retry so the server replays instead of duplicating.
+	let serviceKey = $state(crypto.randomUUID());
 	let panelOpen = $state(false);
 
 	const serviceForm = createForm(() => ({
@@ -69,7 +73,9 @@
 			try {
 				const { message } = await rpc.dashboard.saveService({
 					...value,
-					id: editingId ?? undefined
+					id: editingId ?? undefined,
+					idempotencyKey: serviceKey,
+					expectedVersion: editingVersion
 				});
 				toast.success(message);
 				panelOpen = false;
@@ -88,11 +94,15 @@
 
 	function openAddService() {
 		editingId = null;
+		editingVersion = undefined;
+		serviceKey = crypto.randomUUID();
 		serviceForm.reset(emptyService);
 		panelOpen = true;
 	}
 	function openEditService(svc: (typeof data.services)[number]) {
 		editingId = svc.id;
+		editingVersion = svc.version;
+		serviceKey = crypto.randomUUID();
 		serviceForm.reset({
 			name: svc.name,
 			nameEn: svc.nameEn,
@@ -167,6 +177,7 @@
 			</div>
 			<form
 				class="grid gap-4 sm:grid-cols-2"
+				oninput={() => (serviceKey = crypto.randomUUID())}
 				onsubmit={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -333,6 +344,9 @@
 							</Button>
 							<form method="POST" action="?/toggleService" use:enhance={toastEnhance()}>
 								<input type="hidden" name="id" value={svc.id} />
+								<input type="hidden" name="active" value={String(!svc.active)} />
+								<input type="hidden" name="version" value={svc.version} />
+								<input type="hidden" name="idempotencyKey" value={svc.toggleKey} />
 								<Button variant="secondary" class="w-full" type="submit"><Power /> {svc.active ? 'إيقاف' : 'تفعيل'}</Button>
 							</form>
 							<form
@@ -341,6 +355,7 @@
 								use:enhance={toastEnhance('حذف هذه الخدمة؟ سيتم حذف مواعيدها المرتبطة أيضًا.')}
 							>
 								<input type="hidden" name="id" value={svc.id} />
+								<input type="hidden" name="idempotencyKey" value={svc.deleteKey} />
 								<Button variant="ghost" type="submit" class="w-full text-destructive hover:bg-destructive/10">
 									<Trash2 /> {i18n.t('delete')}
 								</Button>
@@ -382,6 +397,9 @@
 							<div class="mt-auto flex flex-wrap gap-2 border-t pt-3 [&>*]:grow">
 								<form method="POST" action="?/toggleStaff" use:enhance={toastEnhance()}>
 									<input type="hidden" name="id" value={member.id} />
+									<input type="hidden" name="active" value={String(!member.active)} />
+									<input type="hidden" name="version" value={member.version} />
+									<input type="hidden" name="idempotencyKey" value={member.toggleKey} />
 									<Button variant="secondary" class="w-full" type="submit"><Power /> {member.active ? 'إيقاف' : 'تفعيل'}</Button>
 								</form>
 								<form
@@ -390,6 +408,7 @@
 									use:enhance={toastEnhance('حذف هذا العضو؟ سيتم حذف مواعيده المرتبطة أيضًا.')}
 								>
 									<input type="hidden" name="id" value={member.id} />
+									<input type="hidden" name="idempotencyKey" value={member.deleteKey} />
 									<Button variant="ghost" type="submit" class="w-full text-destructive hover:bg-destructive/10">
 										<Trash2 /> {i18n.t('delete')}
 									</Button>
@@ -406,6 +425,7 @@
 					إضافة عضو فريق
 				</h3>
 				<form method="POST" action="?/createStaff" use:enhance={toastEnhance()} class="space-y-3">
+					<input type="hidden" name="idempotencyKey" value={data.createStaffKey} />
 					<div class="space-y-1.5">
 						<Label for="staff-name">الاسم *</Label>
 						<Input id="staff-name" name="name" required placeholder="د. سارة أحمد" />
@@ -447,7 +467,17 @@
 			<form
 				method="POST"
 				action="?/saveHours"
-				use:enhance={() => {
+				oninput={(e) => {
+					const key = e.currentTarget.querySelector<HTMLInputElement>(
+						'input[name="idempotencyKey"]'
+					);
+					if (key) key.value = crypto.randomUUID();
+				}}
+				use:enhance={({ cancel }) => {
+					if (savingHours) {
+						cancel();
+						return;
+					}
 					savingHours = true;
 					return async ({ result, update }) => {
 						savingHours = false;
@@ -459,6 +489,8 @@
 							const d = result.data as { error?: string } | undefined;
 							toast.error(d?.error ?? 'تعذّر حفظ ساعات العمل');
 							await update({ reset: false });
+						} else if (result.type === 'error') {
+							toast.error('تعذّر الاتصال، حاول مرة أخرى — لن يتكرر الطلب');
 						} else {
 							await update();
 						}
@@ -466,6 +498,8 @@
 				}}
 				class="space-y-2"
 			>
+				<input type="hidden" name="idempotencyKey" value={data.hoursKey} />
+				<input type="hidden" name="version" value={data.hoursVersion} />
 				{#each dayOrder as day (day)}
 					{@const row = hours[day]}
 					<div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border bg-muted/40 px-3.5 py-2.5 sm:px-4">

@@ -185,7 +185,20 @@
 	let showAdd = $state(page.url.searchParams.get('add') === '1');
 	let adding = $state(false);
 
-	const addEnhance: SubmitFunction = () => {
+	const addEnhance: SubmitFunction = ({ formElement, cancel }) => {
+		if (adding) {
+			cancel();
+			return;
+		}
+		if (!formElement.dataset.keyRotation) {
+			formElement.dataset.keyRotation = '1';
+			formElement.addEventListener('input', () => {
+				const key = formElement.querySelector<HTMLInputElement>(
+					'input[name="idempotencyKey"]'
+				);
+				if (key) key.value = crypto.randomUUID();
+			});
+		}
 		adding = true;
 		return async ({ result, update, formElement }) => {
 			adding = false;
@@ -193,6 +206,11 @@
 				const d = result.data as { message?: string } | undefined;
 				toast.success(d?.message ?? L('تمت إضافة العميل', 'Client added'));
 				formElement.reset();
+				// Fresh intent key for the next add (load data is not refreshed).
+				const key = formElement.querySelector<HTMLInputElement>(
+					'input[name="idempotencyKey"]'
+				);
+				if (key) key.value = crypto.randomUUID();
 				showAdd = false;
 				await queryClient.invalidateQueries({ queryKey: ['dashboard', 'clients'] });
 				await update({ invalidateAll: false });
@@ -200,6 +218,8 @@
 				const d = result.data as { error?: string } | undefined;
 				toast.error(d?.error ?? L('تعذّرت إضافة العميل', 'Could not add client'));
 				await update({ reset: false });
+			} else if (result.type === 'error') {
+				toast.error(L('تعذّر الاتصال، حاول مرة أخرى — لن يتكرر الطلب', 'Connection lost, retry — it will not duplicate'));
 			} else {
 				await update();
 			}
@@ -307,6 +327,7 @@
 				{L('عميل جديد', 'New client')}
 			</h2>
 			<form method="POST" action="?/addClient" use:enhance={addEnhance} class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				<input type="hidden" name="idempotencyKey" value={data.addClientKey} />
 				<div class="space-y-1.5">
 					<Label for="client-name">{L('الاسم', 'Name')} *</Label>
 					<Input id="client-name" name="name" required placeholder={L('مثال: سارة محمد', 'e.g. Sara Mohamed')} value={form?.values?.name ?? ''} />

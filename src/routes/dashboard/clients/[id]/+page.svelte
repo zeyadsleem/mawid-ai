@@ -56,7 +56,20 @@
 	/* One enhance handler for notes / tags / contact forms. */
 	let saving = $state<string | null>(null);
 	function formEnhance(key: string): SubmitFunction {
-		return () => {
+		return ({ formElement, cancel }) => {
+			if (saving) {
+				cancel();
+				return;
+			}
+			if (!formElement.dataset.keyRotation) {
+				formElement.dataset.keyRotation = '1';
+				formElement.addEventListener('input', () => {
+					const k = formElement.querySelector<HTMLInputElement>(
+						'input[name="idempotencyKey"]'
+					);
+					if (k) k.value = crypto.randomUUID();
+				});
+			}
 			saving = key;
 			return async ({ result, update }) => {
 				saving = null;
@@ -68,6 +81,8 @@
 					const d = result.data as { error?: string } | undefined;
 					toast.error(d?.error ?? L('تعذّر الحفظ', 'Could not save'));
 					await update({ reset: false });
+				} else if (result.type === 'error') {
+					toast.error(L('تعذّر الاتصال، حاول مرة أخرى — لن يتكرر الطلب', 'Connection lost, retry — it will not duplicate'));
 				} else {
 					await update();
 				}
@@ -228,6 +243,8 @@
 					{L('ملاحظات العميل', 'Client notes')}
 				</h2>
 				<form method="POST" action="?/updateNotes" use:enhance={formEnhance('notes')} class="space-y-3">
+					<input type="hidden" name="idempotencyKey" value={data.notesKey} />
+					<input type="hidden" name="version" value={data.client.version} />
 					<Textarea
 						name="notes"
 						rows={4}
@@ -247,6 +264,8 @@
 					{L('الوسوم', 'Tags')}
 				</h2>
 				<form method="POST" action="?/updateTags" use:enhance={formEnhance('tags')} class="space-y-3">
+					<input type="hidden" name="idempotencyKey" value={data.tagsKey} />
+					<input type="hidden" name="version" value={data.client.version} />
 					<div class="space-y-1.5">
 						<Label for="profile-tags">{L('وسوم مفصولة بفاصلة (حتى ١٠)', 'Comma-separated tags (up to 10)')}</Label>
 						<Input id="profile-tags" name="tags" value={client.tags.join('، ')} placeholder={L('VIP، يفضّل الصباح', 'VIP, mornings')} />
@@ -264,6 +283,8 @@
 					{L('بيانات التواصل', 'Contact details')}
 				</h2>
 				<form method="POST" action="?/updateContact" use:enhance={formEnhance('contact')} class="space-y-3">
+					<input type="hidden" name="idempotencyKey" value={data.contactKey} />
+					<input type="hidden" name="version" value={data.client.version} />
 					<div class="space-y-1.5">
 						<Label for="profile-name">{L('الاسم', 'Name')}</Label>
 						<Input id="profile-name" name="name" required value={client.name} />

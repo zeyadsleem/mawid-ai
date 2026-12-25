@@ -22,8 +22,19 @@ import { seedDemo } from '../seed';
 import { safeTags } from '#lib/shared/tags.ts';
 import { RPCHandler } from '@orpc/server/fetch';
 import { rpcRouter } from './router.ts';
+import { enforceRateLimit, type RateLimitScope } from '../services/rate-limit';
 
 const rpcHandler = new RPCHandler(rpcRouter);
+
+async function rateLimited(
+	db: ReturnType<typeof getDb>,
+	scope: RateLimitScope,
+	businessId: string,
+	headers: Headers
+): Promise<number | null> {
+	const verdict = await enforceRateLimit(db, scope, businessId, headers);
+	return verdict.allowed ? null : verdict.retryAfterSec;
+}
 
 /**
  * Typed Hono API mounted inside SvelteKit at /api/*.
@@ -54,6 +65,11 @@ export function createApi(platform?: App.Platform | null) {
 		.get('/public/:slug', async (c) => {
 			const business = await getBusinessBySlug(db, c.req.param('slug'));
 			if (!business) return c.json({ error: 'not_found' }, 404);
+			const retry = await rateLimited(db, 'catalog', business.id, c.req.raw.headers);
+			if (retry !== null)
+				return c.json({ error: 'rate_limited', retryAfterSec: retry }, 429, {
+					'Retry-After': String(retry)
+				});
 			const { services, staff } = await publicCatalog(db, business.id);
 			return c.json({ business, services, staff });
 		})
@@ -70,6 +86,11 @@ export function createApi(platform?: App.Platform | null) {
 			async (c) => {
 				const business = await getBusinessBySlug(db, c.req.param('slug'));
 				if (!business) return c.json({ error: 'not_found' }, 404);
+				const retry = await rateLimited(db, 'availability', business.id, c.req.raw.headers);
+				if (retry !== null)
+					return c.json({ error: 'rate_limited', retryAfterSec: retry }, 429, {
+						'Retry-After': String(retry)
+					});
 				const { serviceId, staffId, date } = c.req.valid('query');
 				const slots = await availability(db, business, serviceId, staffId, date);
 				return c.json({
@@ -101,11 +122,24 @@ export function createApi(platform?: App.Platform | null) {
 			async (c) => {
 				const business = await getBusinessBySlug(db, c.req.param('slug'));
 				if (!business) return c.json({ error: 'not_found' }, 404);
+				const retry = await rateLimited(db, 'booking', business.id, c.req.raw.headers);
+				if (retry !== null)
+					return c.json({ error: 'rate_limited', retryAfterSec: retry }, 429, {
+						'Retry-After': String(retry)
+					});
 				const body = c.req.valid('json');
 				// Idempotency-Key header wins; body field is the fallback.
-				// Without either the server generates a key (no replay
-				// protection across retries — documented for API clients).
+				// Required: without a key a retry after a lost response
+				// cannot replay and may double-book (2026-12-25 audit).
 				const idempotencyKey = c.req.header('Idempotency-Key') || body.idempotencyKey;
+				if (!idempotencyKey)
+					return c.json(
+						{
+							error: 'idempotency_key_required',
+							message: 'أرسل Idempotency-Key فريدًا لكل محاولة حجز.'
+						},
+						400
+					);
 				const result = await createBooking(db, {
 					business,
 					...body,
@@ -145,21 +179,33 @@ export function createApi(platform?: App.Platform | null) {
 				'json',
 				z.object({
 					message: z.string().min(1).max(1000),
-					conversationId: z.string().optional(),
-					clientName: z.string().max(80).optional()
+					conversationId: z.string().uuid().optional(),
+					clientName: z.string().max(80).optional(),
+					clientMessageId: z.string().uuid().optional()
 				})
 			),
 			async (c) => {
 				const business = await getBusinessBySlug(db, c.req.param('slug'));
 				if (!business) return c.json({ error: 'not_found' }, 404);
-				const { message, conversationId, clientName } = c.req.valid('json');
+				const retry = await rateLimited(db, 'chat', business.id, c.req.raw.headers);
+				if (retry !== null)
+					return c.json({ error: 'rate_limited', retryAfterSec: retry }, 429, {
+						'Retry-After': String(retry)
+					});
+				const { message, conversationId, clientName, clientMessageId } = c.req.valid('json');
 				const result = await publicChat(
 					db,
 					business,
-					{ message, conversationId, clientName },
+					{ message, conversationId, clientName, clientMessageId },
 					(m, conversationId) => aiReply(db, business, m, undefined, conversationId)
 				);
-				return c.json(result);
+				if (!result.ok)
+					return c.json({ error: result.error }, result.error === 'not_found' ? 404 : 409);
+				return c.json({
+					conversationId: result.conversationId,
+					reply: result.reply,
+					escalated: result.escalated
+				});
 			}
 		)
 
@@ -263,6 +309,12 @@ export function createApi(platform?: App.Platform | null) {
 			'/dashboard/webhooks/test',
 			zValidator('json', z.object({ url: z.string().url() })),
 			async (c) => {
+				const business = c.get('business' as never) as Business;
+				const retry = await rateLimited(db, 'webhookTest', business.id, c.req.raw.headers);
+				if (retry !== null)
+					return c.json({ error: 'rate_limited', retryAfterSec: retry }, 429, {
+						'Retry-After': String(retry)
+					});
 				const { url } = c.req.valid('json');
 				const result = await testWebhook(url);
 				if ('error' in result) return c.json({ ok: false, error: result.error }, 502);

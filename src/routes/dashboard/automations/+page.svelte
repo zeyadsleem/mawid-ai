@@ -167,10 +167,14 @@
 							<div class="flex flex-wrap gap-2 [&>*]:grow sm:[&>*]:grow-0">
 								<form method="POST" action="?/toggleRule" use:enhance={toastEnhance()}>
 									<input type="hidden" name="id" value={rule.id} />
+									<input type="hidden" name="active" value={String(!rule.active)} />
+									<input type="hidden" name="version" value={rule.version} />
+									<input type="hidden" name="idempotencyKey" value={rule.toggleKey} />
 									<Button variant="secondary" class="w-full" type="submit"><Power /> {rule.active ? 'إيقاف' : 'تفعيل'}</Button>
 								</form>
 								<form method="POST" action="?/deleteRule" use:enhance={toastEnhance('حذف قاعدة التذكير هذه؟')}>
 									<input type="hidden" name="id" value={rule.id} />
+									<input type="hidden" name="idempotencyKey" value={rule.deleteKey} />
 									<Button variant="ghost" type="submit" class="w-full text-destructive hover:bg-destructive/10">
 										<Trash2 /> {i18n.t('delete')}
 									</Button>
@@ -187,6 +191,7 @@
 					قاعدة تذكير جديدة
 				</h3>
 				<form method="POST" action="?/createRule" use:enhance={toastEnhance()} class="space-y-3">
+					<input type="hidden" name="idempotencyKey" value={data.createRuleKey} />
 					<div class="space-y-1.5">
 						<Label for="rule-name">اسم القاعدة *</Label>
 						<Input id="rule-name" name="name" required placeholder="تذكير قبل يوم" />
@@ -362,10 +367,14 @@
 								</Button>
 								<form method="POST" action="?/toggleWebhook" use:enhance={toastEnhance()}>
 									<input type="hidden" name="id" value={hook.id} />
+									<input type="hidden" name="active" value={String(!hook.active)} />
+									<input type="hidden" name="version" value={hook.version} />
+									<input type="hidden" name="idempotencyKey" value={hook.toggleKey} />
 									<Button variant="secondary" class="w-full" type="submit"><Power /> {hook.active ? 'إيقاف' : 'تفعيل'}</Button>
 								</form>
 								<form method="POST" action="?/deleteWebhook" use:enhance={toastEnhance('حذف هذا الـ Webhook؟')}>
 									<input type="hidden" name="id" value={hook.id} />
+									<input type="hidden" name="idempotencyKey" value={hook.deleteKey} />
 									<Button variant="ghost" type="submit" class="w-full text-destructive hover:bg-destructive/10">
 										<Trash2 /> {i18n.t('delete')}
 									</Button>
@@ -382,6 +391,7 @@
 					إضافة Webhook
 				</h3>
 				<form method="POST" action="?/createWebhook" use:enhance={toastEnhance()} class="space-y-3">
+					<input type="hidden" name="idempotencyKey" value={data.createWebhookKey} />
 					<div class="space-y-1.5">
 						<Label for="hook-url">الرابط *</Label>
 						<Input id="hook-url" name="url" type="url" required dir="ltr" placeholder="https://example.com/hooks/mawid" />

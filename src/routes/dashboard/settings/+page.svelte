@@ -121,12 +121,22 @@
 		})
 	);
 
+	// CAS version from the loaded profile + per-intent idempotency key
+	// (rotated on edit, kept across a lost-response retry).
+	let profileVersion = $state(untrack(() => data.profile.version));
+	let profileKey = $state(crypto.randomUUID());
 	const profileForm = createForm(() => ({
 		defaultValues: initialProfile,
 		validators: { onChange: profileSchema, onSubmit: profileSchema },
 		onSubmit: async ({ value }) => {
 			try {
-				const { message } = await rpc.dashboard.updateProfile(value);
+				const { message, version } = await rpc.dashboard.updateProfile({
+					...value,
+					idempotencyKey: profileKey,
+					expectedVersion: profileVersion
+				});
+				profileVersion = version;
+				profileKey = crypto.randomUUID();
 				toast.success(message);
 				await invalidateAll();
 			} catch (err) {
@@ -147,6 +157,7 @@
 
 	/* ---------------- API keys / danger zone ---------------- */
 	let newKey = $state<string | null>(null);
+	let creatingKey = $state(false);
 	let keyDismissed = $state(false);
 	const shownKey = $derived(keyDismissed ? null : (newKey ?? form?.apiKey ?? null));
 	let copiedLink = $state(false);
@@ -234,6 +245,7 @@
 		<Card class="min-w-0 p-4 sm:p-6">
 			<form
 				class="grid gap-4 sm:grid-cols-2"
+				oninput={() => (profileKey = crypto.randomUUID())}
 				onsubmit={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -479,6 +491,7 @@
 									use:enhance={toastEnhance('حذف مفتاح API هذا؟ ستتوقف أي أنظمة تستخدمه فورًا.')}
 								>
 									<input type="hidden" name="id" value={key.id} />
+								<input type="hidden" name="idempotencyKey" value={key.deleteKey} />
 									<Button variant="ghost" type="submit" class="text-destructive hover:bg-destructive/10">
 										<Trash2 /> {i18n.t('delete')}
 									</Button>
@@ -498,26 +511,43 @@
 					method="POST"
 					action="?/createKey"
 					class="space-y-3"
-					use:enhance={() => async ({ result, update }) => {
-						if (result.type === 'success') {
+					oninput={(e) => {
+						const key = e.currentTarget.querySelector<HTMLInputElement>(
+							'input[name="idempotencyKey"]'
+						);
+						if (key) key.value = crypto.randomUUID();
+					}}
+					use:enhance={({ cancel }) => {
+						if (creatingKey) {
+							cancel();
+							return;
+						}
+						creatingKey = true;
+						return async ({ result, update }) => {
+							creatingKey = false;
+							if (result.type === 'success') {
 							const d = result.data as { message?: string; apiKey?: string | null } | undefined;
 							if (d?.apiKey) { newKey = d.apiKey; keyDismissed = false; }
 							toast.success(d?.message ?? 'تم إنشاء المفتاح');
 							await update();
-						} else if (result.type === 'failure') {
-							const d = result.data as { error?: string } | undefined;
-							toast.error(d?.error ?? 'تعذّر إنشاء المفتاح');
-							await update({ reset: false });
-						} else {
-							await update();
-						}
+							} else if (result.type === 'failure') {
+								const d = result.data as { error?: string } | undefined;
+								toast.error(d?.error ?? 'تعذّر إنشاء المفتاح');
+								await update({ reset: false });
+							} else if (result.type === 'error') {
+								toast.error('تعذّر الاتصال، حاول مرة أخرى — لن يتكرر الطلب');
+							} else {
+								await update();
+							}
+						};
 					}}
 				>
+					<input type="hidden" name="idempotencyKey" value={data.createKeyKey} />
 					<div class="space-y-1.5">
 						<Label for="key-name">اسم المفتاح *</Label>
 						<Input id="key-name" name="name" required placeholder="مثال: موقع المنشأة" />
 					</div>
-					<Button type="submit" class="w-full"><KeyRound /> إنشاء المفتاح</Button>
+					<Button type="submit" class="w-full" disabled={creatingKey}><KeyRound /> إنشاء المفتاح</Button>
 				</form>
 			</Card>
 		</div>

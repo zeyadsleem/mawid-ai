@@ -17,7 +17,10 @@
 	let { slug, businessName }: { slug: string; businessName: string } = $props();
 	let open = $state(false);
 	let input = $state('');
-	let conversationId = $state<string | undefined>(undefined);
+	// Client-generated conversation id: retries converge on one
+	// conversation instead of orphaning a new one per attempt.
+	let conversationId = $state<string>(crypto.randomUUID());
+	let failed = $state<{ text: string; clientMessageId: string } | null>(null);
 	let messages = $state<{ role: 'user' | 'assistant'; content: string }[]>([
 		{
 			role: 'assistant',
@@ -26,13 +29,29 @@
 	]);
 
 	const send = createMutation(() => ({
-		mutationFn: (message: string) => rpc.public.chat({ slug, message, conversationId }),
+		mutationFn: (vars: { text: string; clientMessageId: string }) =>
+			rpc.public.chat({
+				slug,
+				message: vars.text,
+				conversationId,
+				clientMessageId: vars.clientMessageId
+			}),
 		onSuccess: (data) => {
 			conversationId = data.conversationId;
+			failed = null;
 			messages = [...messages, { role: 'assistant', content: data.reply }];
 		},
-		onError: () => {
-			messages = [...messages, { role: 'assistant', content: 'عذرًا، حدث خطأ. حاول مرة أخرى أو اتصل بنا مباشرة.' }];
+		onError: (_err, vars) => {
+			// Keep the same clientMessageId: retrying replays the original
+			// exchange server-side instead of duplicating it.
+			failed = vars;
+			messages = [
+				...messages,
+				{
+					role: 'assistant',
+					content: 'عذرًا، حدث خطأ في الاتصال. اضغط «إعادة المحاولة» ولن تتكرر رسالتك.'
+				}
+			];
 		}
 	}));
 
@@ -45,7 +64,12 @@
 	function quickReply(text: string) {
 		if (send.isPending) return;
 		messages = [...messages, { role: 'user', content: text }];
-		send.mutate(text);
+		send.mutate({ text, clientMessageId: crypto.randomUUID() });
+	}
+
+	function retryFailed() {
+		if (!failed || send.isPending) return;
+		send.mutate(failed);
 	}
 
 	function submit(e: Event) {
@@ -54,7 +78,7 @@
 		if (!text || send.isPending) return;
 		messages = [...messages, { role: 'user', content: text }];
 		input = '';
-		send.mutate(text);
+		send.mutate({ text, clientMessageId: crypto.randomUUID() });
 	}
 </script>
 
@@ -133,6 +157,19 @@
 					</div>
 				{/if}
 			</div>
+
+			{#if failed}
+				<div class="border-t bg-card px-3 pt-3">
+					<button
+						type="button"
+						disabled={send.isPending}
+						onclick={retryFailed}
+						class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold transition hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						إعادة المحاولة
+					</button>
+				</div>
+			{/if}
 
 			<!-- quick replies -->
 			<div class="flex flex-wrap gap-1.5 border-t bg-card px-3 pt-3">
