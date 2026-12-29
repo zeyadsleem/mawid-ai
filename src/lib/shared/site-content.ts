@@ -1,81 +1,46 @@
 /**
  * Mawid marketing content shared by the landing page and the WebMCP tools
  * (src/lib/webmcp.ts), so agents quote exactly what the site shows.
- * Plan prices are EGP per month.
+ * One offer only (Zeyad's decision, 2026-12-28): 4,900 EGP for the first
+ * year including setup for one institution/branch; renewal 2,900 EGP/year;
+ * 300 WhatsApp utility messages/month included, extra at 0.50 EGP each.
+ * Payment commissions, a paid domain, a full website, extra branches and
+ * custom development are not included. No monthly plans.
  */
-export const plans = [
-	{
-		name: { ar: 'البداية', en: 'Starter' },
-		price: '0',
-		highlight: false,
-		ar: {
-			d: 'لتجربة موعد وإطلاق أول صفحة حجز',
-			f: ['صفحة حجز عامة', 'حتى 30 حجزًا شهريًا', 'موظف واحد', 'مساعد ذكي أساسي', 'تأكيدات الحجز']
-		},
-		en: {
-			d: 'Try Mawid and launch your first page',
-			f: [
-				'Public booking page',
-				'Up to 30 bookings / month',
-				'1 team member',
-				'Basic AI assistant',
-				'Booking confirmations'
-			]
-		}
+export const offer = {
+	priceEgp: 4900,
+	renewalPriceEgp: 2900,
+	whatsappIncludedMonthly: 300,
+	whatsappExtraEgp: 0.5,
+	ar: {
+		t: 'عرض واحد واضح',
+		d: '4,900 جنيه للسنة الأولى شاملة الإعداد لمؤسسة أو فرع واحد، والتجديد 2,900 جنيه في السنة، من غير دفعات شهرية.',
+		f: [
+			'الإعداد لمؤسسة أو فرع واحد',
+			'صفحة حجز بهوية مؤسستك',
+			'إدخال الخدمات والموظفين والمواعيد الأولية',
+			'مساعد ذكي وإدارة عملاء (CRM) ولوحة تحكم',
+			'تدريب على الاستخدام',
+			'استضافة ودعم أساسي وإصلاح أخطاء',
+			'تصدير البيانات',
+			'300 رسالة واتساب utility شهريًا مشمولة، والزائد 0.50 جنيه للرسالة'
+		]
 	},
-	{
-		name: { ar: 'النمو', en: 'Growth' },
-		price: '499',
-		highlight: true,
-		ar: {
-			d: 'للعيادات والصالونات المتنامية',
-			f: [
-				'حجوزات غير محدودة',
-				'حتى 5 موظفين',
-				'تذكيرات واتساب تلقائية',
-				'إدارة عملاء كاملة',
-				'تقارير وتحليلات',
-				'مساعد ذكي متقدم'
-			]
-		},
-		en: {
-			d: 'For growing clinics and salons',
-			f: [
-				'Unlimited bookings',
-				'Up to 5 team members',
-				'Automatic WhatsApp reminders',
-				'Full client CRM',
-				'Reports & analytics',
-				'Advanced AI assistant'
-			]
-		}
-	},
-	{
-		name: { ar: 'الاحترافية', en: 'Pro' },
-		price: '999',
-		highlight: false,
-		ar: {
-			d: 'للفروع والفرق الكبيرة',
-			f: [
-				'موظفون وفروع بلا حدود',
-				'كل مميزات النمو',
-				'أتمتة وحملات إعادة تنشيط',
-				'صلاحيات وأدوار متقدمة',
-				'دعم أولوية'
-			]
-		},
-		en: {
-			d: 'For branches and larger teams',
-			f: [
-				'Unlimited staff & branches',
-				'Everything in Growth',
-				'Automations & win-back campaigns',
-				'Advanced roles & permissions',
-				'Priority support'
-			]
-		}
+	en: {
+		t: 'One clear offer',
+		d: '4,900 EGP for the first year including setup for one institution or branch; renewal is 2,900 EGP per year, with no monthly payments.',
+		f: [
+			'Setup for one institution or branch',
+			'A booking page in your institution’s brand',
+			'Initial services, staff and hours entered for you',
+			'AI assistant, client CRM and dashboard',
+			'Training on using the system',
+			'Hosting, basic support and bug fixes',
+			'Data export',
+			'300 WhatsApp utility messages per month included; extra messages 0.50 EGP each'
+		]
 	}
-];
+};
 
 export const faqs = [
 	{
@@ -101,7 +66,17 @@ export const faqs = [
 		en: { q: 'How do reminders reach clients?', a: 'On WhatsApp, with one-tap rescheduling.' }
 	},
 	{
-		ar: { q: 'هل يمكنني الإلغاء أو تغيير الخطة في أي وقت؟', a: 'نعم، في أي وقت من الإعدادات.' },
-		en: { q: 'Can I cancel or change plans anytime?', a: 'Yes, anytime from settings.' }
+		ar: {
+			q: 'إيه اللي يشمله الـ4,900 جنيه؟',
+			a: 'السنة الأولى شاملة الإعداد لمؤسسة أو فرع واحد: صفحة حجز بهوية مؤسستك، إدخال الخدمات والموظفين والمواعيد الأولية، المساعد وCRM ولوحة التحكم، التدريب، الاستضافة، الدعم الأساسي وإصلاح الأخطاء، وتصدير البيانات، و300 رسالة واتساب utility شهريًا (الزائد 0.50 جنيه للرسالة). غير شامل عمولات الدفع والدومين المدفوع والموقع الكامل والفروع الإضافية والتطوير المخصص.'
+		},
+		en: {
+			q: 'What does the 4,900 EGP include?',
+			a: 'The first year including setup for one institution or branch: a booking page in your brand, initial services, staff and hours, the assistant, CRM and dashboard, training, hosting, basic support and bug fixes, data export, and 300 WhatsApp utility messages per month (extra messages 0.50 EGP each). Payment commissions, a paid domain, a full website, extra branches and custom development are not included.'
+		}
+	},
+	{
+		ar: { q: 'ماذا يحدث بعد السنة الأولى؟', a: 'التجديد 2,900 جنيه في السنة لو حبيت تكمل، من غير دفعات شهرية.' },
+		en: { q: 'What happens after the first year?', a: 'Renewal is 2,900 EGP per year if you want to continue, with no monthly payments.' }
 	}
 ];

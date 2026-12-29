@@ -6,7 +6,7 @@
 	import Logo from '#lib/features/brand/Logo.svelte';
 	import ThemeToggle from '#lib/features/brand/ThemeToggle.svelte';
 	import LocaleToggle from '#lib/features/brand/LocaleToggle.svelte';
-	import { plans, faqs } from '#lib/shared/site-content.ts';
+	import { offer, faqs } from '#lib/shared/site-content.ts';
 	import Seo from '#lib/features/seo/Seo.svelte';
 	import { SITE_URL } from '#lib/shared/seo.ts';
 
@@ -20,14 +20,13 @@
 	import Bell from '@lucide/svelte/icons/bell';
 	import Check from '@lucide/svelte/icons/check';
 	import CheckCheck from '@lucide/svelte/icons/check-check';
-	import Star from '@lucide/svelte/icons/star';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import Clock from '@lucide/svelte/icons/clock';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Menu from '@lucide/svelte/icons/menu';
 	import X from '@lucide/svelte/icons/x';
 	import Link2 from '@lucide/svelte/icons/link-2';
+	import Clock from '@lucide/svelte/icons/clock';
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import BadgeCheck from '@lucide/svelte/icons/badge-check';
 
@@ -51,11 +50,20 @@
 			howTitle: 'كيف يعمل؟',
 			aiTitle: 'المساعد الذكي',
 			aiSub: 'يعرف خدماتك وأسعارك ومواعيدك الحقيقية، ويؤكد الحجز فورًا.',
-			pricingTitle: 'الأسعار',
-			perMonth: 'ج.م / شهريًا',
-			free: 'مجاني',
-			popular: 'الأكثر اختيارًا',
-			choose: 'اختر الخطة',
+			pricingTitle: 'عرض واحد، من غير لف ودوران',
+			pricingSub: '4,900 جنيه للسنة الأولى شاملة الإعداد لمؤسسة أو فرع واحد، والتجديد 2,900 جنيه في السنة. من غير دفعات شهرية.',
+			setupTitle: 'العرض الكامل',
+			setupPrice: '4,900 ج.م — السنة الأولى',
+			setupDesc: 'شاملة الإعداد لمؤسسة أو فرع واحد: صفحة حجز بهوية مؤسستك، إدخال الخدمات والموظفين والمواعيد الأولية، المساعد وCRM ولوحة التحكم، التدريب، الاستضافة، الدعم الأساسي وإصلاح الأخطاء، وتصدير البيانات. التجديد 2,900 جنيه في السنة.',
+			pricingNote: 'غير شامل: عمولات الدفع، الدومين المدفوع، الموقع الكامل، الفروع الإضافية، والتطوير المخصص.',
+			freeNote: '4,900 ج.م للسنة الأولى شاملة الإعداد — والتجديد 2,900 ج.م/سنة',
+			problemTitle: 'الحجز اليدوي بيضيّع عملاء',
+			problemSub: 'مكالمات ورسائل متفرقة، مواعيد بتتنسي، وحجز مزدوج. موعد بيجمع كل ده في صفحة واحدة ولوحة واحدة.',
+			beforeTitle: 'قبل موعد',
+			afterTitle: 'مع موعد',
+			before: ['حجز بالمكالمات والرسائل المتفرقة','مواعيد بتتنسي من غير تذكير','خطر الحجز المزدوج','بيانات العملاء متبعثرة'],
+			after: ['صفحة حجز واحدة يشاركها العميل في أي وقت','تأكيد وتذكير واتساب تلقائي','منع تلقائي للحجز المزدوج','عملاء وتقارير في لوحة واحدة'],
+			includedTitle: 'إيه اللي يشمله الـ4,900 جنيه؟',
 			faqTitle: 'الأسئلة الشائعة',
 			finalTitle: 'ابدأ اليوم',
 			finalSub: 'أنشئ صفحة حجزك في دقائق.',
@@ -91,11 +99,20 @@
 			howTitle: 'How it works',
 			aiTitle: 'AI receptionist',
 			aiSub: 'Knows your real services, prices and availability, and confirms instantly.',
-			pricingTitle: 'Pricing',
-			perMonth: 'EGP / month',
-			free: 'Free',
-			popular: 'Most popular',
-			choose: 'Choose plan',
+			pricingTitle: 'One offer, no runaround',
+			pricingSub: '4,900 EGP for the first year including setup for one institution or branch; renewal is 2,900 EGP per year. No monthly payments.',
+			setupTitle: 'The complete offer',
+			setupPrice: '4,900 EGP — first year',
+			setupDesc: 'Includes setup for one institution or branch: a booking page in your brand, initial services, staff and hours, the assistant, CRM and dashboard, training, hosting, basic support and bug fixes, and data export. Renewal is 2,900 EGP per year.',
+			pricingNote: 'Not included: payment commissions, a paid domain, a full website, extra branches, or custom development.',
+			freeNote: '4,900 EGP first year including setup — renewal 2,900 EGP/year',
+			problemTitle: 'Manual booking loses clients',
+			problemSub: 'Scattered calls and messages, forgotten appointments, double bookings. Mawid brings it into one page and one dashboard.',
+			beforeTitle: 'Before Mawid',
+			afterTitle: 'With Mawid',
+			before: ['Bookings scattered across calls and chats','Appointments forgotten with no reminder','Double-booking risk','Client data all over the place'],
+			after: ['One booking page clients use anytime','Automatic WhatsApp confirmation and reminders','Automatic double-booking prevention','Clients and reports in one dashboard'],
+			includedTitle: 'What does the 4,900 EGP include?',
 			faqTitle: 'FAQ',
 			finalTitle: 'Start today',
 			finalSub: 'Create your booking page in minutes.',
@@ -175,13 +192,15 @@
 		}
 	];
 
+
 	const appointments = [
-		{ initials: 'من', color: 'bg-teal-500/15 text-teal-700 dark:text-teal-300', ar: 'منى حسن · تنظيف أسنان', en: 'Mona Hassan · Dental cleaning', time: '10:00', status: 'confirmed' },
-		{ initials: 'كع', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', ar: 'كريم عادل · تقويم', en: 'Karim Adel · Orthodontics', time: '11:30', status: 'confirmed' },
-		{ initials: 'نر', color: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', ar: 'نورا رامي · زراعة أسنان', en: 'Noura Rami · Implant consult', time: '1:00', status: 'pending' }
+		{ initials: 'م ح', ar: 'منى حسن — تنظيف أسنان', en: 'Mona Hassan — Dental cleaning', time: '4:30 PM', status: 'confirmed', color: 'bg-teal-500/15 text-teal-700 dark:text-teal-300' },
+		{ initials: 'أ س', ar: 'أحمد سمير — تقويم الأسنان', en: 'Ahmed Samir — Orthodontics', time: '5:00 PM', status: 'confirmed', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+		{ initials: 'س ع', ar: 'سارة علي — زراعة الأسنان', en: 'Sara Ali — Implant consult', time: '6:30 PM', status: 'pending', color: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' }
 	] as const;
 
-	const bars = [38, 55, 44, 70, 62, 88, 76];
+	const bars = [35, 50, 42, 65, 58, 90, 70];
+
 </script>
 
 <Seo
@@ -207,12 +226,7 @@
 				url: SITE_URL,
 				description: c.description,
 				inLanguage: ['ar', 'en'],
-				offers: plans.map((plan) => ({
-					'@type': 'Offer',
-					name: plan.name[isAr ? 'ar' : 'en'],
-					price: plan.price,
-					priceCurrency: 'EGP'
-				}))
+				offers: { '@type': 'Offer', name: offer[isAr ? 'ar' : 'en'].t, price: offer.priceEgp, priceCurrency: 'EGP', description: offer[isAr ? 'ar' : 'en'].d }
 			},
 			{
 				'@type': 'FAQPage',
@@ -292,8 +306,7 @@
 					<p class="mt-4 text-sm text-muted-foreground">
 						<a href="/login?demo=1" class="font-semibold text-primary underline-offset-4 hover:underline">{c.heroDemoLogin}</a>
 					</p>
-
-
+					<p class="mt-2 text-sm font-semibold text-primary">{c.freeNote}</p>
 				</div>
 
 				<!-- Product preview mock -->
@@ -377,6 +390,26 @@
 						<p class="mt-3 ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-sm bg-primary px-3 py-2 text-[13px] leading-relaxed text-primary-foreground">{c.chatQ}</p>
 						<p class="mt-2 w-fit max-w-[90%] rounded-2xl rounded-es-sm bg-muted px-3 py-2 text-[13px] leading-relaxed">{c.chatA}</p>
 					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ══════════ Problem / before-after ══════════ -->
+		<section aria-labelledby="problem-heading">
+			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+				<div class="mx-auto max-w-2xl text-center">
+					<h2 id="problem-heading" class="text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.problemTitle}</h2>
+					<p class="mt-4 leading-loose text-muted-foreground">{c.problemSub}</p>
+				</div>
+				<div class="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
+					<Card class="p-7">
+						<h3 class="text-lg font-bold">{c.beforeTitle}</h3>
+						<ul class="mt-5 space-y-3 text-muted-foreground">{#each c.before as item (item)}<li class="flex gap-2.5"><X class="mt-0.5 h-4.5 w-4.5 shrink-0" aria-hidden="true" />{item}</li>{/each}</ul>
+					</Card>
+					<Card class="border-primary/40 p-7 shadow-lift ring-2 ring-primary/30">
+						<h3 class="text-lg font-bold text-primary">{c.afterTitle}</h3>
+						<ul class="mt-5 space-y-3">{#each c.after as item (item)}<li class="flex gap-2.5"><Check class="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" aria-hidden="true" />{item}</li>{/each}</ul>
+					</Card>
 				</div>
 			</div>
 		</section>
@@ -475,36 +508,26 @@
 			<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
 				<div class="mx-auto max-w-2xl text-center">
 					<h2 id="pricing-heading" class="mt-4 text-[1.65rem] leading-snug font-bold text-balance sm:text-4xl">{c.pricingTitle}</h2>
+					<p class="mt-4 leading-loose text-muted-foreground">{c.pricingSub}</p>
 				</div>
 
-				<div class="mx-auto mt-14 grid max-w-5xl items-stretch gap-6 lg:grid-cols-3">
-					{#each plans as plan (plan.name.en)}
-						<Card class="relative flex flex-col p-7 {plan.highlight ? 'border-primary/40 shadow-lift ring-2 ring-primary/40 lg:-my-3 lg:py-10' : 'hover:border-primary/25'}">
-							{#if plan.highlight}
-								<Badge variant="gold" class="absolute -top-3 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 px-3 py-1 whitespace-nowrap">
-									<Star class="h-3.5 w-3.5" aria-hidden="true" />{c.popular}
-								</Badge>
-							{/if}
-							<h3 class="text-lg font-bold">{plan.name[i18n.locale]}</h3>
-							<p class="mt-1.5 text-sm text-muted-foreground">{plan[i18n.locale].d}</p>
-							<p class="mt-6 flex items-baseline gap-2">
-								{#if plan.price === '0'}
-									<span class="font-display text-4xl font-bold">{c.free}</span>
-								{:else}
-									<span class="font-display text-4xl font-bold" dir="ltr">{plan.price}</span>
-									<span class="text-sm text-muted-foreground">{c.perMonth}</span>
-								{/if}
-							</p>
-							<ul class="mt-7 flex-1 space-y-3 text-sm">
-								{#each plan[i18n.locale].f as item (item)}
-									<li class="flex gap-2.5"><Check class="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" aria-hidden="true" />{item}</li>
-								{/each}
-							</ul>
-							<Button href={ctaHref} variant={plan.highlight ? 'default' : 'outline'} size="lg" class="mt-8 w-full" aria-label="{c.choose}: {plan.name[i18n.locale]}">
-								{data.user ? ctaLabel : c.choose}
-							</Button>
-						</Card>
-					{/each}
+				<Card class="mx-auto mt-10 max-w-5xl border-primary/30 bg-accent/40 p-6 text-center sm:p-7">
+					<p class="text-sm font-bold text-primary">{c.setupTitle}</p>
+					<p class="font-display mt-2 text-3xl font-bold">{c.setupPrice}</p>
+					<p class="mx-auto mt-3 max-w-2xl leading-loose text-muted-foreground">{c.setupDesc}</p>
+				</Card>
+
+				<div class="mx-auto mt-12 max-w-5xl">
+					<h3 class="text-center text-xl font-bold">{c.includedTitle}</h3>
+					<ul class="mt-8 grid gap-4 sm:grid-cols-2">
+						{#each offer[i18n.locale].f as item (item)}
+							<li class="flex gap-3 rounded-2xl border bg-card p-5 font-medium"><Check class="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />{item}</li>
+						{/each}
+					</ul>
+					<div class="mt-10 text-center">
+						<Button href={ctaHref} size="lg">{ctaLabel}{#if isAr}<ArrowLeft class="h-5 w-5" aria-hidden="true" />{:else}<ArrowRight class="h-5 w-5" aria-hidden="true" />{/if}</Button>
+						<p class="mt-4 text-sm text-muted-foreground">{c.pricingNote}</p>
+					</div>
 				</div>
 			</div>
 		</section>

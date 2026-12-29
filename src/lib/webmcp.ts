@@ -1,4 +1,4 @@
-import { plans, faqs } from './shared/site-content.ts';
+import { offer, faqs } from './shared/site-content.ts';
 
 /**
  * WebMCP tools for Mawid (https://webmachinelearning.github.io/webmcp).
@@ -137,20 +137,13 @@ export function createWebMcpTools(deps: WebMcpDeps): WebMCP.ModelContextTool[] {
 			name: 'get_pricing',
 			title: 'Get Mawid pricing',
 			description:
-				"Mawid's own subscription plans (EGP per month, as shown on the landing page) plus the demo clinic's service prices from the live public API.",
+				"Mawid's single offer (4,900 EGP first year including setup for one institution/branch, renewal 2,900 EGP/year, 300 WhatsApp utility messages/month included and extra messages 0.50 EGP each, no monthly payments, as shown on the landing page) plus the demo clinic's service prices from the live public API.",
 			inputSchema: emptyInput,
 			annotations: { readOnlyHint: true },
 			execute: async () => {
 				const { business, services } = await fetchClinic(fetchFn);
 				return {
-					mawidPlans: plans.map((p) => ({
-						name: p.name.en,
-						nameAr: p.name.ar,
-						priceEgpPerMonth: Number(p.price),
-						description: p.en.d,
-						features: p.en.f,
-						highlighted: p.highlight
-					})),
+					mawidOffer: { priceEgp: offer.priceEgp, renewalPriceEgp: offer.renewalPriceEgp, whatsappIncludedMonthly: offer.whatsappIncludedMonthly, whatsappExtraEgp: offer.whatsappExtraEgp, includesYear: true, monthlyPayments: false, description: offer.en.d, features: offer.en.f },
 					demoClinic: clinicSummary(business),
 					demoServicePrices: services.map((s) => ({
 						serviceId: s.id,
