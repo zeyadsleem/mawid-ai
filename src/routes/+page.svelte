@@ -306,7 +306,7 @@
 					<p class="mt-4 text-sm text-muted-foreground">
 						<a href="/login?demo=1" class="font-semibold text-primary underline-offset-4 hover:underline">{c.heroDemoLogin}</a>
 					</p>
-					<p class="mt-2 text-sm font-semibold text-primary">{c.freeNote}</p>
+					<p class="mt-2 text-sm font-bold text-foreground">{c.freeNote}</p>
 				</div>
 
 				<!-- Product preview mock -->
@@ -511,8 +511,8 @@
 					<p class="mt-4 leading-loose text-muted-foreground">{c.pricingSub}</p>
 				</div>
 
-				<Card class="mx-auto mt-10 max-w-5xl border-primary/30 bg-accent/40 p-6 text-center sm:p-7">
-					<p class="text-sm font-bold text-primary">{c.setupTitle}</p>
+				<Card class="mx-auto mt-10 max-w-5xl border-primary/30 bg-card p-6 text-center sm:p-7">
+					<p class="text-sm font-bold text-foreground">{c.setupTitle}</p>
 					<p class="font-display mt-2 text-3xl font-bold">{c.setupPrice}</p>
 					<p class="mx-auto mt-3 max-w-2xl leading-loose text-muted-foreground">{c.setupDesc}</p>
 				</Card>
