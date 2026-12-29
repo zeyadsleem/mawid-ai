@@ -195,7 +195,7 @@
 
 	const appointments = [
 		{ initials: 'م ح', ar: 'منى حسن — تنظيف أسنان', en: 'Mona Hassan — Dental cleaning', time: '4:30 PM', status: 'confirmed', color: 'bg-teal-500/15 text-teal-700 dark:text-teal-300' },
-		{ initials: 'أ س', ar: 'أحمد سمير — تقويم الأسنان', en: 'Ahmed Samir — Orthodontics', time: '5:00 PM', status: 'confirmed', color: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+		{ initials: 'أ س', ar: 'أحمد سمير — تقويم الأسنان', en: 'Ahmed Samir — Orthodontics', time: '5:00 PM', status: 'confirmed', color: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
 		{ initials: 'س ع', ar: 'سارة علي — زراعة الأسنان', en: 'Sara Ali — Implant consult', time: '6:30 PM', status: 'pending', color: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' }
 	] as const;
 
