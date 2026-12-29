@@ -78,7 +78,14 @@ describe('WebMCP tools', () => {
 		const services = await run(byName('list_services'));
 		expect(services.services[0]).toMatchObject({ serviceId: 'svc-1', price: 400, currency: 'EGP' });
 		const pricing = await run(byName('get_pricing'));
-		expect(pricing.mawidOffer).toMatchObject({ priceEgp: 4900, renewalPriceEgp: 2900, whatsappIncludedMonthly: 300, whatsappExtraEgp: 0.5, includesYear: true, monthlyPayments: false });
+		expect(pricing.mawidOffer).toMatchObject({
+			priceEgp: 4900,
+			renewalPriceEgp: 2900,
+			whatsappIncludedMonthly: 300,
+			whatsappExtraEgp: 0.5,
+			includesYear: true,
+			monthlyPayments: false
+		});
 		expect(pricing.demoServicePrices[0].price).toBe(400);
 	});
 

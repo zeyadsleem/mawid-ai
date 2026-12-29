@@ -76,7 +76,13 @@ export const faqs = [
 		}
 	},
 	{
-		ar: { q: 'ماذا يحدث بعد السنة الأولى؟', a: 'التجديد 2,900 جنيه في السنة لو حبيت تكمل، من غير دفعات شهرية.' },
-		en: { q: 'What happens after the first year?', a: 'Renewal is 2,900 EGP per year if you want to continue, with no monthly payments.' }
+		ar: {
+			q: 'ماذا يحدث بعد السنة الأولى؟',
+			a: 'التجديد 2,900 جنيه في السنة لو حبيت تكمل، من غير دفعات شهرية.'
+		},
+		en: {
+			q: 'What happens after the first year?',
+			a: 'Renewal is 2,900 EGP per year if you want to continue, with no monthly payments.'
+		}
 	}
 ];

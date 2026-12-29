@@ -143,7 +143,16 @@ export function createWebMcpTools(deps: WebMcpDeps): WebMCP.ModelContextTool[] {
 			execute: async () => {
 				const { business, services } = await fetchClinic(fetchFn);
 				return {
-					mawidOffer: { priceEgp: offer.priceEgp, renewalPriceEgp: offer.renewalPriceEgp, whatsappIncludedMonthly: offer.whatsappIncludedMonthly, whatsappExtraEgp: offer.whatsappExtraEgp, includesYear: true, monthlyPayments: false, description: offer.en.d, features: offer.en.f },
+					mawidOffer: {
+						priceEgp: offer.priceEgp,
+						renewalPriceEgp: offer.renewalPriceEgp,
+						whatsappIncludedMonthly: offer.whatsappIncludedMonthly,
+						whatsappExtraEgp: offer.whatsappExtraEgp,
+						includesYear: true,
+						monthlyPayments: false,
+						description: offer.en.d,
+						features: offer.en.f
+					},
 					demoClinic: clinicSummary(business),
 					demoServicePrices: services.map((s) => ({
 						serviceId: s.id,
